@@ -163,27 +163,27 @@
 .bgm-lyr {
   position: fixed;
   left: 50%;
-  bottom: clamp(56px, 8vh, 88px);
+  bottom: clamp(118px, 17vh, 168px);
   z-index: 71;
   width: min(560px, calc(100vw - 32px));
   padding: 10px 18px 12px;
   transform: translateX(-50%);
-  /* 站主要半透明：纸色降到 0.74，再加一层毛玻璃，
-     这样底下的字不会直接穿上来把歌词搅浑（纯透明会糊成一片） */
-  background: rgba(250, 247, 240, 0.74);
-  -webkit-backdrop-filter: blur(9px) saturate(1.05);
-  backdrop-filter: blur(9px) saturate(1.05);
-  border: 1px solid rgba(20, 17, 15, 0.24);
-  box-shadow: 3px 3px 0 rgba(20, 17, 15, 0.12);
+  /* 2026-11-29 站主：只要 10% 的一层纸，不要边框、不要毛玻璃，让字浮在书页上 */
+  background: rgba(250, 247, 240, 0.1);
+  border: none;
+  box-shadow: none;
   cursor: grab;
   user-select: none;
   touch-action: none;
-  transition: box-shadow 160ms var(--ease), border-color 160ms var(--ease);
+  transition: background-color 160ms var(--ease);
+  /* 字号档位（面板 A- / A+ 调），1 = 默认 */
+  --bgm-fs: 1;
+  /* 当前句的颜色（面板色块调） */
+  --bgm-cur-color: #c8102e;
 }
 
 .bgm-lyr:hover {
-  border-color: rgba(20, 17, 15, 0.34);
-  box-shadow: 4px 4px 0 rgba(20, 17, 15, 0.14);
+  background: rgba(250, 247, 240, 0.16);
 }
 
 .bgm-lyr.is-dragging {
@@ -207,21 +207,39 @@
   justify-content: center;
 }
 
-.bgm-lyr-line {
+/* 三行歌词 + 当前句下面挂一行翻译。
+   字号全部乘 --bgm-fs，面板上的 A- / A+ 就是调这个。
+   没有背板了，字必须自带纸色光晕，压到插图上也读得清。 */
+.bgm-lyr-line,
+.bgm-lyr-tr {
   margin: 0;
-  font-size: clamp(14px, 1.5vw, 17px);
-  color: rgba(20, 17, 15, 0.34);
-  transition: color 220ms var(--ease), font-size 220ms var(--ease), opacity 220ms var(--ease);
+  font-size: calc(clamp(14px, 1.5vw, 17px) * var(--bgm-fs));
+  color: rgba(20, 17, 15, 0.54);
+  transition: color 200ms var(--ease), font-size 200ms var(--ease), opacity 200ms var(--ease);
   overflow-wrap: break-word;
   word-break: break-word;
+  /* 只有 10% 的底，字必须自带纸色描边才压得住插图：
+     一层 stroke 画外轮廓，几层 shadow 做柔边，合起来像字幕的字幕板 */
+  -webkit-text-stroke: 2px rgba(250, 247, 240, 0.92);
+  paint-order: stroke fill;
+  text-shadow: 0 0 5px rgba(250, 247, 240, 0.95), 0 0 12px rgba(250, 247, 240, 0.7);
 }
 
-/* 正在唱的这一句：印刷红。
-   注意别用 var(--ink2-deep) —— book 这一刊的 scheme.css 把它覆盖成了墨绿 #006a70，
-   在这里会变成青色。站主要的是红，所以写死。 */
+/* 正在唱的这一句：颜色由面板色块决定，默认印刷红 */
+.bgm-lyr-line[data-role="cur"],
 .bgm-lyr-line.is-cur {
-  font-size: clamp(17px, 1.95vw, 22px);
-  color: #c8102e;
+  font-size: calc(clamp(17px, 1.95vw, 22px) * var(--bgm-fs));
+  color: var(--bgm-cur-color);
+}
+
+/* 翻译：跟当前句同色，小一号、淡一点；小字吃不住 2px 描边，单独收细 */
+.bgm-lyr-tr {
+  font-size: calc(clamp(14px, 1.5vw, 17px) * var(--bgm-fs));
+  color: var(--bgm-cur-color);
+  opacity: 0.78;
+  line-height: 1.35;
+  margin-top: 1px;
+  -webkit-text-stroke-width: 1.4px;
 }
 
 /* 前奏还没到第一句：中间挂三个很淡的点，别抢戏 */
@@ -231,23 +249,24 @@
   color: rgba(20, 17, 15, 0.2);
 }
 
-/* 没有歌词 / 未起播：上面那行留空藏起来，中间是歌名，底下小字是歌手 */
+/* 没有歌词 / 未起播：藏起上下句和翻译，中间是歌名，底下小字是歌手或提示 */
 .bgm-lyr-flow.is-plain {
   min-height: 0;
 }
 
-.bgm-lyr-flow.is-plain .bgm-lyr-line:first-child {
+.bgm-lyr-flow.is-plain .bgm-lyr-line[data-role="prev"],
+.bgm-lyr-flow.is-plain .bgm-lyr-tr {
   display: none;
 }
 
-.bgm-lyr-flow.is-plain .bgm-lyr-line:nth-child(2) {
+.bgm-lyr-flow.is-plain .bgm-lyr-line[data-role="cur"] {
   color: var(--ink);
-  font-size: clamp(15px, 1.7vw, 19px);
+  font-size: calc(clamp(15px, 1.7vw, 19px) * var(--bgm-fs));
 }
 
-.bgm-lyr-flow.is-plain .bgm-lyr-line:nth-child(3) {
+.bgm-lyr-flow.is-plain .bgm-lyr-line[data-role="next"] {
   color: rgba(20, 17, 15, 0.42);
-  font-size: clamp(10px, 1.05vw, 12px);
+  font-size: calc(clamp(10px, 1.05vw, 12px) * var(--bgm-fs));
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
 }
@@ -330,6 +349,66 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ---- 工具行：歌词颜色 + 字号（站主要像手机播放器那样能调） ---- */
+.bgm-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(20, 17, 15, 0.12);
+}
+
+.bgm-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.bgm-dot {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--c);
+  cursor: pointer;
+  transition: transform 120ms var(--ease), outline-color 120ms var(--ease);
+}
+
+.bgm-dot:hover {
+  transform: scale(1.12);
+}
+
+.bgm-dot.is-on {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.bgm-fs {
+  display: flex;
+  gap: 4px;
+}
+
+.bgm-fs button {
+  width: 30px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease);
+}
+
+.bgm-fs button:hover,
+.bgm-fs button:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 /* ---- 进度条 ---- */

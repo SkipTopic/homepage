@@ -21,6 +21,14 @@
   var AUDIO_URL = "https://music.163.com/song/media/outer/url?id=";
   var LS_POS = "bgm.lyr.pos";
   var LS_VOL = "bgm.vol";
+  var LS_COLOR = "bgm.color";
+  var LS_FS = "bgm.fs";
+
+  /* 歌词颜色档：印刷红 / 蓝墨 / 墨绿 / 琥珀 / 紫（对齐手机播放器那排色点） */
+  var COLORS = ["#c8102e", "#0078bf", "#006a70", "#b8860b", "#6a4c93"];
+  /* 字号档：1 是默认，0.8 ~ 1.5 之间五档 */
+  var FS_STEPS = [0.8, 0.9, 1, 1.15, 1.3];
+  var fsIndex = 2;
 
   /* 每行歌词可能带这些前缀，是曲目信息不是歌词。
      实际数据里常写成「制作人 Producer : 王可鑫」——中文后面还挂个英文，
@@ -56,8 +64,9 @@
   /* ---------------- DOM ---------------- */
   var disc, discSpin, discFace, discTip;
   var lyr, flow, mark;
+  var prevEl, curEl, trEl, nextEl;
   var panel, pTitle, pArtist, bar, barFill, barKnob, tNow, tAll, btnPrev, btnMain, btnNext, vol;
-  var lineEls = [];
+  var dotWrap, fsBtnMinus, fsBtnPlus;
 
   /* ============================================================
      1 · 建 DOM
@@ -105,11 +114,19 @@
     lyr.setAttribute("aria-label", "歌词字幕：可拖动，点一下展开控制面板");
 
     flow = el("div", "bgm-lyr-flow");
-    for (var i = 0; i < 3; i += 1) {
-      var p = el("p", "bgm-lyr-line");
-      flow.appendChild(p);
-      lineEls.push(p);
-    }
+
+    prevEl = el("p", "bgm-lyr-line");
+    prevEl.setAttribute("data-role", "prev");
+    curEl = el("p", "bgm-lyr-line is-cur");
+    curEl.setAttribute("data-role", "cur");
+    trEl = el("p", "bgm-lyr-tr");
+    nextEl = el("p", "bgm-lyr-line");
+    nextEl.setAttribute("data-role", "next");
+
+    flow.appendChild(prevEl);
+    flow.appendChild(curEl);
+    flow.appendChild(trEl);
+    flow.appendChild(nextEl);
     mark = el("span", "bgm-lyr-mark", "DRAG");
     lyr.appendChild(flow);
     lyr.appendChild(mark);
@@ -172,7 +189,37 @@
     vol.setAttribute("aria-label", "音量");
     volRow.appendChild(vol);
 
+    /* ---- 歌词颜色 / 字号 ---- */
+    var tools = el("div", "bgm-tools");
+
+    dotWrap = el("div", "bgm-dots");
+    COLORS.forEach(function (c) {
+      var d = el("button", "bgm-dot");
+      d.type = "button";
+      d.style.setProperty("--c", c);
+      d.setAttribute("data-color", c);
+      d.setAttribute("aria-label", "歌词颜色 " + c);
+      d.title = "歌词颜色";
+      dotWrap.appendChild(d);
+    });
+
+    var fsWrap = el("div", "bgm-fs");
+    fsBtnMinus = el("button", "", "A-");
+    fsBtnMinus.type = "button";
+    fsBtnMinus.setAttribute("aria-label", "歌词字号减小");
+    fsBtnMinus.title = "字号减小";
+    fsBtnPlus = el("button", "", "A+");
+    fsBtnPlus.type = "button";
+    fsBtnPlus.setAttribute("aria-label", "歌词字号增大");
+    fsBtnPlus.title = "字号增大";
+    fsWrap.appendChild(fsBtnMinus);
+    fsWrap.appendChild(fsBtnPlus);
+
+    tools.appendChild(dotWrap);
+    tools.appendChild(fsWrap);
+
     panel.appendChild(head);
+    panel.appendChild(tools);
     panel.appendChild(bar);
     panel.appendChild(timeRow);
     panel.appendChild(ctrl);
@@ -384,22 +431,47 @@
   }
 
   function applyLyric(id) {
-    var raw = (lyrics && lyrics[String(id)]) || "";
-    if (!raw) {
+    var entry = (lyrics && lyrics[String(id)]) || null;
+    var rawLrc = "";
+    var rawTr = "";
+    if (typeof entry === "string") {
+      rawLrc = entry; /* 老格式兜底 */
+    } else if (entry) {
+      rawLrc = entry.l || "";
+      rawTr = entry.t || "";
+    }
+
+    if (!rawLrc.replace(/\s/g, "")) {
       lines = [];
       lineIdx = -1;
       paintPlain(songs[cur].name || "", songs[cur].artists || "");
       return;
     }
-    lines = parseLrc(raw);
+
+    lines = parseLrcWithTr(rawLrc, rawTr);
     lineIdx = -1;
     if (!lines.length) {
       paintPlain(songs[cur].name || "", songs[cur].artists || "");
       return;
     }
     flow.classList.remove("is-plain");
-    lineIdx = -99; // 强制重画：换歌后第一次必须把三行刷掉
+    lineIdx = -99; // 强制重画：换歌后第一次必须把四行刷掉
     renderWindow(-1);
+  }
+
+  /* 原文 + 翻译按时间戳合并（容差到 0.01 秒），配不上的就没有翻译 */
+  function parseLrcWithTr(lrcText, trText) {
+    var main = parseLrc(lrcText);
+    if (!trText || !main.length) return main;
+    var map = {};
+    var tr = parseLrc(trText);
+    for (var i = 0; i < tr.length; i += 1) {
+      map[Math.round(tr[i].t * 100)] = tr[i].s;
+    }
+    for (var j = 0; j < main.length; j += 1) {
+      main[j].tr = map[Math.round(main[j].t * 100)] || "";
+    }
+    return main;
   }
 
   /* 判断这一行是不是署名/制作信息（或纯角色标记） */
@@ -439,21 +511,26 @@
     return out;
   }
 
-  /* 三行窗口：上一句 / 当前 / 下一句 */
+  /* 三行窗口：上一句 / 当前 / （翻译） / 下一句 */
   function renderWindow(i) {
     if (i === lineIdx) return;
     lineIdx = i;
+
     var prev = lines[i - 1];
     var curL = lines[i];
     var next = lines[i + 1];
+    var tr = curL && curL.tr ? curL.tr : "";
 
-    setLine(lineEls[0], prev ? prev.s : "");
-    setLine(lineEls[1], curL ? curL.s : (i < 0 && lines.length ? "···" : ""));
-    setLine(lineEls[2], next ? next.s : "");
+    setLine(prevEl, prev ? prev.s : "");
+    setLine(curEl, curL ? curL.s : (i < 0 && lines.length ? "···" : ""));
+    setLine(trEl, tr);
+    setLine(nextEl, next ? next.s : "");
 
-    lineEls[0].className = "bgm-lyr-line";
-    lineEls[1].className = "bgm-lyr-line is-cur" + (curL ? "" : " is-wait");
-    lineEls[2].className = "bgm-lyr-line";
+    trEl.style.display = tr ? "" : "none";
+
+    prevEl.className = "bgm-lyr-line";
+    curEl.className = "bgm-lyr-line is-cur" + (curL ? "" : " is-wait");
+    nextEl.className = "bgm-lyr-line";
   }
 
   function setLine(n, text) {
@@ -463,11 +540,13 @@
   /* 无歌词 / 提示态：两行静态，不参与滚动 */
   function paintPlain(main, sub) {
     flow.classList.add("is-plain");
-    lineEls[0].textContent = "";
-    lineEls[1].textContent = main || "";
-    lineEls[2].textContent = sub || "";
-    lineEls[1].className = "bgm-lyr-line is-cur";
-    lineEls[2].className = "bgm-lyr-line";
+    setLine(prevEl, "");
+    setLine(curEl, main || "");
+    setLine(trEl, "");
+    setLine(nextEl, sub || "");
+    trEl.style.display = "none";
+    curEl.className = "bgm-lyr-line is-cur";
+    nextEl.className = "bgm-lyr-line";
     lineIdx = -1;
   }
 
@@ -705,6 +784,68 @@
     });
   }
 
+  /* ============================================================
+     5.5 · 歌词外观（颜色 / 字号）
+     ============================================================ */
+
+  function applyColor(c) {
+    var use = COLORS.indexOf(c) >= 0 ? c : COLORS[0];
+    lyr.style.setProperty("--bgm-cur-color", use);
+    var dots = dotWrap.querySelectorAll(".bgm-dot");
+    for (var i = 0; i < dots.length; i += 1) {
+      dots[i].classList.toggle("is-on", dots[i].getAttribute("data-color") === use);
+    }
+  }
+
+  function applyFs(idx) {
+    fsIndex = Math.max(0, Math.min(FS_STEPS.length - 1, idx));
+    lyr.style.setProperty("--bgm-fs", String(FS_STEPS[fsIndex]));
+  }
+
+  function bindStyle() {
+    dotWrap.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".bgm-dot") : null;
+      if (!b) return;
+      var c = b.getAttribute("data-color");
+      applyColor(c);
+      try { localStorage.setItem(LS_COLOR, c); } catch (err) {}
+    });
+
+    fsBtnMinus.addEventListener("click", function (e) {
+      e.stopPropagation();
+      applyFs(fsIndex - 1);
+      try { localStorage.setItem(LS_FS, String(FS_STEPS[fsIndex])); } catch (err) {}
+    });
+
+    fsBtnPlus.addEventListener("click", function (e) {
+      e.stopPropagation();
+      applyFs(fsIndex + 1);
+      try { localStorage.setItem(LS_FS, String(FS_STEPS[fsIndex])); } catch (err) {}
+    });
+  }
+
+  function restoreStyle() {
+    var c = null;
+    var f = null;
+    try {
+      c = localStorage.getItem(LS_COLOR);
+      f = localStorage.getItem(LS_FS);
+    } catch (err) {}
+
+    applyColor(c || COLORS[0]);
+
+    if (f != null) {
+      var v = Number(f);
+      var found = -1;
+      for (var i = 0; i < FS_STEPS.length; i += 1) {
+        if (Math.abs(FS_STEPS[i] - v) < 0.001) { found = i; break; }
+      }
+      applyFs(found >= 0 ? found : 2);
+    } else {
+      applyFs(2);
+    }
+  }
+
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
@@ -774,6 +915,7 @@
     bindDisc();
     bindPanel();
     bindDrag();
+    bindStyle();
 
     window.addEventListener("resize", function () {
       /* 没拖过就让它自己回到默认居中位置，拖过就夹回视口 */
@@ -790,6 +932,7 @@
 
     initAudio();
     restorePos();
+    restoreStyle();
 
     fetchSongs(function () {
       if (!songs.length) return;
