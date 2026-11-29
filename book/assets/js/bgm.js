@@ -17,7 +17,16 @@
 (function () {
   "use strict";
 
-  var BASE = "./assets/bgm/";
+  /* 这里必须是绝对地址：阅读层会 pushState 把 URL 改成 /pages/...，
+     相对路径会跟着基准变成文章目录，换歌时歌词就 404 了。
+     在文件加载时算一次（那时还在 book/index.html），之后不受 pushState 影响。 */
+  var BASE = (function () {
+    try {
+      return new URL("./assets/bgm/", location.href).href;
+    } catch (err) {
+      return "./assets/bgm/";
+    }
+  })();
   var AUDIO_URL = "https://music.163.com/song/media/outer/url?id=";
   var LS_POS = "bgm.lyr.pos";
   var LS_VOL = "bgm.vol";

@@ -1,0 +1,83 @@
+/* ============================================================
+   阅读层 · Reader
+   ------------------------------------------------------------
+   点站内文章不跳页，而是盖一层全屏 iframe 把文章装进来。
+   父页面（book）不销毁 → 音乐一秒不断；播放器的层级比这层高，
+   所以唱片和歌词会浮在文章上面。
+
+   URL 用 pushState 改成文章地址：
+     · 后退 / 前进都能正常回书页
+     · 在阅读层里刷新 → 回到独立文章页（本来就该这样）
+   ============================================================ */
+
+.rd-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--paper, #faf7f0);
+  opacity: 0;
+  transition: opacity 200ms var(--ease, cubic-bezier(0.22, 0.61, 0.36, 1));
+}
+
+.rd-layer.is-on {
+  opacity: 1;
+}
+
+.rd-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--paper, #faf7f0);
+}
+
+/* 关闭条单独挂在 body 上，z-index 比播放器还高，免得被唱片压住 */
+.rd-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  padding: clamp(8px, 1.4vw, 16px);
+  pointer-events: none;
+}
+
+.rd-close {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 2px solid var(--ink, #14110f);
+  background: var(--paper, #faf7f0);
+  color: var(--ink, #14110f);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 2px 2px 0 rgba(20, 17, 15, 0.82);
+  transition: background-color 130ms ease, color 130ms ease, transform 130ms ease,
+    box-shadow 130ms ease;
+}
+
+.rd-close:hover,
+.rd-close:focus-visible {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+}
+
+.rd-close:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 rgba(20, 17, 15, 0.82);
+}
+
+/* 阅读层开着时，别让底下的书页还能滚（桌面滚轮会穿透） */
+html.rd-open,
+html.rd-open body {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-layer {
+    transition: none;
+  }
+}
