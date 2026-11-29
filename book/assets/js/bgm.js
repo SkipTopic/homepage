@@ -32,6 +32,7 @@
   var LS_VOL = "bgm.vol";
   var LS_COLOR = "bgm.color";
   var LS_FS = "bgm.fs";
+  var LS_FONT = "bgm.font";     // 歌词字体
   var LS_CTX = "bgm.ctx";       // 是否显示上下句
   var LS_TRMODE = "bgm.trmode"; // both | original | translated
   var LS_LYROFF = "bgm.lyroff"; // 字幕是否整个关掉
@@ -46,6 +47,37 @@
   /* 字号档：1 是默认，0.8 ~ 1.5 之间五档 */
   var FS_STEPS = [0.8, 0.9, 1, 1.15, 1.3];
   var fsIndex = 2;
+
+  /* 歌词字体。前四个靠系统 + 站内已加载的字体，秒出；
+     后三个是外挂的大字体（像素 4.7MB / 快乐 1.5MB / 毛笔 5.9MB），
+     只有真的被选中时才去拉，不拖首屏。
+     授权：文楷 OFL、Zpix 免费商用、站酷快乐体免费商用、马善政 OFL。 */
+  var FONTS = [
+    { k: "wenkai", label: "文楷", css: '"LXGW WenKai", "Noto Serif SC", serif', note: "OFL" },
+    { k: "hei", label: "黑体", css: '"HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif', note: "系统" },
+    { k: "song", label: "宋体", css: '"Songti SC", "SimSun", "Noto Serif SC", serif', note: "系统" },
+    { k: "kai", label: "楷体", css: '"Kaiti SC", "KaiTi", "STKaiti", serif', note: "系统" },
+    {
+      /* Zpix 的 OS/2 表不标准，Chrome 的 OTS 会直接拒收（实测报
+         "Failed to decode downloaded font / OTS parsing error"）。
+         换成 Google 的 DotGothic16：同样是点阵，日文覆盖满，中文会回退系统字体。 */
+      k: "pixel", label: "像素", note: "点阵 · 日文覆盖好", fam: "DotGothic16",
+      css: '"DotGothic16", monospace',
+      url: "https://fonts.gstatic.font.im/s/dotgothic16/v22/v6-QGYjBJFKgyw5nSoDAGE7L.ttf"
+    },
+    {
+      k: "kuaile", label: "快乐", note: "免费商用", fam: "ZCOOL KuaiLe",
+      css: '"ZCOOL KuaiLe", "PingFang SC", sans-serif',
+      url: "https://fonts.gstatic.font.im/s/zcoolkuaile/v22/tssqApdaRQokwFjFJjvM6h2Wpg.ttf"
+    },
+    {
+      k: "brush", label: "毛笔", note: "OFL", fam: "Ma Shan Zheng",
+      css: '"Ma Shan Zheng", "Kaiti SC", serif',
+      url: "https://fonts.gstatic.font.im/s/mashanzheng/v18/NaPecZTRCLxvwo41b4gvzkXaRMQ.ttf"
+    }
+  ];
+  var fontKey = "wenkai";
+  var fontLoading = {};
 
   /* 每行歌词可能带这些前缀，是曲目信息不是歌词。
      实际数据里常写成「制作人 Producer : 王可鑫」——中文后面还挂个英文，
@@ -86,6 +118,7 @@
   var panel, pTitle, pArtist, bar, barFill, barKnob, tNow, tAll, btnPrev, btnMain, btnNext, vol;
   var dotWrap, fsBtnMinus, fsBtnPlus;
   var optCtx, optLyr, segTr = [];
+  var fontWrap;
 
   /* ============================================================
      1 · 建 DOM
@@ -274,13 +307,26 @@
     opts.appendChild(row1);
     opts.appendChild(row2);
 
+    /* ---- 字体选择 ---- */
+    fontWrap = el("div", "bgm-fonts");
+    FONTS.forEach(function (f) {
+      var b = el("button", "bgm-font" + (f.k === "wenkai" ? " is-on" : ""), f.label);
+      b.type = "button";
+      b.setAttribute("data-font", f.k);
+      b.title = f.label + "（" + (f.note || "") + "）";
+      fontWrap.appendChild(b);
+    });
+
     panel.appendChild(head);
+    panel.appendChild(fontWrap);
     panel.appendChild(tools);
     panel.appendChild(opts);
     panel.appendChild(bar);
     panel.appendChild(timeRow);
     panel.appendChild(ctrl);
     panel.appendChild(volRow);
+
+    panel.appendChild(el("p", "bgm-tip", "拖动歌词右下角的小箭头，可以改大小"));
 
     lyr.appendChild(panel);
 
@@ -1065,6 +1111,64 @@
     if (lyrOff) openPanel(false);
   }
 
+  /* 大字体按需拉。FontFace 加载完浏览器会自动用上，不用重设 font-family */
+  function ensureFont(f) {
+    if (!f.url || !f.fam) return;
+    if (!window.__bgmFontReady) window.__bgmFontReady = {};
+    if (window.__bgmFontReady[f.k] || fontLoading[f.k]) return;
+
+    fontLoading[f.k] = true;
+    try {
+      var face = new FontFace(f.fam, "url(" + f.url + ")");
+      face.load().then(function (ff) {
+        document.fonts.add(ff);
+        window.__bgmFontReady[f.k] = true;
+        fontLoading[f.k] = false;
+      }).catch(function () {
+        fontLoading[f.k] = false;
+      });
+    } catch (err) {
+      fontLoading[f.k] = false;
+    }
+  }
+
+  function applyFont(key) {
+    var f = null;
+    for (var i = 0; i < FONTS.length; i += 1) {
+      if (FONTS[i].k === key) { f = FONTS[i]; break; }
+    }
+    if (!f) f = FONTS[0];
+    fontKey = f.k;
+
+    lyr.style.setProperty("--bgm-font", f.css);
+    ensureFont(f);
+
+    var btns = fontWrap.querySelectorAll(".bgm-font");
+    for (var j = 0; j < btns.length; j += 1) {
+      btns[j].classList.toggle("is-on", btns[j].getAttribute("data-font") === f.k);
+    }
+
+    try { localStorage.setItem(LS_FONT, f.k); } catch (err) {}
+  }
+
+  function bindFonts() {
+    fontWrap.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest(".bgm-font") : null;
+      if (!b) return;
+      applyFont(b.getAttribute("data-font"));
+    });
+  }
+
+  function restoreFont() {
+    var k = null;
+    try { k = localStorage.getItem(LS_FONT); } catch (err) {}
+    var ok = false;
+    for (var i = 0; i < FONTS.length; i += 1) {
+      if (FONTS[i].k === k) { ok = true; break; }
+    }
+    applyFont(ok ? k : "wenkai");
+  }
+
   function bindOpts() {
     /* 上下句 */
     optCtx.addEventListener("click", function (e) {
@@ -1194,6 +1298,7 @@
     bindDrag();
     bindStyle();
     bindOpts();
+    bindFonts();
     bindResize();
 
     window.addEventListener("resize", function () {
@@ -1214,6 +1319,7 @@
     restoreStyle();
     restoreOpts();
     restoreSize();
+    restoreFont();
 
     fetchSongs(function () {
       if (!songs.length) return;

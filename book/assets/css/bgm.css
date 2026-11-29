@@ -179,6 +179,8 @@
   transition: background-color 160ms var(--ease);
   /* 字号档位（面板 A- / A+ 调），1 = 默认 */
   --bgm-fs: 1;
+  /* 字体（面板字体按钮切），默认文楷 */
+  --bgm-font: var(--font-cn-display, serif);
   /* 当前句的颜色（面板色块调） */
   --bgm-cur-color: #c8102e;
 }
@@ -240,6 +242,7 @@
 .bgm-lyr-line,
 .bgm-lyr-tr {
   margin: 0;
+  font-family: var(--bgm-font);
   font-size: calc(clamp(14px, 1.5vw, 17px) * var(--bgm-fs));
   color: rgba(20, 17, 15, 0.62);
   overflow-wrap: break-word;
@@ -338,16 +341,17 @@
 .bgm-rs-rb::after {
   content: "";
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid rgba(20, 17, 15, 0.34);
-  border-bottom: 1.5px solid rgba(20, 17, 15, 0.34);
+  right: 3px;
+  bottom: 3px;
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid rgba(20, 17, 15, 0.66);
+  border-bottom: 2.5px solid rgba(20, 17, 15, 0.66);
 }
 
-.bgm-lyr:hover .bgm-rs-rb::after {
-  border-color: rgba(20, 17, 15, 0.62);
+.bgm-lyr:hover .bgm-rs-rb::after,
+.bgm-lyr.is-resizing .bgm-rs-rb::after {
+  border-color: var(--ink, #14110f);
 }
 
 .bgm-lyr.is-resizing {
@@ -492,6 +496,77 @@
 .bgm-fs button:focus-visible {
   background: var(--ink);
   color: var(--paper);
+}
+
+/* ---- 字体选择：每个按钮用它自己的字体显示名字，直接预览 ---- */
+.bgm-fonts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(20, 17, 15, 0.12);
+}
+
+.bgm-font {
+  flex: 0 0 auto;
+  min-width: 46px;
+  height: 26px;
+  padding: 0 7px;
+  border: 1.5px solid rgba(20, 17, 15, 0.34);
+  background: transparent;
+  color: rgba(20, 17, 15, 0.62);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.bgm-font:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.bgm-font.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bgm-font[data-font="wenkai"] {
+  font-family: "LXGW WenKai", "Noto Serif SC", serif;
+}
+.bgm-font[data-font="hei"] {
+  font-family: "HarmonyOS Sans SC", "MiSans", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.bgm-font[data-font="song"] {
+  font-family: "Songti SC", "SimSun", "Noto Serif SC", serif;
+}
+.bgm-font[data-font="kai"] {
+  font-family: "Kaiti SC", "KaiTi", "STKaiti", serif;
+}
+.bgm-font[data-font="pixel"] {
+  font-family: "Zpix", monospace;
+}
+.bgm-font[data-font="kuaile"] {
+  font-family: "ZCOOL KuaiLe", "PingFang SC", sans-serif;
+}
+.bgm-font[data-font="brush"] {
+  font-family: "Ma Shan Zheng", "Kaiti SC", serif;
+}
+
+/* ---- 面板底部的小提示 ---- */
+.bgm-tip {
+  margin: 10px 0 0;
+  padding-top: 9px;
+  border-top: 1px solid rgba(20, 17, 15, 0.12);
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: rgba(20, 17, 15, 0.44);
 }
 
 /* ---- 显示选项：上下句 / 翻译 / 字幕开关 ---- */
