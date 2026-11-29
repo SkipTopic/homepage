@@ -122,7 +122,9 @@
   color: #1a7f4b;
 }
 
-/* 左折线右蜡烛，并排两个 */
+/* 左折线右蜡烛，并排两个。
+   宽高比锁死 1.95:1 —— 之前用 preserveAspectRatio="none" 硬拉，
+   380px 宽塞 300 单位的内容，每根蜡烛都被横向抻宽，看着像拍瘪的苹果。 */
 .stk-charts {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -132,21 +134,26 @@
 
 .stk-chart {
   position: relative;
-  height: 108px;
+  height: auto;
+  aspect-ratio: 1.95 / 1;
   min-width: 0;
-  padding-top: 13px;
+  overflow: hidden;
 }
 
-/* 图左上角的小标签，免得看不出来哪个是哪个 */
+/* 图左上角的小标签，浮在图上，不占高度 */
 .stk-chart::before {
   content: attr(data-label);
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 2px;
+  left: 2px;
+  z-index: 1;
+  padding: 0 3px;
+  background: rgba(250, 247, 240, 0.82);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.06em;
   color: var(--muted, #6e6657);
+  pointer-events: none;
 }
 
 .stk-spark {
@@ -182,6 +189,6 @@
     gap: 8px;
   }
   .stk-chart {
-    height: 72px;
+    aspect-ratio: 2.2 / 1;
   }
 }

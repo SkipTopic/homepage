@@ -602,6 +602,12 @@
       track.appendChild(item);
       items.push(item);
     }
+
+    /* 上下各留半屏，第一句和最后一句才滚得到正中。
+       框被拖高/拖矮后这个值要跟着变，所以每次建轨道都重算。 */
+    var pad = Math.round(flow.clientHeight * 0.42);
+    track.style.paddingTop = pad + "px";
+    track.style.paddingBottom = pad + "px";
   }
 
   /* 滚到第 i 句：算出这句中心与视窗中心的差，整条轨平移过去。
@@ -889,6 +895,91 @@
   }
 
   /* ============================================================
+     5.4 · 拖边缘改大小（像 Windows 窗口）
+     ============================================================ */
+
+  function bindResize() {
+    ["r", "b", "rb"].forEach(function (dir) {
+      var h = el("span", "bgm-rs bgm-rs-" + dir);
+      h.setAttribute("aria-hidden", "true");
+
+      h.addEventListener("pointerdown", function (e) {
+        if (e.button != null && e.button !== 0) return;
+        e.preventDefault();
+        e.stopPropagation(); /* 别让它变成「拖动字幕」或「开面板」 */
+
+        var r = lyr.getBoundingClientRect();
+        var start = { x: e.clientX, y: e.clientY, w: r.width, h: r.height, left: r.left, top: r.top };
+
+        try { h.setPointerCapture(e.pointerId); } catch (err) {}
+        lyr.classList.add("is-resizing");
+
+        function move(ev) {
+          var dx = ev.clientX - start.x;
+          var dy = ev.clientY - start.y;
+          var w = start.w;
+          var hh = start.h;
+
+          if (dir.indexOf("r") > -1) w = Math.max(240, Math.min(window.innerWidth - 24, start.w + dx));
+          if (dir.indexOf("b") > -1) hh = Math.max(100, Math.min(window.innerHeight - 24, start.h + dy));
+
+          /* 一改尺寸就转成绝对定位，别还挂在居中态 */
+          lyr.style.transform = "none";
+          lyr.style.bottom = "auto";
+          lyr.style.left = start.left + "px";
+          lyr.style.top = start.top + "px";
+          lyr.style.width = w + "px";
+          lyr.style.height = hh + "px";
+        }
+
+        function up() {
+          h.removeEventListener("pointermove", move);
+          h.removeEventListener("pointerup", up);
+          h.removeEventListener("pointercancel", up);
+          lyr.classList.remove("is-resizing");
+          saveSize();
+          relayoutTrack();
+        }
+
+        h.addEventListener("pointermove", move);
+        h.addEventListener("pointerup", up);
+        h.addEventListener("pointercancel", up);
+      });
+
+      lyr.appendChild(h);
+    });
+  }
+
+  /* 高度变了，轨道的上下留白和当前句位置要重算，否则滚不到正中 */
+  function relayoutTrack() {
+    if (!items.length) return;
+    var pad = Math.round(flow.clientHeight * 0.42);
+    track.style.paddingTop = pad + "px";
+    track.style.paddingBottom = pad + "px";
+    var keep = lineIdx;
+    lineIdx = -99;
+    scrollToLine(keep < 0 ? -1 : keep, false);
+    lineIdx = keep;
+  }
+
+  function saveSize() {
+    try {
+      localStorage.setItem("bgm.size", JSON.stringify({ w: lyr.offsetWidth, h: lyr.offsetHeight }));
+    } catch (err) {}
+  }
+
+  function restoreSize() {
+    var raw = null;
+    try { raw = localStorage.getItem("bgm.size"); } catch (err) {}
+    if (!raw) return;
+    var box = null;
+    try { box = JSON.parse(raw); } catch (err) { return; }
+    if (!box || !box.w || !box.h) return;
+    lyr.style.width = Math.max(240, Math.min(window.innerWidth - 24, box.w)) + "px";
+    lyr.style.height = Math.max(100, box.h) + "px";
+  }
+
+  /* ============================================================
      5.5 · 歌词外观（颜色 / 字号）
      ============================================================ */
 
@@ -1103,6 +1194,7 @@
     bindDrag();
     bindStyle();
     bindOpts();
+    bindResize();
 
     window.addEventListener("resize", function () {
       /* 没拖过就让它自己回到默认居中位置，拖过就夹回视口 */
@@ -1121,6 +1213,7 @@
     restorePos();
     restoreStyle();
     restoreOpts();
+    restoreSize();
 
     fetchSongs(function () {
       if (!songs.length) return;

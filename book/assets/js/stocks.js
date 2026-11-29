@@ -227,10 +227,11 @@
 
   /* ---------- 迷你走势图 ---------- */
 
-  function sparkline(closes, up, lo, hi) {
-    var w = 300;
-    var h = 108;
-    var pad = 5;
+  function sparkline(closes, up, lo, hi, w, h) {
+    /* 1 单位 = 1 像素，viewBox 跟容器同尺寸，所以不会被拉伸 */
+    w = w || 380;
+    h = h || 195;
+    var pad = 6;
     var max = hi == null ? Math.max.apply(null, closes) : hi;
     var min = lo == null ? Math.min.apply(null, closes) : lo;
     var span = (max - min) || 1;
@@ -248,7 +249,6 @@
 
     var svg = svgEl("svg");
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
-    svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("class", "stk-spark");
     svg.setAttribute("aria-hidden", "true");
 
@@ -273,18 +273,18 @@
 
   /* 蜡烛图：影线连最高最低，实体是开收。
      阳线（收≥开）红框空心，阴线绿实心 —— 东方财富那套配色 */
-  function candleChart(rows, lo, hi) {
-    var w = 300;
-    var h = 108;
-    var pad = 5;
+  function candleChart(rows, lo, hi, w, h) {
+    /* 同样按真实像素画，蜡烛宽度由「每根占多少像素」算出来 */
+    w = w || 380;
+    h = h || 195;
+    var pad = 6;
     var span = (hi - lo) || 1;
     var n = rows.length;
     var slot = w / n;
-    var bw = Math.max(2, Math.min(slot * 0.72, 12));
+    var bw = Math.max(2, Math.min(slot * 0.7, 16));
 
     var svg = svgEl("svg");
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
-    svg.setAttribute("preserveAspectRatio", "none");
     svg.setAttribute("class", "stk-spark");
     svg.setAttribute("aria-hidden", "true");
 
@@ -417,9 +417,13 @@
     var hi = Math.max.apply(null, highs);
     var lo = Math.min.apply(null, lows);
 
+    /* 量容器真实尺寸（aspect-ratio 已经锁好比例），按像素画 */
+    var cw = refs.chartLine.clientWidth || 380;
+    var ch = refs.chartLine.clientHeight || Math.round(cw / 1.95);
+
     var up = closes[closes.length - 1] >= closes[0];
-    refs.chartLine.appendChild(sparkline(closes, up, lo, hi));
-    refs.chartCandle.appendChild(candleChart(rows, lo, hi));
+    refs.chartLine.appendChild(sparkline(closes, up, lo, hi, cw, ch));
+    refs.chartCandle.appendChild(candleChart(rows, lo, hi, cw, ch));
 
     var first = closes[0];
     var last = closes[closes.length - 1];
