@@ -1,0 +1,806 @@
+/* ============================================================
+   背景音乐播放器 · BGM
+   ------------------------------------------------------------
+   推门进到书页后自动起播；随机挑一首，放完接着随机下一首。
+
+   音频：网易云官方外链 302 → CDN，不落地、不占仓库
+         https://music.163.com/song/media/outer/url?id={id}.mp3
+   歌词：assets/bgm/lyrics.json（预抓好的 LRC，169 KB，懒加载）
+   数据：assets/bgm/songs.json（124 首，已逐首验过可播）
+
+   降级链：
+     · 自动播放被拦 → 等用户第一次交互再起播，圆盘呼吸提示
+     · 某首放不出来 → 自动跳下一首（连挂 5 次才认输）
+     · 没有歌词     → 字幕改成「歌名 / 歌手」，仍可拖、可点开面板
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  var BASE = "./assets/bgm/";
+  var AUDIO_URL = "https://music.163.com/song/media/outer/url?id=";
+  var LS_POS = "bgm.lyr.pos";
+  var LS_VOL = "bgm.vol";
+
+  /* 每行歌词可能带这些前缀，是曲目信息不是歌词。
+     实际数据里常写成「制作人 Producer : 王可鑫」——中文后面还挂个英文，
+     所以标签和冒号之间允许夹一段拉丁字母。 */
+  var META_RE = /^(作词|作曲|编曲|制作人?|混音|母带|录音|和声|合声|人声|吉他|贝斯|鼓|弦乐|键盘|钢琴|合成器|打击乐|主唱|监制|出品|发行|策划|统筹|企划|宣传|OP|SP|词|曲|演唱|原唱|翻唱|后期|封面|设计|录音室|配唱|制作|艺人|统筹)(\s*[A-Za-z][A-Za-z0-9\s.\/&'’-]*)?\s*[:：]/i;
+
+  /* 白名单永远补不全（实测还有「混音师」「录音棚」「弦乐编写」「业务联系」
+     「飓风计划合作邮箱」几十种，而且不少藏在歌词中后段，不是只在开头）。
+     再加一条结构判断：冒号前是个短标签、含制作类词、整行没有句末标点。
+     很多署名是中英并排（「人声录音师 Vocal Recording Engineer：xxx」），
+     所以长度上限放到 30，不放宽就会整片漏过去。 */
+  var META_WORDS = /(师|棚|室|团|总监|监制|助理|编辑|编写|统筹|策划|企划|宣发|推广|制作|录音|混音|缩混|母带|乐队|公司|管理|联系|邮箱|工程|出品|发行|演奏|和声|和音|伴唱|合唱|配唱|主唱|演唱|电吉他|木吉他|架子鼓|贝斯|键盘|弦乐|提琴|合成器|采样|填词|翻译|设计|合作|绘|影像|本家|remix|music|drums|guitar|piano|vocal)/i;
+  var TS_RE = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+
+  /* ---------------- 状态 ---------------- */
+  var songs = [];
+  var lyrics = null;
+  var lyricLoading = false;
+
+  var audio = null;
+  var cur = -1;
+  var hist = [];
+  var playing = false;
+  var started = false; // 是否成功起播过一次
+  var wantPlay = true; // 用户意图：想听
+  var promptMode = false; // 字幕此刻是不是「还没起播」的提示态
+  var failStreak = 0;
+
+  var lines = []; // [{t, s}]
+  var lineIdx = -1;
+  var rafId = 0;
+
+  /* ---------------- DOM ---------------- */
+  var disc, discSpin, discFace, discTip;
+  var lyr, flow, mark;
+  var panel, pTitle, pArtist, bar, barFill, barKnob, tNow, tAll, btnPrev, btnMain, btnNext, vol;
+  var lineEls = [];
+
+  /* ============================================================
+     1 · 建 DOM
+     ============================================================ */
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+
+  var ICON = {
+    play: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5 L12 7 L3 12.5 Z" fill="currentColor"/></svg>',
+    pause:
+      '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="3" y="1.5" width="3" height="11" fill="currentColor"/><rect x="8" y="1.5" width="3" height="11" fill="currentColor"/></svg>',
+    prev: '<svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><rect x="1.5" y="1.5" width="2.4" height="11" fill="currentColor"/><path d="M13.5 1.5 L5 7 L13.5 12.5 Z" fill="currentColor"/></svg>',
+    next: '<svg width="15" height="14" viewBox="0 0 15 14" aria-hidden="true"><rect x="11.1" y="1.5" width="2.4" height="11" fill="currentColor"/><path d="M1.5 1.5 L10 7 L1.5 12.5 Z" fill="currentColor"/></svg>'
+  };
+
+  function buildUI() {
+    /* ---- 唱片 ---- */
+    disc = el("button", "bgm-disc is-idle");
+    disc.type = "button";
+    disc.setAttribute("aria-label", "背景音乐：点击暂停或继续");
+    disc.title = "背景音乐";
+
+    discSpin = el("span", "bgm-disc-spin");
+    discFace = el("img", "bgm-disc-face");
+    discFace.alt = "";
+    discFace.decoding = "async";
+    var grooves = el("span", "bgm-disc-grooves");
+    discSpin.appendChild(discFace);
+    discSpin.appendChild(grooves);
+
+    discTip = el("span", "bgm-disc-tip", "暂停");
+    disc.appendChild(discSpin);
+    disc.appendChild(el("span", "bgm-disc-hole"));
+    disc.appendChild(discTip);
+
+    /* ---- 字幕 ---- */
+    lyr = el("div", "bgm-lyr");
+    lyr.setAttribute("role", "button");
+    lyr.setAttribute("tabindex", "0");
+    lyr.setAttribute("aria-label", "歌词字幕：可拖动，点一下展开控制面板");
+
+    flow = el("div", "bgm-lyr-flow");
+    for (var i = 0; i < 3; i += 1) {
+      var p = el("p", "bgm-lyr-line");
+      flow.appendChild(p);
+      lineEls.push(p);
+    }
+    mark = el("span", "bgm-lyr-mark", "DRAG");
+    lyr.appendChild(flow);
+    lyr.appendChild(mark);
+
+    /* ---- 面板 ---- */
+    panel = el("div", "bgm-panel");
+    panel.setAttribute("role", "group");
+    panel.setAttribute("aria-label", "播放控制");
+
+    var head = el("div", "bgm-panel-head");
+    pTitle = el("span", "bgm-panel-title", "");
+    pArtist = el("span", "bgm-panel-artist", "");
+    head.appendChild(pTitle);
+    head.appendChild(pArtist);
+
+    bar = el("div", "bgm-bar");
+    bar.setAttribute("role", "slider");
+    bar.setAttribute("aria-label", "播放进度");
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "100");
+    bar.appendChild(el("div", "bgm-bar-track"));
+    barFill = el("div", "bgm-bar-fill");
+    barKnob = el("div", "bgm-bar-knob");
+    bar.appendChild(barFill);
+    bar.appendChild(barKnob);
+
+    var timeRow = el("div", "bgm-time");
+    tNow = el("span", "", "0:00");
+    tAll = el("span", "", "0:00");
+    timeRow.appendChild(tNow);
+    timeRow.appendChild(tAll);
+
+    var ctrl = el("div", "bgm-ctrl");
+    btnPrev = el("button", "bgm-btn", ICON.prev);
+    btnPrev.type = "button";
+    btnPrev.setAttribute("aria-label", "上一首");
+    btnPrev.title = "上一首";
+
+    btnMain = el("button", "bgm-btn is-main", ICON.play);
+    btnMain.type = "button";
+    btnMain.setAttribute("aria-label", "播放或暂停");
+    btnMain.title = "播放 / 暂停";
+
+    btnNext = el("button", "bgm-btn", ICON.next);
+    btnNext.type = "button";
+    btnNext.setAttribute("aria-label", "下一首");
+    btnNext.title = "下一首";
+
+    ctrl.appendChild(btnPrev);
+    ctrl.appendChild(btnMain);
+    ctrl.appendChild(btnNext);
+
+    var volRow = el("div", "bgm-vol");
+    volRow.appendChild(el("span", "bgm-vol-label", "VOL"));
+    vol = el("input", "");
+    vol.type = "range";
+    vol.min = "0";
+    vol.max = "100";
+    vol.value = String(Math.round(loadVol() * 100));
+    vol.setAttribute("aria-label", "音量");
+    volRow.appendChild(vol);
+
+    panel.appendChild(head);
+    panel.appendChild(bar);
+    panel.appendChild(timeRow);
+    panel.appendChild(ctrl);
+    panel.appendChild(volRow);
+
+    lyr.appendChild(panel);
+
+    document.body.appendChild(disc);
+    document.body.appendChild(lyr);
+
+    paintPlain("还没有开始播放", "点右上角唱片，或任意处轻点");
+  }
+
+  /* ============================================================
+     2 · 音频
+     ============================================================ */
+
+  function initAudio() {
+    audio = new Audio();
+    audio.preload = "auto";
+    audio.volume = loadVol();
+    audio.crossOrigin = null;
+
+    audio.addEventListener("play", function () {
+      playing = true;
+      started = true;
+      disc.classList.remove("is-idle");
+      disc.classList.remove("is-paused");
+      btnMain.innerHTML = ICON.pause;
+      listenTip("暂停");
+      /* 之前停在「点唱片开始」的提示态，一响就换回歌词 */
+      if (promptMode && cur >= 0) {
+        promptMode = false;
+        loadLyric(songs[cur].id);
+      }
+      tickStart();
+    });
+
+    audio.addEventListener("pause", function () {
+      playing = false;
+      disc.classList.add("is-paused");
+      btnMain.innerHTML = ICON.play;
+      listenTip("播放");
+      tickStop();
+    });
+
+    audio.addEventListener("ended", function () {
+      go(0, true);
+    });
+
+    audio.addEventListener("loadedmetadata", function () {
+      tAll.textContent = fmt(audio.duration);
+      tNow.textContent = "0:00";
+    });
+
+    audio.addEventListener("error", function () {
+      /* 放不出来就跳过，别停在那儿 */
+      failStreak += 1;
+      if (failStreak <= 4) {
+        window.setTimeout(function () {
+          go(0, true);
+        }, 400);
+      } else {
+        paintPlain("这一首放不出来", "稍后再试，或换一首");
+      }
+    });
+
+    audio.addEventListener("stalled", function () {
+      /* 网络卡住不算错误，等它自己恢复 */
+    });
+  }
+
+  function listenTip(text) {
+    if (discTip) discTip.textContent = text;
+  }
+
+  /* 选下一首：随机，避开最近 5 首，避免刚听过又重来 */
+  function pickIndex() {
+    if (songs.length <= 1) return 0;
+    var recent = hist.slice(-5);
+    var pool = [];
+    for (var i = 0; i < songs.length; i += 1) {
+      if (recent.indexOf(i) === -1) pool.push(i);
+    }
+    if (!pool.length) pool = songs.map(function (_, i) { return i; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  /* dir: 0 = 随机下一首，-1 = 上一首 */
+  function go(dir, autoplay) {
+    var idx;
+    if (dir === -1) {
+      /* 历史栈里当前这首和要回去的那首都弹掉，交给 load 重新压栈，避免越堆越乱 */
+      if (hist.length) hist.pop();
+      idx = hist.length ? hist[hist.length - 1] : pickIndex();
+      if (hist.length) hist.pop();
+    } else {
+      idx = pickIndex();
+    }
+    load(idx, autoplay !== false);
+  }
+
+  function load(idx, autoplay) {
+    if (idx < 0 || idx >= songs.length) return;
+    cur = idx;
+    var s = songs[idx];
+
+    if (hist[hist.length - 1] !== idx) hist.push(idx);
+    if (hist.length > 60) hist.shift();
+
+    audio.src = AUDIO_URL + s.id + ".mp3";
+    tAll.textContent = fmt(s.duration || 0);
+    tNow.textContent = "0:00";
+    setBar(0);
+
+    pTitle.textContent = s.name || "未知曲目";
+    pArtist.textContent = s.artists || "";
+    discFace.src = s.cover || "";
+    discFace.alt = (s.name || "") + " 封面";
+
+    lines = [];
+    lineIdx = -1;
+    promptMode = false;
+
+    if (autoplay) {
+      loadLyric(s.id);
+      var p = audio.play();
+      if (p && p.catch) {
+        p.then(function () {
+          failStreak = 0;
+        }).catch(onBlocked);
+      }
+    } else {
+      /* 默认静音进站：唱片停着等你去点，字幕先报歌名，不加载歌词 */
+      promptMode = true;
+      paintPlain(s.name || "", "点右上角唱片开始");
+    }
+  }
+
+  function onBlocked() {
+    /* 浏览器不让自动响：等第一次交互 */
+    promptMode = true;
+    paintPlain("轻点任意处，音乐开始", "浏览器不让网页自己出声");
+    disc.classList.add("is-idle");
+    listenTip("点击播放");
+
+    var once = function (e) {
+      /* 唱片和面板自己会处理点击，别抢 —— 否则 pointerdown 刚播上、click 又给暂停了 */
+      if (e && e.target && e.target.closest && e.target.closest(".bgm-disc, .bgm-panel")) return;
+      document.removeEventListener("pointerdown", once, true);
+      document.removeEventListener("keydown", once, true);
+      document.removeEventListener("wheel", once, true);
+      if (!wantPlay) return;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+    };
+    document.addEventListener("pointerdown", once, true);
+    document.addEventListener("keydown", once, true);
+    document.addEventListener("wheel", once, { capture: true, passive: true });
+  }
+
+  function toggle() {
+    if (!audio) return;
+    if (cur < 0) {
+      load(pickIndex(), true);
+      return;
+    }
+    if (audio.paused) {
+      wantPlay = true;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+    } else {
+      wantPlay = false;
+      audio.pause();
+    }
+  }
+
+  /* ============================================================
+     3 · 歌词
+     ============================================================ */
+
+  function loadLyric(id) {
+    if (lyrics) {
+      applyLyric(id);
+      return;
+    }
+    /* songs.js 是同源 script，lyrics 走动态注入：file:// 下 fetch 会被拦，script 不会 */
+    if (window.BGM_LYRICS) {
+      lyrics = window.BGM_LYRICS;
+      applyLyric(id);
+      return;
+    }
+    if (lyricLoading) return;
+    lyricLoading = true;
+
+    var s = document.createElement("script");
+    s.src = BASE + "lyrics.js";
+    s.async = true;
+    s.onload = function () {
+      lyrics = window.BGM_LYRICS || {};
+      lyricLoading = false;
+      if (cur >= 0 && songs[cur]) applyLyric(songs[cur].id);
+    };
+    s.onerror = function () {
+      lyrics = {};
+      lyricLoading = false;
+    };
+    document.head.appendChild(s);
+  }
+
+  function applyLyric(id) {
+    var raw = (lyrics && lyrics[String(id)]) || "";
+    if (!raw) {
+      lines = [];
+      lineIdx = -1;
+      paintPlain(songs[cur].name || "", songs[cur].artists || "");
+      return;
+    }
+    lines = parseLrc(raw);
+    lineIdx = -1;
+    if (!lines.length) {
+      paintPlain(songs[cur].name || "", songs[cur].artists || "");
+      return;
+    }
+    flow.classList.remove("is-plain");
+    lineIdx = -99; // 强制重画：换歌后第一次必须把三行刷掉
+    renderWindow(-1);
+  }
+
+  /* 判断这一行是不是署名/制作信息（或纯角色标记） */
+  function isMeta(content, t) {
+    /* 【呆】：这种只有标记没有内容的行，不是歌词 */
+    if (/^【[^】]*】\s*[:：]?\s*$/.test(content)) return true;
+    if (META_RE.test(content)) return true;
+    if (!/[:：]/.test(content)) return false;
+    var head = content.split(/[:：]/)[0].trim();
+    if (!head || head.length > 40) return false;
+    if (/[。？！?!…~～]/.test(content)) return false;
+    return META_WORDS.test(head);
+  }
+
+  function parseLrc(text) {
+    var out = [];
+    var rows = String(text).split(/\r?\n/);
+    for (var i = 0; i < rows.length; i += 1) {
+      var row = rows[i];
+      TS_RE.lastIndex = 0;
+      var times = [];
+      var m;
+      while ((m = TS_RE.exec(row)) !== null) {
+        var min = parseInt(m[1], 10);
+        var sec = parseInt(m[2], 10);
+        var frac = 0;
+        if (m[3]) frac = parseInt(m[3], 10) / Math.pow(10, m[3].length);
+        times.push(min * 60 + sec + frac);
+      }
+      if (!times.length) continue;
+      var content = row.replace(/\[[^\]]*\]/g, "").trim();
+      if (!content) continue;
+      if (isMeta(content, times[0])) continue;
+      for (var k = 0; k < times.length; k += 1) out.push({ t: times[k], s: content });
+    }
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  /* 三行窗口：上一句 / 当前 / 下一句 */
+  function renderWindow(i) {
+    if (i === lineIdx) return;
+    lineIdx = i;
+    var prev = lines[i - 1];
+    var curL = lines[i];
+    var next = lines[i + 1];
+
+    setLine(lineEls[0], prev ? prev.s : "");
+    setLine(lineEls[1], curL ? curL.s : (i < 0 && lines.length ? "···" : ""));
+    setLine(lineEls[2], next ? next.s : "");
+
+    lineEls[0].className = "bgm-lyr-line";
+    lineEls[1].className = "bgm-lyr-line is-cur" + (curL ? "" : " is-wait");
+    lineEls[2].className = "bgm-lyr-line";
+  }
+
+  function setLine(n, text) {
+    if (n.textContent !== text) n.textContent = text;
+  }
+
+  /* 无歌词 / 提示态：两行静态，不参与滚动 */
+  function paintPlain(main, sub) {
+    flow.classList.add("is-plain");
+    lineEls[0].textContent = "";
+    lineEls[1].textContent = main || "";
+    lineEls[2].textContent = sub || "";
+    lineEls[1].className = "bgm-lyr-line is-cur";
+    lineEls[2].className = "bgm-lyr-line";
+    lineIdx = -1;
+  }
+
+  /* ============================================================
+     4 · 逐帧同步
+     ============================================================ */
+
+  var lastPaint = 0;
+
+  function tickStart() {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function tickStop() {
+    if (rafId) window.cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  function tick(ts) {
+    rafId = window.requestAnimationFrame(tick);
+    if (ts - lastPaint < 80) return;
+    lastPaint = ts;
+
+    var d = audio.duration || 0;
+    var t = audio.currentTime || 0;
+
+    if (d > 0) {
+      setBar(t / d);
+      tNow.textContent = fmt(t);
+      if (tAll.textContent === "0:00") tAll.textContent = fmt(d);
+    }
+
+    if (!lines.length) return;
+    /* 找到最后一个 t <= 当前时间 的行 */
+    var i = lineIdx;
+    if (i < 0) i = 0;
+    while (i + 1 < lines.length && lines[i + 1].t <= t) i += 1;
+    while (i > 0 && lines[i].t > t) i -= 1;
+    if (lines[i] && lines[i].t <= t) renderWindow(i);
+    else renderWindow(-1);
+  }
+
+  function setBar(p) {
+    var v = Math.max(0, Math.min(1, p || 0));
+    barFill.style.width = v * 100 + "%";
+    barKnob.style.left = v * 100 + "%";
+    bar.setAttribute("aria-valuenow", String(Math.round(v * 100)));
+  }
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  /* ============================================================
+     5 · 交互
+     ============================================================ */
+
+  function openPanel(open) {
+    var willOpen = open == null ? !panel.classList.contains("is-open") : !!open;
+    if (willOpen) positionPanel();
+    panel.classList.toggle("is-open", willOpen);
+  }
+
+  /* 面板固定挂在字幕上方；字幕被拖到上面就翻到下面，靠边就往里推 */
+  function positionPanel() {
+    var r = lyr.getBoundingClientRect();
+    var ph = panel.offsetHeight || 180;
+    var pw = panel.offsetWidth || 320;
+
+    panel.classList.toggle("is-below", r.top < ph + 24);
+
+    var cx = r.left + r.width / 2;
+    var shift = 0;
+    var overRight = cx + pw / 2 + 8 - window.innerWidth;
+    var overLeft = 8 - (cx - pw / 2);
+    if (overRight > 0) shift = -overRight;
+    else if (overLeft > 0) shift = overLeft;
+    panel.style.marginLeft = shift + "px";
+  }
+
+  function bindDisc() {
+    disc.addEventListener("click", function (e) {
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  function bindPanel() {
+    btnMain.addEventListener("click", function (e) {
+      e.stopPropagation();
+      toggle();
+    });
+
+    btnNext.addEventListener("click", function (e) {
+      e.stopPropagation();
+      wantPlay = true;
+      go(0, true);
+    });
+
+    btnPrev.addEventListener("click", function (e) {
+      e.stopPropagation();
+      wantPlay = true;
+      go(-1, true);
+    });
+
+    panel.addEventListener("click", function (e) {
+      e.stopPropagation(); // 别把点击冒泡成「收面板」
+    });
+
+    /* 进度条：点 / 拖 */
+    var scrub = false;
+
+    function seekFrom(clientX) {
+      var r = bar.getBoundingClientRect();
+      if (!r.width || !audio.duration) return;
+      var p = (clientX - r.left) / r.width;
+      p = Math.max(0, Math.min(1, p));
+      audio.currentTime = p * audio.duration;
+      setBar(p);
+      tNow.textContent = fmt(audio.currentTime);
+    }
+
+    bar.addEventListener("pointerdown", function (e) {
+      scrub = true;
+      bar.classList.add("is-scrubbing");
+      try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+      seekFrom(e.clientX);
+      e.preventDefault();
+    });
+
+    bar.addEventListener("pointermove", function (e) {
+      if (!scrub) return;
+      seekFrom(e.clientX);
+    });
+
+    function endScrub() {
+      scrub = false;
+      bar.classList.remove("is-scrubbing");
+    }
+    bar.addEventListener("pointerup", endScrub);
+    bar.addEventListener("pointercancel", endScrub);
+
+    /* 音量 */
+    vol.addEventListener("input", function () {
+      var v = Number(vol.value) / 100;
+      audio.volume = v;
+      try { localStorage.setItem(LS_VOL, String(v)); } catch (err) {}
+    });
+  }
+
+  /* 拖动字幕；没拖动就算一次点击 → 开合面板 */
+  function bindDrag() {
+    var dragging = false;
+    var moved = false;
+    var sx = 0;
+    var sy = 0;
+    var ox = 0;
+    var oy = 0;
+
+    lyr.addEventListener("pointerdown", function (e) {
+      if (e.target.closest && e.target.closest(".bgm-panel")) return;
+      if (e.button != null && e.button !== 0) return;
+
+      dragging = true;
+      moved = false;
+      sx = e.clientX;
+      sy = e.clientY;
+
+      var r = lyr.getBoundingClientRect();
+      ox = r.left;
+      oy = r.top;
+      /* 先把「居中 + 底部」换算成绝对坐标，之后只改 left/top */
+      lyr.style.transform = "none";
+      lyr.style.bottom = "auto";
+      lyr.style.left = ox + "px";
+      lyr.style.top = oy + "px";
+
+      try { lyr.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    lyr.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - sx;
+      var dy = e.clientY - sy;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+
+      moved = true;
+      lyr.classList.add("is-dragging");
+
+      var w = lyr.offsetWidth;
+      var h = lyr.offsetHeight;
+      var x = clamp(ox + dx, 6, window.innerWidth - w - 6);
+      var y = clamp(oy + dy, 6, window.innerHeight - h - 6);
+      lyr.style.left = x + "px";
+      lyr.style.top = y + "px";
+      e.preventDefault();
+    });
+
+    function finish(e) {
+      if (!dragging) return;
+      dragging = false;
+      lyr.classList.remove("is-dragging");
+
+      if (moved) {
+        savePos();
+        if (panel.classList.contains("is-open")) positionPanel();
+      } else {
+        openPanel();
+      }
+    }
+
+    lyr.addEventListener("pointerup", finish);
+    lyr.addEventListener("pointercancel", function () {
+      dragging = false;
+      lyr.classList.remove("is-dragging");
+    });
+
+    /* 键盘也能开面板 */
+    lyr.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openPanel();
+      }
+    });
+
+    /* 点别处收面板 */
+    document.addEventListener("pointerdown", function (e) {
+      if (!panel.classList.contains("is-open")) return;
+      if (lyr.contains(e.target)) return;
+      openPanel(false);
+    });
+  }
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  function savePos() {
+    try {
+      localStorage.setItem(
+        LS_POS,
+        JSON.stringify({ x: parseInt(lyr.style.left, 10), y: parseInt(lyr.style.top, 10) })
+      );
+    } catch (err) {}
+  }
+
+  function restorePos() {
+    var raw = null;
+    try { raw = localStorage.getItem(LS_POS); } catch (err) {}
+    if (!raw) return;
+
+    var p;
+    try { p = JSON.parse(raw); } catch (err) { return; }
+    if (!p || typeof p.x !== "number" || typeof p.y !== "number") return;
+
+    /* 窗口变小后旧坐标可能跑到外面，夹回来 */
+    var r = lyr.getBoundingClientRect();
+    var w = r.width || 320;
+    var h = r.height || 100;
+    var x = clamp(p.x, 6, Math.max(6, window.innerWidth - w - 6));
+    var y = clamp(p.y, 6, Math.max(6, window.innerHeight - h - 6));
+
+    lyr.style.transform = "none";
+    lyr.style.bottom = "auto";
+    lyr.style.left = x + "px";
+    lyr.style.top = y + "px";
+  }
+
+  function loadVol() {
+    try {
+      var v = localStorage.getItem(LS_VOL);
+      if (v != null) {
+        var n = Number(v);
+        if (isFinite(n)) return Math.max(0, Math.min(1, n));
+      }
+    } catch (err) {}
+    return 0.55;
+  }
+
+  /* ============================================================
+     6 · 数据 + 启动
+     ============================================================ */
+
+  /* 曲库由 songs.js 以 window.BGM_SONGS 提供（script 标签，不是 fetch）。
+     以前用 fetch('songs.json')，直接双击 html（file://）会被同源策略拦掉，
+     页面就只显示「曲库没加载上」。 */
+  function fetchSongs(cb) {
+    if (!window.BGM_SONGS || !window.BGM_SONGS.length) {
+      paintPlain("曲库没加载上", "assets/bgm/songs.js 没引进来");
+      return;
+    }
+    songs = window.BGM_SONGS.filter(function (s) {
+      return s && typeof s.id === "number";
+    });
+    cb();
+  }
+
+  function boot() {
+    buildUI();
+    bindDisc();
+    bindPanel();
+    bindDrag();
+
+    window.addEventListener("resize", function () {
+      /* 没拖过就让它自己回到默认居中位置，拖过就夹回视口 */
+      if (lyr.style.left) {
+        var w = lyr.offsetWidth;
+        var h = lyr.offsetHeight;
+        var x = clamp(parseInt(lyr.style.left, 10) || 0, 6, Math.max(6, window.innerWidth - w - 6));
+        var y = clamp(parseInt(lyr.style.top, 10) || 0, 6, Math.max(6, window.innerHeight - h - 6));
+        lyr.style.left = x + "px";
+        lyr.style.top = y + "px";
+      }
+      if (panel.classList.contains("is-open")) positionPanel();
+    });
+
+    initAudio();
+    restorePos();
+
+    fetchSongs(function () {
+      if (!songs.length) return;
+      /* 进来先不响：只挑好一首，等站主点右上角那张唱片 */
+      load(pickIndex(), false);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

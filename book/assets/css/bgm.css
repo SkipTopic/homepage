@@ -1,0 +1,521 @@
+/* ============================================================
+   背景音乐播放器 · BGM
+   ------------------------------------------------------------
+   设计语言跟随站点：Riso 印刷（纸色 + 蓝墨 + 荧光粉 + 印刷黑）
+   硬偏移阴影、直角面板；唯一的圆是唱片本身——它是实物，不是装饰。
+
+   三个部件：
+     .bgm-disc   右上角唱片（专辑封面旋转，点击暂停）
+     .bgm-lyr    可拖动的歌词字幕（点一下展开控制面板）
+     .bgm-panel  进度条 / 上一首 / 暂停 / 下一首
+   ============================================================ */
+
+/* ---------- 通用：只在播放器内重置 ---------- */
+.bgm-disc,
+.bgm-panel,
+.bgm-lyr {
+  font-family: var(--font-ui);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ============================================================
+   1 · 右上角唱片
+   ============================================================ */
+
+.bgm-disc {
+  position: fixed;
+  top: clamp(8px, 1vw, 12px);
+  right: clamp(8px, 1vw, 12px);
+  z-index: 72;
+  width: clamp(52px, 5.4vw, 68px);
+  height: clamp(52px, 5.4vw, 68px);
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gray-900);
+  cursor: pointer;
+  /* 不能 overflow:hidden —— 会把下面 is-idle 的呼吸环裁掉 */
+  /* 套印错位：粉色实心偏移，和门、柜子一套语言 */
+  box-shadow: 3px 3px 0 var(--ink2);
+  transition: transform 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+
+.bgm-disc:hover,
+.bgm-disc:focus-visible {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink2);
+}
+
+.bgm-disc:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink2);
+}
+
+/* 转盘：只有封面和纹路转，外框不动 */
+.bgm-disc-spin {
+  position: absolute;
+  inset: 0;
+  display: block;
+  animation: bgm-spin 20s linear infinite;
+  animation-play-state: running;
+}
+
+/* 没起播（is-idle）和暂停（is-paused）都不转 —— 唱片停着等你去点 */
+.bgm-disc.is-paused .bgm-disc-spin,
+.bgm-disc.is-idle .bgm-disc-spin {
+  animation-play-state: paused;
+}
+
+@keyframes bgm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bgm-disc-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 50%;
+}
+
+/* 黑胶纹路：细密同心圆，压在封面之上 */
+.bgm-disc-grooves {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    rgba(20, 17, 15, 0.34) 0 1px,
+    rgba(20, 17, 15, 0.06) 1px 3px,
+    rgba(255, 255, 255, 0.05) 3px 4px
+  );
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* 中心孔：不跟着转 */
+.bgm-disc-hole {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16%;
+  height: 16%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  pointer-events: none;
+}
+
+/* 悬停提示：播放 / 暂停 */
+.bgm-disc-tip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(20, 17, 15, 0.58);
+  color: var(--gray-100);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+  pointer-events: none;
+}
+
+.bgm-disc:hover .bgm-disc-tip,
+.bgm-disc:focus-visible .bgm-disc-tip {
+  opacity: 1;
+}
+
+/* 未起播时的呼吸提示：让访客知道可以点 */
+.bgm-disc.is-idle::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--ink2);
+  animation: bgm-breathe 2.2s var(--ease) infinite;
+  pointer-events: none;
+}
+
+@keyframes bgm-breathe {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+
+/* ============================================================
+   2 · 歌词字幕（可拖动）
+   ============================================================ */
+
+.bgm-lyr {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(56px, 8vh, 88px);
+  z-index: 71;
+  width: min(560px, calc(100vw - 32px));
+  padding: 10px 18px 12px;
+  transform: translateX(-50%);
+  /* 站主要半透明：纸色降到 0.74，再加一层毛玻璃，
+     这样底下的字不会直接穿上来把歌词搅浑（纯透明会糊成一片） */
+  background: rgba(250, 247, 240, 0.74);
+  -webkit-backdrop-filter: blur(9px) saturate(1.05);
+  backdrop-filter: blur(9px) saturate(1.05);
+  border: 1px solid rgba(20, 17, 15, 0.24);
+  box-shadow: 3px 3px 0 rgba(20, 17, 15, 0.12);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: box-shadow 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.bgm-lyr:hover {
+  border-color: rgba(20, 17, 15, 0.34);
+  box-shadow: 4px 4px 0 rgba(20, 17, 15, 0.14);
+}
+
+.bgm-lyr.is-dragging {
+  cursor: grabbing;
+  box-shadow: 6px 6px 0 rgba(20, 17, 15, 0.18);
+}
+
+/* 拖动时关掉文本选中，避免拖出蓝底 */
+.bgm-lyr.is-dragging .bgm-lyr-flow {
+  color: var(--ink);
+}
+
+.bgm-lyr-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  font-family: var(--font-cn-display);
+  line-height: 1.45;
+  min-height: 4.2em;
+  justify-content: center;
+}
+
+.bgm-lyr-line {
+  margin: 0;
+  font-size: clamp(14px, 1.5vw, 17px);
+  color: rgba(20, 17, 15, 0.34);
+  transition: color 220ms var(--ease), font-size 220ms var(--ease), opacity 220ms var(--ease);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* 正在唱的这一句：印刷红。
+   注意别用 var(--ink2-deep) —— book 这一刊的 scheme.css 把它覆盖成了墨绿 #006a70，
+   在这里会变成青色。站主要的是红，所以写死。 */
+.bgm-lyr-line.is-cur {
+  font-size: clamp(17px, 1.95vw, 22px);
+  color: #c8102e;
+}
+
+/* 前奏还没到第一句：中间挂三个很淡的点，别抢戏 */
+.bgm-lyr-line.is-wait {
+  font-size: 13px;
+  letter-spacing: 0.5em;
+  color: rgba(20, 17, 15, 0.2);
+}
+
+/* 没有歌词 / 未起播：上面那行留空藏起来，中间是歌名，底下小字是歌手 */
+.bgm-lyr-flow.is-plain {
+  min-height: 0;
+}
+
+.bgm-lyr-flow.is-plain .bgm-lyr-line:first-child {
+  display: none;
+}
+
+.bgm-lyr-flow.is-plain .bgm-lyr-line:nth-child(2) {
+  color: var(--ink);
+  font-size: clamp(15px, 1.7vw, 19px);
+}
+
+.bgm-lyr-flow.is-plain .bgm-lyr-line:nth-child(3) {
+  color: rgba(20, 17, 15, 0.42);
+  font-size: clamp(10px, 1.05vw, 12px);
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+/* 字幕右下角的小提示：可拖 / 展开 */
+.bgm-lyr-mark {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(20, 17, 15, 0.3);
+  pointer-events: none;
+  transition: color 160ms var(--ease);
+}
+
+.bgm-lyr:hover .bgm-lyr-mark {
+  color: rgba(20, 17, 15, 0.55);
+}
+
+/* ============================================================
+   3 · 控制面板
+   ============================================================ */
+
+.bgm-panel {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  width: min(320px, calc(100vw - 40px));
+  padding: 12px 14px 14px;
+  transform: translateX(-50%);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-4);
+  cursor: default;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms var(--ease), visibility 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.bgm-panel.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 字幕被拖到屏幕上半部时，面板翻到下面去，不然会顶出画面 */
+.bgm-panel.is-below {
+  bottom: auto;
+  top: calc(100% + 10px);
+}
+
+/* 面板紧贴字幕上方，留 10px 让手指能分开这两个面 */
+.bgm-panel-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.bgm-panel-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-cn-display);
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bgm-panel-artist {
+  flex: 0 1 auto;
+  max-width: 45%;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- 进度条 ---- */
+.bgm-bar {
+  position: relative;
+  height: 16px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.bgm-bar-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 3px;
+  transform: translateY(-50%);
+  background: var(--gray-300);
+}
+
+.bgm-bar-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 3px;
+  width: 0;
+  transform: translateY(-50%);
+  background: var(--ink1);
+}
+
+.bgm-bar-knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--ink1);
+  border: 1px solid var(--ink);
+  opacity: 0;
+  transition: opacity 140ms var(--ease);
+}
+
+.bgm-bar:hover .bgm-bar-knob,
+.bgm-bar.is-scrubbing .bgm-bar-knob {
+  opacity: 1;
+}
+
+/* ---- 时间 ---- */
+.bgm-time {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 按钮行 ---- */
+.bgm-ctrl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bgm-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease), transform 120ms var(--ease),
+    box-shadow 120ms var(--ease);
+}
+
+.bgm-btn:hover,
+.bgm-btn:focus-visible {
+  background: var(--ink1);
+  color: var(--gray-100);
+}
+
+.bgm-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.bgm-btn svg {
+  display: block;
+}
+
+.bgm-btn.is-main {
+  width: 46px;
+  height: 38px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 2px 2px 0 var(--ink2);
+}
+
+.bgm-btn.is-main:hover,
+.bgm-btn.is-main:focus-visible {
+  background: var(--ink1);
+  color: var(--gray-100);
+  box-shadow: 3px 3px 0 var(--ink2);
+}
+
+.bgm-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---- 音量 ---- */
+.bgm-vol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 17, 15, 0.12);
+}
+
+.bgm-vol-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.bgm-vol input[type="range"] {
+  flex: 1;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink1);
+  cursor: pointer;
+}
+
+/* ============================================================
+   4 · 触屏降级
+   ============================================================ */
+
+@media (hover: none) {
+  .bgm-lyr:hover {
+    border-color: rgba(20, 17, 15, 0.16);
+    box-shadow: 3px 3px 0 rgba(20, 17, 15, 0.1);
+  }
+  .bgm-disc:hover {
+    transform: none;
+    box-shadow: 3px 3px 0 var(--ink2);
+  }
+  .bgm-disc-tip {
+    display: none;
+  }
+}
+
+/* 小屏：字幕更窄、圆盘更靠边 */
+@media (max-width: 560px) {
+  .bgm-lyr {
+    width: calc(100vw - 24px);
+    padding: 8px 12px 10px;
+    bottom: clamp(64px, 9vh, 92px);
+  }
+  .bgm-lyr-flow {
+    min-height: 3.6em;
+  }
+  .bgm-panel {
+    width: min(300px, calc(100vw - 28px));
+  }
+}
+
+/* 减少动效偏好：别的都降级，唯独唱片必须转 —— 站主 2026-11-29 明确要求，
+   之前这条把 .bgm-disc-spin 也关了，导致开了「关闭 Windows 动画效果」就看不到旋转。 */
+@media (prefers-reduced-motion: reduce) {
+  .bgm-disc.is-idle::after {
+    animation: none;
+    opacity: 0.5;
+  }
+  .bgm-lyr,
+  .bgm-panel,
+  .bgm-btn {
+    transition: none;
+  }
+}
