@@ -35,7 +35,8 @@
     <link rel="stylesheet" href="../assets/room/room.css?v=20261126room" />
     <link rel="stylesheet" href="./assets/css/cube.css" />
     <!-- 2026-11-29 · 背景音乐播放器（推门进来就随机播一首） -->
-    <link rel="stylesheet" href="./assets/css/bgm.css?v=20261129opt1" />
+    <link rel="stylesheet" href="./assets/css/bgm.css?v=20261129scroll3" />
+    <link rel="stylesheet" href="./assets/css/stocks.css?v=20261129stk5" />
     <link rel="stylesheet" href="./assets/css/reader.css?v=20261129rd1" />
   </head>
   <body>
@@ -95,12 +96,14 @@
     <script src="../assets/exp/_shared/movie-wall.js?v=20261125rack7"></script>
     <script src="../assets/exp/_shared/albums-data.js?v=20261126jay"></script>
     <script src="../assets/exp/_shared/album-wall.js?v=20261126jay"></script>
-      <script src="../assets/exp/_shared/ia-lite.js?v=20261126lock"></script>
+      <!-- 股票墙：得在 ia-lite 之前，它的 hub 会检测 window.STOCKS -->
+    <script src="./assets/js/stocks.js?v=20261129stk5"></script>
+      <script src="../assets/exp/_shared/ia-lite.js?v=20261129stk5"></script>
       <script src="../assets/exp/_shared/ia-auto.js"></script>
       <script src="../assets/exp/_shared/project-cube.js?v=20261123i"></script>
     <!-- 2026-11-29 · 背景音乐：曲库用 script 引入（file:// 下 fetch 会被拦），播放器独立挂载 -->
-    <script src="./assets/bgm/songs.js?v=20261129opt1"></script>
-    <script src="./assets/js/bgm.js?v=20261129opt1"></script>
+    <script src="./assets/bgm/songs.js?v=20261129scroll3"></script>
+    <script src="./assets/js/bgm.js?v=20261129scroll3"></script>
     <script src="./assets/js/reader.js?v=20261129rd1"></script>
     <!-- 小火箭：回到最顶端。桌面时书页是「左右页各自滚动」，手机是整页滚动，
          所以两类容器都收进来，谁的 scrollTop > 0 就归零谁。 -->

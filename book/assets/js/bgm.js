@@ -81,7 +81,8 @@
   /* ---------------- DOM ---------------- */
   var disc, discSpin, discFace, discTip;
   var lyr, flow, mark;
-  var prevEl, curEl, trEl, nextEl;
+  var track, plainWrap, plainLine, plainSub;
+  var items = [];
   var panel, pTitle, pArtist, bar, barFill, barKnob, tNow, tAll, btnPrev, btnMain, btnNext, vol;
   var dotWrap, fsBtnMinus, fsBtnPlus;
   var optCtx, optLyr, segTr = [];
@@ -133,18 +134,18 @@
 
     flow = el("div", "bgm-lyr-flow");
 
-    prevEl = el("p", "bgm-lyr-line");
-    prevEl.setAttribute("data-role", "prev");
-    curEl = el("p", "bgm-lyr-line is-cur");
-    curEl.setAttribute("data-role", "cur");
-    trEl = el("p", "bgm-lyr-tr");
-    nextEl = el("p", "bgm-lyr-line");
-    nextEl.setAttribute("data-role", "next");
+    /* 滚动轨道：所有歌词行都塞进来，靠 translateY 平移 */
+    track = el("div", "bgm-lyr-track");
 
-    flow.appendChild(prevEl);
-    flow.appendChild(curEl);
-    flow.appendChild(trEl);
-    flow.appendChild(nextEl);
+    /* 无歌词 / 未起播时的静态两行 */
+    plainWrap = el("div", "bgm-lyr-plain");
+    plainLine = el("p", "bgm-lyr-line");
+    plainSub = el("p", "bgm-lyr-sub");
+    plainWrap.appendChild(plainLine);
+    plainWrap.appendChild(plainSub);
+
+    flow.appendChild(track);
+    flow.appendChild(plainWrap);
     mark = el("span", "bgm-lyr-mark", "DRAG");
     lyr.appendChild(flow);
     lyr.appendChild(mark);
@@ -515,8 +516,9 @@
       return;
     }
     flow.classList.remove("is-plain");
-    lineIdx = -99; // 强制重画：换歌后第一次必须把四行刷掉
-    renderWindow(-1);
+    buildTrack();
+    lineIdx = -1;
+    scrollToLine(-1, false);
   }
 
   /* 原文 + 翻译按时间戳合并（容差到 0.01 秒），配不上的就没有翻译 */
@@ -538,6 +540,8 @@
   function isMeta(content, t) {
     /* 【呆】：这种只有标记没有内容的行，不是歌词 */
     if (/^【[^】]*】\s*[:：]?\s*$/.test(content)) return true;
+    /* 版权编码：ISRC CN-D14-14-00063 这种没有冒号，前面的规则拦不住 */
+    if (/^(ISRC|UPC|EAN|ISMN)/i.test(content)) return true;
     if (META_RE.test(content)) return true;
     if (!/[:：]/.test(content)) return false;
     var head = content.split(/[:：]/)[0].trim();
@@ -573,42 +577,64 @@
 
   /* 三行窗口：上一句 / 当前 / （翻译） / 下一句
      上下句和翻译策略都是可选项，见面板里的 bgm-opts */
+  /* 把整首歌的歌词行一次性铺进轨道。
+     一首歌最多百来行，一次性建完，后面只动 transform，不增删节点。 */
+  function buildTrack() {
+    track.textContent = "";
+    items = [];
+
+    for (var i = 0; i < lines.length; i += 1) {
+      var item = el("div", "bgm-lyr-item");
+      var mainText = lines[i].s;
+      var trText = lines[i].tr || "";
+
+      var p = el("p", "bgm-lyr-line");
+      /* 只显示译文时，主位置直接放译文；这行没译文就退回原文 */
+      p.textContent = trMode === "translated" ? (trText || mainText) : mainText;
+      item.appendChild(p);
+
+      if (trMode === "both" && trText) {
+        var t = el("p", "bgm-lyr-tr");
+        t.textContent = trText;
+        item.appendChild(t);
+      }
+
+      track.appendChild(item);
+      items.push(item);
+    }
+  }
+
+  /* 滚到第 i 句：算出这句中心与视窗中心的差，整条轨平移过去。
+     i < 0（前奏还没到第一句）时不点亮任何一行。 */
+  function scrollToLine(i, animate) {
+    if (!items.length) return;
+
+    var idx = i;
+    if (idx >= items.length) idx = items.length - 1;
+
+    var item = idx >= 0 ? items[idx] : items[0];
+    if (!item) return;
+
+    var vh = flow.clientHeight;
+    var y = item.offsetTop + item.offsetHeight / 2 - vh / 2;
+
+    if (!animate) track.style.transition = "none";
+    track.style.transform = "translateY(" + (-y) + "px)";
+    if (!animate) {
+      void track.offsetHeight; /* 强制回流，再加回过渡 */
+      track.style.transition = "";
+    }
+
+    for (var k = 0; k < items.length; k += 1) {
+      items[k].classList.toggle("is-cur", k === idx);
+    }
+  }
+
+  /* 每帧只管一件事：现在该高亮哪一行 */
   function renderWindow(i) {
     if (i === lineIdx) return;
     lineIdx = i;
-
-    var prev = lines[i - 1];
-    var curL = lines[i];
-    var next = lines[i + 1];
-
-    var mainText = curL ? curL.s : (i < 0 && lines.length ? "···" : "");
-    var trText = curL && curL.tr ? curL.tr : "";
-
-    /* ① 上下句开关 */
-    setLine(prevEl, ctxOn && prev ? prev.s : "");
-    setLine(nextEl, ctxOn && next ? next.s : "");
-    prevEl.style.display = ctxOn ? "" : "none";
-    nextEl.style.display = ctxOn ? "" : "none";
-
-    /* ② 翻译策略 */
-    if (trMode === "translated") {
-      /* 只要译文；没有译文的行退回原文，别留空 */
-      setLine(curEl, trText || mainText);
-      setLine(trEl, "");
-      trEl.style.display = "none";
-    } else if (trMode === "original") {
-      setLine(curEl, mainText);
-      setLine(trEl, "");
-      trEl.style.display = "none";
-    } else {
-      setLine(curEl, mainText);
-      setLine(trEl, trText);
-      trEl.style.display = trText ? "" : "none";
-    }
-
-    prevEl.className = "bgm-lyr-line";
-    curEl.className = "bgm-lyr-line is-cur" + (curL ? "" : " is-wait");
-    nextEl.className = "bgm-lyr-line";
+    scrollToLine(i, true);
   }
 
   function setLine(n, text) {
@@ -618,17 +644,8 @@
   /* 无歌词 / 提示态：两行静态，不参与滚动 */
   function paintPlain(main, sub) {
     flow.classList.add("is-plain");
-    setLine(prevEl, "");
-    setLine(curEl, main || "");
-    setLine(trEl, "");
-    setLine(nextEl, sub || "");
-    trEl.style.display = "none";
-    prevEl.style.display = "none";
-    /* 上下句关掉时 nextEl 是 display:none，这里要还原，
-       否则切到无歌词的歌，歌手那行也跟着消失了 */
-    nextEl.style.display = "";
-    curEl.className = "bgm-lyr-line is-cur";
-    nextEl.className = "bgm-lyr-line";
+    plainLine.textContent = main || "";
+    plainSub.textContent = sub || "";
     lineIdx = -1;
   }
 
@@ -939,9 +956,12 @@
 
   /* 改完设置立刻重画当前这句，别等下一句 */
   function refreshLyric() {
+    if (!lines.length) return;
     var keep = lineIdx;
+    buildTrack();          /* 翻译策略变了要重建轨道 */
     lineIdx = -99;
-    if (lines.length) renderWindow(keep < 0 ? -1 : keep);
+    scrollToLine(keep < 0 ? -1 : keep, false);
+    lineIdx = keep;
   }
 
   /* 字幕总开关：关掉整个容器（面板也跟着藏），之后点唱片叫回来 */
@@ -961,8 +981,9 @@
       ctxOn = !ctxOn;
       optCtx.classList.toggle("is-on", ctxOn);
       optCtx.setAttribute("aria-pressed", String(ctxOn));
+      /* 滚动模式下不重建轨道，只切一个 class，CSS 把非当前行 opacity 归零 */
+      flow.classList.toggle("is-noctx", !ctxOn);
       try { localStorage.setItem(LS_CTX, ctxOn ? "1" : "0"); } catch (err) {}
-      refreshLyric();
     });
 
     /* 字幕开关 */
@@ -998,6 +1019,7 @@
     ctxOn = c !== "0";
     optCtx.classList.toggle("is-on", ctxOn);
     optCtx.setAttribute("aria-pressed", String(ctxOn));
+    flow.classList.toggle("is-noctx", !ctxOn);
 
     if (t === "original" || t === "translated" || t === "both") trMode = t;
     segTr.forEach(function (x) {

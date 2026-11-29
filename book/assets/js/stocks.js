@@ -1,0 +1,548 @@
+/* ============================================================
+   股票墙 · Stocks
+   ------------------------------------------------------------
+   纯静态站，没有服务器。数据直接从东方财富的公开接口拿：
+     · 它们返回 Access-Control-Allow-Origin: *，浏览器可以直连
+     · 实时：push2.eastmoney.com/api/qt/stock/get
+     · 日K ：push2his.eastmoney.com/api/qt/stock/kline/get
+
+   五只票：阿里 / 腾讯 / 英伟达 / 智谱 / Anthropic
+   区间：5日 / 1月 / 3月 / 1年
+   ============================================================ */
+
+(function () {
+  "use strict";
+
+  /* secid 是东方财富的，tx 是腾讯的 —— 两个源互为备份 */
+  var LIST = [
+    { secid: "116.09988", tx: "hk09988", td: "9988.HK", name: "阿里巴巴", code: "09988.HK", cat: "电商 · 云", cur: "HKD" },
+    { secid: "116.00700", tx: "hk00700", td: "0700.HK", name: "腾讯控股", code: "00700.HK", cat: "社交 · 游戏", cur: "HKD" },
+    { secid: "105.NVDA", tx: "usNVDA", td: "NVDA", name: "英伟达", code: "NVDA", cat: "GPU · AI 算力", cur: "USD" },
+    { secid: "116.02513", tx: "hk02513", td: "2513.HK", name: "智谱", code: "02513.HK", cat: "GLM · 大模型", cur: "HKD" },
+    { secid: "105.ANT", tx: "usANT", td: "ANT", name: "Anthropic", code: "ANT", cat: "Claude · 大模型", cur: "USD" }
+  ];
+
+  /* 同一次会话里不重复拉，10 分钟内直接用缓存 —— 少请求，也不容易被限流 */
+  var CACHE_KEY = "stk.c1";
+  var CACHE_TTL = 10 * 60 * 1000;
+
+  /* 第三级兜底：Twelve Data（官方 API，有文档，免费额度约 800 次/天）
+     去 https://twelvedata.com/pricing 免费注册，把 key 填在下面引号里即可生效。
+     留空 = 跳过这一级，前两级照常工作。 */
+  var TD_KEY = "";
+
+  /* 1 年用周 K（klt=102，一年约 52 根），日 K 244 根塞进半个卡片会糊成一片 */
+  var RANGES = [
+    { k: "5d", label: "5日", n: 5, klt: 101 },
+    { k: "1m", label: "1月", n: 22, klt: 101 },
+    { k: "3m", label: "3月", n: 66, klt: 101 },
+    { k: "1y", label: "1年", n: 52, klt: 102 }
+  ];
+
+  var range = "1m";
+  var cards = {}; /* secid -> DOM 引用 */
+  var upColor = "#c8102e";   /* 涨：红 */
+  var downColor = "#1a7f4b"; /* 跌：绿 */
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  function el(t, c, x) {
+    var n = document.createElement(t);
+    if (c) n.className = c;
+    if (x != null) n.textContent = x;
+    return n;
+  }
+
+  function svgEl(t) {
+    return document.createElementNS(SVGNS, t);
+  }
+
+  /* f43 这类价格是整数，除以 10^f59 才是真价 */
+  function price(v, dec) {
+    if (v == null || v === "-") return null;
+    var d = typeof dec === "number" ? dec : 3;
+    return v / Math.pow(10, d);
+  }
+
+  function fmt(v, dec) {
+    if (v == null) return "—";
+    return v.toFixed(dec == null ? 2 : dec);
+  }
+
+  function pct(v) {
+    if (v == null) return "—";
+    var s = (v / 100).toFixed(2);
+    return (v > 0 ? "+" : "") + s + "%";
+  }
+
+  /* ---------- 接口 ---------- */
+
+  function quoteUrl(secid) {
+    return "https://push2.eastmoney.com/api/qt/stock/get?secid=" + secid +
+      "&fields=f43,f57,f58,f59,f60,f169,f170";
+  }
+
+  function klineUrl(secid, n, klt) {
+    return "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + secid +
+      "&fields1=f1,f2,f3,f4,f5&fields2=f51,f52,f53,f54,f55,f56,f57" +
+      "&klt=" + (klt || 101) + "&fqt=1&end=20500101&lmt=" + n;
+  }
+
+  function getJSON(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  /* ---------- 会话缓存：10 分钟内同一只票不重复拉 ---------- */
+
+  function cacheGet(key) {
+    try {
+      var raw = sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var one = JSON.parse(raw)[key];
+      if (!one || Date.now() - one.t > CACHE_TTL) return null;
+      return one.v;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function cacheSet(key, val) {
+    try {
+      var raw = sessionStorage.getItem(CACHE_KEY);
+      var box = raw ? JSON.parse(raw) : {};
+      var now = Date.now();
+      box[key] = { t: now, v: val };
+      Object.keys(box).forEach(function (k) {
+        if (now - box[k].t > CACHE_TTL * 3) delete box[k];
+      });
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify(box));
+    } catch (err) {}
+  }
+
+  /* ---------- 备用源：腾讯财经 ----------
+     东财挂了就切这边。腾讯行情是 GBK，要按 ArrayBuffer 收再解码；
+     它返回的是 `v_hk00700="100~腾讯控股~00700~352.000~..."` 这种 JS 赋值。
+     这里把字段换算成东财那套（f43/f59/f169/f170），上层就不用分两套逻辑。 */
+
+  function txQuote(item) {
+    return fetch("https://qt.gtimg.cn/q=" + item.tx)
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.arrayBuffer();
+      })
+      .then(function (buf) {
+        var text = "";
+        try {
+          text = new TextDecoder("gbk").decode(buf);
+        } catch (err) {
+          text = "";
+        }
+        if (!text) throw new Error("decode failed");
+        var m = text.match(/="([^"]+)"/);
+        if (!m) throw new Error("no payload");
+        var f = m[1].split("~");
+        var now = parseFloat(f[3]);
+        if (!isFinite(now) || now <= 0) throw new Error("bad price");
+        return {
+          f43: Math.round(now * 1000),
+          f59: 3,
+          f169: Math.round(parseFloat(f[31]) * 1000) || 0,
+          f170: Math.round(parseFloat(f[32]) * 100) || 0
+        };
+      });
+  }
+
+  function txKline(item, r) {
+    var period = r.klt === 102 ? "week" : "day";
+    var url = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" +
+      item.tx + "," + period + ",,," + r.n + ",qfq";
+
+    return fetch(url)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (d) {
+        var node = d && d.data && d.data[item.tx];
+        if (!node) throw new Error("no node");
+        var rows = node.qfqday || node.day || node.qfqweek || node.week || [];
+        if (!rows.length) throw new Error("empty");
+        /* 腾讯顺序也是 日期,开,收,高,低,量，补两列凑成东财的 7 列 */
+        return rows.map(function (x) {
+          return [x[0], x[1], x[2], x[3], x[4], x[5] || "0", "0"];
+        });
+      });
+  }
+
+  /* ---------- 第三级兜底：Twelve Data（官方 API） ----------
+     TD_KEY 为空时直接 reject，等于跳过这一级。
+     它的字段跟东财完全不同，这里统一换算成 f43/f59/f169/f170 那套。 */
+
+  function tdQuote(item) {
+    if (!TD_KEY) return Promise.reject(new Error("no key"));
+
+    var url = "https://api.twelvedata.com/quote?symbol=" + encodeURIComponent(item.td) +
+      "&apikey=" + encodeURIComponent(TD_KEY);
+
+    return fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || d.status === "error" || d.close == null) {
+          throw new Error((d && d.message) || "empty");
+        }
+        var close = parseFloat(d.close);
+        if (!isFinite(close)) throw new Error("bad close");
+        return {
+          f43: Math.round(close * 1000),
+          f59: 3,
+          f169: Math.round((parseFloat(d.change) || 0) * 1000),
+          f170: Math.round((parseFloat(d.percent_change) || 0) * 100)
+        };
+      });
+  }
+
+  function tdKline(item, r) {
+    if (!TD_KEY) return Promise.reject(new Error("no key"));
+
+    var interval = r.klt === 102 ? "1week" : "1day";
+    var url = "https://api.twelvedata.com/time_series?symbol=" + encodeURIComponent(item.td) +
+      "&interval=" + interval + "&outputsize=" + r.n +
+      "&apikey=" + encodeURIComponent(TD_KEY);
+
+    return fetch(url)
+      .then(function (res) { return res.json(); })
+      .then(function (d) {
+        if (!d || d.status === "error" || !d.values || !d.values.length) {
+          throw new Error((d && d.message) || "empty");
+        }
+        /* Twelve Data 是新的在前，要倒过来，再拼成东财那种 7 列 */
+        return d.values.slice().reverse().map(function (v) {
+          return [v.datetime, v.open, v.close, v.high, v.low, v.volume || "0", "0"];
+        });
+      });
+  }
+
+  /* ---------- 迷你走势图 ---------- */
+
+  function sparkline(closes, up, lo, hi) {
+    var w = 300;
+    var h = 108;
+    var pad = 5;
+    var max = hi == null ? Math.max.apply(null, closes) : hi;
+    var min = lo == null ? Math.min.apply(null, closes) : lo;
+    var span = (max - min) || 1;
+    var n = closes.length;
+
+    var pts = closes.map(function (c, i) {
+      var x = n <= 1 ? w / 2 : (i / (n - 1)) * w;
+      var y = pad + (1 - (c - min) / span) * (h - pad * 2);
+      return x.toFixed(1) + " " + y.toFixed(1);
+    });
+
+    var line = "M" + pts.join(" L");
+    var area = line + " L" + w + " " + h + " L0 " + h + " Z";
+    var color = up ? upColor : downColor;
+
+    var svg = svgEl("svg");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "stk-spark");
+    svg.setAttribute("aria-hidden", "true");
+
+    var a = svgEl("path");
+    a.setAttribute("d", area);
+    a.setAttribute("fill", color);
+    a.setAttribute("opacity", "0.09");
+
+    var p = svgEl("path");
+    p.setAttribute("d", line);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", color);
+    p.setAttribute("stroke-width", "1.6");
+    p.setAttribute("stroke-linejoin", "round");
+    p.setAttribute("stroke-linecap", "round");
+    p.setAttribute("vector-effect", "non-scaling-stroke");
+
+    svg.appendChild(a);
+    svg.appendChild(p);
+    return svg;
+  }
+
+  /* 蜡烛图：影线连最高最低，实体是开收。
+     阳线（收≥开）红框空心，阴线绿实心 —— 东方财富那套配色 */
+  function candleChart(rows, lo, hi) {
+    var w = 300;
+    var h = 108;
+    var pad = 5;
+    var span = (hi - lo) || 1;
+    var n = rows.length;
+    var slot = w / n;
+    var bw = Math.max(2, Math.min(slot * 0.72, 12));
+
+    var svg = svgEl("svg");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.setAttribute("class", "stk-spark");
+    svg.setAttribute("aria-hidden", "true");
+
+    function yOf(v) {
+      return pad + (1 - (v - lo) / span) * (h - pad * 2);
+    }
+
+    for (var i = 0; i < n; i += 1) {
+      var o = parseFloat(rows[i][1]);
+      var c = parseFloat(rows[i][2]);
+      var hh = parseFloat(rows[i][3]);
+      var ll = parseFloat(rows[i][4]);
+      if (isNaN(o) || isNaN(c) || isNaN(hh) || isNaN(ll)) continue;
+
+      var x = slot * (i + 0.5);
+      var up = c >= o;
+      var color = up ? upColor : downColor;
+
+      var wick = svgEl("line");
+      wick.setAttribute("x1", x.toFixed(1));
+      wick.setAttribute("x2", x.toFixed(1));
+      wick.setAttribute("y1", yOf(hh).toFixed(1));
+      wick.setAttribute("y2", yOf(ll).toFixed(1));
+      wick.setAttribute("stroke", color);
+      wick.setAttribute("stroke-width", "1.2");
+      wick.setAttribute("vector-effect", "non-scaling-stroke");
+      svg.appendChild(wick);
+
+      var yO = yOf(o);
+      var yC = yOf(c);
+      var body = svgEl("rect");
+      body.setAttribute("x", (x - bw / 2).toFixed(1));
+      body.setAttribute("y", Math.min(yO, yC).toFixed(1));
+      body.setAttribute("width", bw.toFixed(1));
+      body.setAttribute("height", Math.max(1.2, Math.abs(yC - yO)).toFixed(1));
+      body.setAttribute("stroke", color);
+      body.setAttribute("stroke-width", "1.3");
+      body.setAttribute("vector-effect", "non-scaling-stroke");
+      body.setAttribute("fill", up ? "rgba(200,16,46,0.07)" : color);
+      svg.appendChild(body);
+    }
+
+    return svg;
+  }
+
+  /* ---------- 卡片 ---------- */
+
+  function makeCard(item) {
+    var box = el("article", "stk-card");
+    box.setAttribute("data-secid", item.secid);
+
+    var head = el("header", "stk-head");
+    var left = el("div", "stk-id");
+    left.appendChild(el("b", "stk-name", item.name));
+    left.appendChild(el("span", "stk-code", item.code));
+    head.appendChild(left);
+    head.appendChild(el("em", "stk-cat", item.cat));
+
+    var priceRow = el("div", "stk-price");
+    var now = el("strong", "stk-now", "—");
+    var chg = el("span", "stk-chg", "载入中");
+    priceRow.appendChild(now);
+    priceRow.appendChild(chg);
+
+    /* 左：收盘价折线（看趋势）  右：K 线蜡烛（看涨跌节奏） */
+    var charts = el("div", "stk-charts");
+    var chartLine = el("div", "stk-chart stk-chart-line");
+    chartLine.setAttribute("data-label", "收盘价折线");
+    var chartCandle = el("div", "stk-chart stk-chart-candle");
+    chartCandle.setAttribute("data-label", "K 线");
+    charts.appendChild(chartLine);
+    charts.appendChild(chartCandle);
+
+    var foot = el("p", "stk-foot", "");
+
+    box.appendChild(head);
+    box.appendChild(priceRow);
+    box.appendChild(charts);
+    box.appendChild(foot);
+
+    cards[item.secid] = {
+      box: box,
+      now: now,
+      chg: chg,
+      chartLine: chartLine,
+      chartCandle: chartCandle,
+      foot: foot,
+      item: item
+    };
+    return box;
+  }
+
+  /* ---------- 填充 ---------- */
+
+  function paintQuote(refs, data) {
+    if (!data) return;
+    var dec = data.f59;
+    var p = price(data.f43, dec);
+    var d = data.f169 == null ? null : data.f169 / Math.pow(10, typeof dec === "number" ? dec : 3);
+    var r = data.f170 == null ? null : data.f170 / 100;
+
+    refs.now.textContent = p == null ? "—" : fmt(p, dec >= 2 ? 2 : 0);
+
+    var up = (d == null || d >= 0);
+    refs.chg.textContent = (d == null ? "—" : (d > 0 ? "+" : "") + fmt(d, 2)) +
+      "  " + pct(data.f170);
+    refs.chg.className = "stk-chg " + (up ? "is-up" : "is-down");
+  }
+
+  function paintKline(refs, klines, rangeLabel) {
+    refs.chartLine.textContent = "";
+    refs.chartCandle.textContent = "";
+    if (!klines || !klines.length) {
+      refs.chartLine.appendChild(el("p", "stk-empty", "暂无走势数据"));
+      refs.foot.textContent = "";
+      return;
+    }
+
+    /* 每行：日期,开,收,高,低,量,额 */
+    var rows = klines.map(function (s) { return s.split(","); });
+    var closes = rows.map(function (r) { return parseFloat(r[2]); }).filter(function (v) { return !isNaN(v); });
+    var highs = rows.map(function (r) { return parseFloat(r[3]); }).filter(function (v) { return !isNaN(v); });
+    var lows = rows.map(function (r) { return parseFloat(r[4]); }).filter(function (v) { return !isNaN(v); });
+    if (closes.length < 2) {
+      refs.chartLine.appendChild(el("p", "stk-empty", "数据太少，画不出线"));
+      return;
+    }
+
+    /* 两张图共用同一个纵向范围，曲线和蜡烛的高低才对齐 */
+    var hi = Math.max.apply(null, highs);
+    var lo = Math.min.apply(null, lows);
+
+    var up = closes[closes.length - 1] >= closes[0];
+    refs.chartLine.appendChild(sparkline(closes, up, lo, hi));
+    refs.chartCandle.appendChild(candleChart(rows, lo, hi));
+
+    var first = closes[0];
+    var last = closes[closes.length - 1];
+    var chg = ((last - first) / first) * 100;
+
+    refs.foot.textContent = rangeLabel + " · 高 " + fmt(hi, 2) + " · 低 " + fmt(lo, 2) +
+      " · 区间 " + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%";
+    refs.foot.className = "stk-foot " + (chg >= 0 ? "is-up" : "is-down");
+  }
+
+  /* ---------- 加载 ---------- */
+
+  function loadQuote(item) {
+    var refs = cards[item.secid];
+    var key = "q:" + item.secid;
+
+    var hit = cacheGet(key);
+    if (hit) {
+      paintQuote(refs, hit);
+      return;
+    }
+
+    function ok(data) {
+      cacheSet(key, data);
+      paintQuote(refs, data);
+    }
+
+    /* 三级：东方财富 → 腾讯 → Twelve Data */
+    getJSON(quoteUrl(item.secid))
+      .then(function (d) {
+        var data = d && d.data;
+        if (!data || data.f43 == null) throw new Error("empty");
+        ok(data);
+      })
+      .catch(function () {
+        return txQuote(item).then(ok);
+      })
+      .catch(function () {
+        return tdQuote(item).then(ok);
+      })
+      .catch(function () {
+        refs.chg.textContent = "数据源暂时取不到";
+        refs.chg.className = "stk-chg";
+      });
+  }
+
+  function loadKlines(item, label) {
+    var refs = cards[item.secid];
+    var r = RANGES.filter(function (x) { return x.k === range; })[0] || RANGES[1];
+    var key = "k:" + item.secid + ":" + range;
+
+    var hit = cacheGet(key);
+    if (hit) {
+      paintKline(refs, hit, label || r.label);
+      return;
+    }
+
+    function ok(kl) {
+      cacheSet(key, kl);
+      paintKline(refs, kl, label || r.label);
+    }
+
+    function fromRows(rows) {
+      /* 腾讯/Twelve Data 给的是数组，拼成东财那种逗号串，paintKline 才认 */
+      ok(rows.map(function (x) { return x.join(","); }));
+    }
+
+    getJSON(klineUrl(item.secid, r.n, r.klt))
+      .then(function (d) {
+        var kl = d && d.data && d.data.klines;
+        if (!kl || !kl.length) throw new Error("empty");
+        ok(kl);
+      })
+      .catch(function () {
+        return txKline(item, r).then(fromRows);
+      })
+      .catch(function () {
+        return tdKline(item, r).then(fromRows);
+      })
+      .catch(function () {
+        refs.chartLine.textContent = "";
+        refs.chartCandle.textContent = "";
+        refs.chartLine.appendChild(el("p", "stk-empty", "三个数据源都没取到，稍后再试"));
+      });
+  }
+
+  /* ---------- 视图 ---------- */
+
+  function node() {
+    var frag = document.createDocumentFragment();
+
+    frag.appendChild(el("p", "ial-lede",
+      "五只票，按收盘价画线。数据来自东方财富公开接口，页面打开时现拉，不存任何东西。"));
+
+    var bar = el("div", "stk-ranges");
+    RANGES.forEach(function (r) {
+      var b = el("button", "stk-range" + (r.k === range ? " is-on" : ""), r.label);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        range = r.k;
+        Array.prototype.forEach.call(bar.children, function (x) {
+          x.classList.toggle("is-on", x === b);
+        });
+        LIST.forEach(function (item) { loadKlines(item, r.label); });
+      });
+      bar.appendChild(b);
+    });
+    frag.appendChild(bar);
+
+    var list = el("div", "stk-list");
+    LIST.forEach(function (item) {
+      list.appendChild(makeCard(item));
+    });
+    frag.appendChild(list);
+
+    /* 骨架先出来，数据后面异步填 */
+    LIST.forEach(function (item) {
+      loadQuote(item);
+      loadKlines(item);
+    });
+
+    return frag;
+  }
+
+  window.STOCKS = { node: node };
+})();

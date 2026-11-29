@@ -196,79 +196,110 @@
   color: var(--ink);
 }
 
+/* 视窗：固定高度，超出裁掉；上下边缘用 mask 渐隐，
+   看起来像片尾字幕从暗处滚出来、又滚进暗处 */
 .bgm-lyr-flow {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  position: relative;
+  height: clamp(150px, 17vh, 188px);
+  overflow: hidden;
   text-align: center;
   font-family: var(--font-cn-display);
   line-height: 1.45;
-  min-height: 4.2em;
-  justify-content: center;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 88%, transparent 100%);
 }
 
-/* 三行歌词 + 当前句下面挂一行翻译。
-   字号全部乘 --bgm-fs，面板上的 A- / A+ 就是调这个。
-   没有背板了，字必须自带纸色光晕，压到插图上也读得清。 */
+/* 轨道：所有歌词行都在这里，靠 translateY 平移。
+   上下各留半个视窗的 padding，第一句和最后一句才滚得到正中间 */
+.bgm-lyr-track {
+  position: relative;
+  padding: clamp(75px, 8.5vh, 94px) 0;
+  transition: transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+/* 没高亮的一行：压暗、缩一点，让当前句更突出 */
+.bgm-lyr-item {
+  padding: 7px 0;
+  opacity: 0.44;
+  transform: scale(0.94);
+  transition: opacity 320ms var(--ease), transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.bgm-lyr-item.is-cur {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* 面板里关掉「上下句」时，只留当前这一句 */
+.bgm-lyr-flow.is-noctx .bgm-lyr-item:not(.is-cur) {
+  opacity: 0;
+}
+
 .bgm-lyr-line,
 .bgm-lyr-tr {
   margin: 0;
   font-size: calc(clamp(14px, 1.5vw, 17px) * var(--bgm-fs));
-  color: rgba(20, 17, 15, 0.54);
-  transition: color 200ms var(--ease), font-size 200ms var(--ease), opacity 200ms var(--ease);
+  color: rgba(20, 17, 15, 0.62);
   overflow-wrap: break-word;
   word-break: break-word;
-  /* 只有 10% 的底，字必须自带纸色描边才压得住插图：
-     一层 stroke 画外轮廓，几层 shadow 做柔边，合起来像字幕的字幕板 */
+  /* 只有 10% 的底，字必须自带纸色描边才压得住插图 */
   -webkit-text-stroke: 2px rgba(250, 247, 240, 0.92);
   paint-order: stroke fill;
   text-shadow: 0 0 5px rgba(250, 247, 240, 0.95), 0 0 12px rgba(250, 247, 240, 0.7);
+  transition: color 260ms var(--ease), font-size 260ms var(--ease);
 }
 
 /* 正在唱的这一句：颜色由面板色块决定，默认印刷红 */
-.bgm-lyr-line[data-role="cur"],
-.bgm-lyr-line.is-cur {
+.bgm-lyr-item.is-cur .bgm-lyr-line {
   font-size: calc(clamp(17px, 1.95vw, 22px) * var(--bgm-fs));
   color: var(--bgm-cur-color);
 }
 
-/* 翻译：跟当前句同色，小一号、淡一点；小字吃不住 2px 描边，单独收细 */
+/* 翻译行：小一号、淡一点 */
 .bgm-lyr-tr {
-  font-size: calc(clamp(14px, 1.5vw, 17px) * var(--bgm-fs));
-  color: var(--bgm-cur-color);
-  opacity: 0.78;
+  font-size: calc(clamp(13px, 1.42vw, 16px) * var(--bgm-fs));
+  color: rgba(20, 17, 15, 0.5);
   line-height: 1.35;
-  margin-top: 1px;
+  margin-top: 2px;
   -webkit-text-stroke-width: 1.4px;
 }
 
-/* 前奏还没到第一句：中间挂三个很淡的点，别抢戏 */
-.bgm-lyr-line.is-wait {
-  font-size: 13px;
-  letter-spacing: 0.5em;
-  color: rgba(20, 17, 15, 0.2);
+.bgm-lyr-item.is-cur .bgm-lyr-tr {
+  color: var(--bgm-cur-color);
+  opacity: 0.8;
 }
 
-/* 没有歌词 / 未起播：藏起上下句和翻译，中间是歌名，底下小字是歌手或提示 */
-.bgm-lyr-flow.is-plain {
-  min-height: 0;
+/* 没有歌词 / 还没起播：不走轨道，单独一段静态文字 */
+.bgm-lyr-plain {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  gap: 4px;
 }
 
-.bgm-lyr-flow.is-plain .bgm-lyr-line[data-role="prev"],
-.bgm-lyr-flow.is-plain .bgm-lyr-tr {
+.bgm-lyr-flow.is-plain .bgm-lyr-track {
   display: none;
 }
 
-.bgm-lyr-flow.is-plain .bgm-lyr-line[data-role="cur"] {
+.bgm-lyr-flow.is-plain .bgm-lyr-plain {
+  display: flex;
+}
+
+.bgm-lyr-plain .bgm-lyr-line {
   color: var(--ink);
   font-size: calc(clamp(15px, 1.7vw, 19px) * var(--bgm-fs));
 }
 
-.bgm-lyr-flow.is-plain .bgm-lyr-line[data-role="next"] {
+.bgm-lyr-plain .bgm-lyr-sub {
+  margin: 0;
   color: rgba(20, 17, 15, 0.42);
   font-size: calc(clamp(10px, 1.05vw, 12px) * var(--bgm-fs));
   font-family: var(--font-mono);
   letter-spacing: 0.06em;
+  -webkit-text-stroke: 1.2px rgba(250, 247, 240, 0.92);
+  paint-order: stroke fill;
 }
 
 /* 字幕右下角的小提示：可拖 / 展开 */

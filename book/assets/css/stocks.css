@@ -1,0 +1,187 @@
+/* ============================================================
+   股票墙 · 样式
+   ------------------------------------------------------------
+   走势图用 SVG 拉伸填满卡片宽度（preserveAspectRatio: none），
+   所以描边要 vector-effect: non-scaling-stroke，不然线会被拉粗。
+   ============================================================ */
+
+.stk-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+
+.stk-range {
+  height: 28px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(20, 17, 15, 0.4);
+  background: transparent;
+  color: rgba(20, 17, 15, 0.62);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+
+.stk-range:hover {
+  border-color: var(--ink, #14110f);
+  color: var(--ink, #14110f);
+}
+
+.stk-range.is-on {
+  border-color: var(--ink, #14110f);
+  background: var(--ink, #14110f);
+  color: var(--gray-150, #faf7f0);
+}
+
+.stk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stk-card {
+  padding: 14px 16px 12px;
+  border: 1.5px solid var(--ink, #14110f);
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 3px 3px 0 rgba(20, 17, 15, 0.14);
+}
+
+.stk-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.stk-id {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stk-name {
+  font-family: var(--font-cn-display, serif);
+  font-size: clamp(16px, 1.7vw, 19px);
+  line-height: 1.2;
+  color: var(--ink, #14110f);
+}
+
+.stk-code {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted, #6e6657);
+}
+
+.stk-cat {
+  flex: 0 0 auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--muted, #6e6657);
+}
+
+.stk-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.stk-now {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(22px, 2.4vw, 27px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink, #14110f);
+  font-variant-numeric: tabular-nums;
+}
+
+.stk-chg {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #6e6657);
+}
+
+/* 涨红跌绿（国内习惯） */
+.stk-chg.is-up,
+.stk-foot.is-up {
+  color: #c8102e;
+}
+
+.stk-chg.is-down,
+.stk-foot.is-down {
+  color: #1a7f4b;
+}
+
+/* 左折线右蜡烛，并排两个 */
+.stk-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0 6px;
+}
+
+.stk-chart {
+  position: relative;
+  height: 108px;
+  min-width: 0;
+  padding-top: 13px;
+}
+
+/* 图左上角的小标签，免得看不出来哪个是哪个 */
+.stk-chart::before {
+  content: attr(data-label);
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--muted, #6e6657);
+}
+
+.stk-spark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stk-foot {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--muted, #6e6657);
+}
+
+.stk-empty {
+  margin: 0;
+  line-height: 72px;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--muted, #6e6657);
+}
+
+@media (max-width: 560px) {
+  .stk-card {
+    padding: 12px 12px 10px;
+  }
+  /* 手机上一行放不下两个图，改上下排 */
+  .stk-charts {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .stk-chart {
+    height: 72px;
+  }
+}

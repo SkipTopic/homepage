@@ -229,12 +229,17 @@
     var frag = document.createDocumentFragment();
     frag.appendChild(el("p", "ial-lede", "先去哪一间？四扇门都在这层。"));
     var rows = el("div", "ial-rows");
-    [
+    var ENTRIES = [
       { v: "shelf", no: "01", name: "图书馆书架", note: "分三格：纯漫画、文学、小说。左边筛，右边墙。", n: totalBooks() + " 本" },
       { v: "games", no: "02", name: "游戏", note: "别人做的游戏，玩过的都在这面墙上。", n: LIB.length + " 款" },
       { v: "films", no: "03", name: "影像", note: "电影、动画、短片。海报已搬上墙，点一张看资料卡。", n: MOVIE.length + " 部" },
       { v: "albums", no: "04", name: "音乐", note: "喜欢的歌按专辑归了堆。封面在墙上，点一张看是哪几首。", n: ALBUM.length + " 张" }
-    ].forEach(function (s) {
+    ];
+    /* 05 股票：只有加载了 stocks.js 的页面才有（别的实验页不引，就不会多出这一行） */
+    if (window.STOCKS) {
+      ENTRIES.push({ v: "stocks", no: "05", name: "股票", note: "五只票的走势。五天、一月、三月、一年，随便切。", n: "5 只" });
+    }
+    ENTRIES.forEach(function (s) {
       var b = el("button", "ial-row");
       b.type = "button";
       b.appendChild(el("span", "ial-no", s.no));
@@ -710,6 +715,7 @@ LIB.forEach(function (g) { (g.g || []).forEach(function (x) { m[x] = (m[x] || 0)
     if (v === "games") return games();
     if (v === "films") return films();
     if (v === "albums") return albums();
+    if (v === "stocks" && window.STOCKS) return window.STOCKS.node();
     return null;
   }
 
