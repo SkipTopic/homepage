@@ -259,10 +259,14 @@
       disc.classList.remove("is-paused");
       btnMain.innerHTML = ICON.pause;
       listenTip("暂停");
-      /* 之前停在「点唱片开始」的提示态，一响就换回歌词 */
+      /* 之前停在「点唱片开始」的提示态，一响就换回歌名；
+         歌词是异步拉的（245KB，首次要几秒），到了再换成歌词，
+         别让字幕一直挂着「点唱片开始」跟音乐打架 */
       if (promptMode && cur >= 0) {
         promptMode = false;
-        loadLyric(songs[cur].id);
+        var s = songs[cur];
+        paintPlain(s.name || "", s.artists || "");
+        loadLyric(s.id);
       }
       tickStart();
     });
