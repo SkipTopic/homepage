@@ -411,6 +411,67 @@
   color: var(--paper);
 }
 
+/* ---- 显示选项：上下句 / 翻译 / 字幕开关 ---- */
+.bgm-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(20, 17, 15, 0.12);
+}
+
+.bgm-opt-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bgm-opt-label {
+  flex: 0 0 auto;
+  padding-right: 2px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.bgm-toggle,
+.bgm-seg {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 24px;
+  padding: 0 4px;
+  border: 1.5px solid rgba(20, 17, 15, 0.34);
+  background: transparent;
+  color: rgba(20, 17, 15, 0.56);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease), color 120ms var(--ease),
+    border-color 120ms var(--ease);
+}
+
+.bgm-toggle:hover,
+.bgm-seg:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.bgm-toggle.is-on,
+.bgm-seg.is-on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* 字幕整个关掉：容器一起消失，面板也随之不见，靠点唱片叫回来 */
+.bgm-lyr.is-off {
+  display: none;
+}
+
 /* ---- 进度条 ---- */
 .bgm-bar {
   position: relative;

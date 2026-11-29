@@ -32,6 +32,14 @@
   var LS_VOL = "bgm.vol";
   var LS_COLOR = "bgm.color";
   var LS_FS = "bgm.fs";
+  var LS_CTX = "bgm.ctx";       // 是否显示上下句
+  var LS_TRMODE = "bgm.trmode"; // both | original | translated
+  var LS_LYROFF = "bgm.lyroff"; // 字幕是否整个关掉
+
+  /* 歌词显示选项（站主 2026-11-29 下午要求可自定义） */
+  var ctxOn = true;        // 上下句
+  var trMode = "both";     // 译文显示策略
+  var lyrOff = false;      // 字幕总开关（关掉后靠点唱片叫回来）
 
   /* 歌词颜色档：印刷红 / 蓝墨 / 墨绿 / 琥珀 / 紫（对齐手机播放器那排色点） */
   var COLORS = ["#c8102e", "#0078bf", "#006a70", "#b8860b", "#6a4c93"];
@@ -76,6 +84,7 @@
   var prevEl, curEl, trEl, nextEl;
   var panel, pTitle, pArtist, bar, barFill, barKnob, tNow, tAll, btnPrev, btnMain, btnNext, vol;
   var dotWrap, fsBtnMinus, fsBtnPlus;
+  var optCtx, optLyr, segTr = [];
 
   /* ============================================================
      1 · 建 DOM
@@ -227,8 +236,46 @@
     tools.appendChild(dotWrap);
     tools.appendChild(fsWrap);
 
+    /* ---- 显示选项：上下句 / 字幕开关 / 翻译策略 ---- */
+    var opts = el("div", "bgm-opts");
+
+    var row1 = el("div", "bgm-opt-row");
+    optCtx = el("button", "bgm-toggle is-on", "上下句");
+    optCtx.type = "button";
+    optCtx.title = "显示或隐藏上一句、下一句";
+    optCtx.setAttribute("aria-pressed", "true");
+
+    optLyr = el("button", "bgm-toggle is-on", "字幕");
+    optLyr.type = "button";
+    optLyr.title = "关掉字幕（之后再点右上角唱片可以叫回来）";
+    optLyr.setAttribute("aria-pressed", "true");
+
+    row1.appendChild(optCtx);
+    row1.appendChild(optLyr);
+
+    var row2 = el("div", "bgm-opt-row");
+    row2.appendChild(el("span", "bgm-opt-label", "翻译"));
+    [
+      ["both", "都显示"],
+      ["original", "原文"],
+      ["translated", "译文"]
+    ].forEach(function (pair) {
+      var b = el("button", "bgm-seg" + (pair[0] === "both" ? " is-on" : ""), pair[1]);
+      b.type = "button";
+      b.setAttribute("data-trmode", pair[0]);
+      b.title = pair[0] === "both" ? "原文和翻译都显示"
+        : pair[0] === "original" ? "只显示原文，不显示翻译"
+        : "只显示翻译后的歌词";
+      row2.appendChild(b);
+      segTr.push(b);
+    });
+
+    opts.appendChild(row1);
+    opts.appendChild(row2);
+
     panel.appendChild(head);
     panel.appendChild(tools);
+    panel.appendChild(opts);
     panel.appendChild(bar);
     panel.appendChild(timeRow);
     panel.appendChild(ctrl);
@@ -524,7 +571,8 @@
     return out;
   }
 
-  /* 三行窗口：上一句 / 当前 / （翻译） / 下一句 */
+  /* 三行窗口：上一句 / 当前 / （翻译） / 下一句
+     上下句和翻译策略都是可选项，见面板里的 bgm-opts */
   function renderWindow(i) {
     if (i === lineIdx) return;
     lineIdx = i;
@@ -532,14 +580,31 @@
     var prev = lines[i - 1];
     var curL = lines[i];
     var next = lines[i + 1];
-    var tr = curL && curL.tr ? curL.tr : "";
 
-    setLine(prevEl, prev ? prev.s : "");
-    setLine(curEl, curL ? curL.s : (i < 0 && lines.length ? "···" : ""));
-    setLine(trEl, tr);
-    setLine(nextEl, next ? next.s : "");
+    var mainText = curL ? curL.s : (i < 0 && lines.length ? "···" : "");
+    var trText = curL && curL.tr ? curL.tr : "";
 
-    trEl.style.display = tr ? "" : "none";
+    /* ① 上下句开关 */
+    setLine(prevEl, ctxOn && prev ? prev.s : "");
+    setLine(nextEl, ctxOn && next ? next.s : "");
+    prevEl.style.display = ctxOn ? "" : "none";
+    nextEl.style.display = ctxOn ? "" : "none";
+
+    /* ② 翻译策略 */
+    if (trMode === "translated") {
+      /* 只要译文；没有译文的行退回原文，别留空 */
+      setLine(curEl, trText || mainText);
+      setLine(trEl, "");
+      trEl.style.display = "none";
+    } else if (trMode === "original") {
+      setLine(curEl, mainText);
+      setLine(trEl, "");
+      trEl.style.display = "none";
+    } else {
+      setLine(curEl, mainText);
+      setLine(trEl, trText);
+      trEl.style.display = trText ? "" : "none";
+    }
 
     prevEl.className = "bgm-lyr-line";
     curEl.className = "bgm-lyr-line is-cur" + (curL ? "" : " is-wait");
@@ -558,6 +623,10 @@
     setLine(trEl, "");
     setLine(nextEl, sub || "");
     trEl.style.display = "none";
+    prevEl.style.display = "none";
+    /* 上下句关掉时 nextEl 是 display:none，这里要还原，
+       否则切到无歌词的歌，歌手那行也跟着消失了 */
+    nextEl.style.display = "";
     curEl.className = "bgm-lyr-line is-cur";
     nextEl.className = "bgm-lyr-line";
     lineIdx = -1;
@@ -647,6 +716,11 @@
   function bindDisc() {
     disc.addEventListener("click", function (e) {
       e.preventDefault();
+      /* 字幕被关掉了：点唱片先把它叫回来，不动播放状态 */
+      if (lyrOff) {
+        setLyricOff(false);
+        return;
+      }
       toggle();
     });
   }
@@ -859,6 +933,83 @@
     }
   }
 
+  /* ============================================================
+     5.6 · 显示选项（上下句 / 字幕开关 / 翻译策略）
+     ============================================================ */
+
+  /* 改完设置立刻重画当前这句，别等下一句 */
+  function refreshLyric() {
+    var keep = lineIdx;
+    lineIdx = -99;
+    if (lines.length) renderWindow(keep < 0 ? -1 : keep);
+  }
+
+  /* 字幕总开关：关掉整个容器（面板也跟着藏），之后点唱片叫回来 */
+  function setLyricOff(off) {
+    lyrOff = !!off;
+    lyr.classList.toggle("is-off", lyrOff);
+    optLyr.classList.toggle("is-on", !lyrOff);
+    optLyr.setAttribute("aria-pressed", String(!lyrOff));
+    try { localStorage.setItem(LS_LYROFF, lyrOff ? "1" : "0"); } catch (err) {}
+    if (lyrOff) openPanel(false);
+  }
+
+  function bindOpts() {
+    /* 上下句 */
+    optCtx.addEventListener("click", function (e) {
+      e.stopPropagation();
+      ctxOn = !ctxOn;
+      optCtx.classList.toggle("is-on", ctxOn);
+      optCtx.setAttribute("aria-pressed", String(ctxOn));
+      try { localStorage.setItem(LS_CTX, ctxOn ? "1" : "0"); } catch (err) {}
+      refreshLyric();
+    });
+
+    /* 字幕开关 */
+    optLyr.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setLyricOff(!lyrOff);
+    });
+
+    /* 翻译：三选一 */
+    segTr.forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        trMode = b.getAttribute("data-trmode");
+        segTr.forEach(function (x) {
+          x.classList.toggle("is-on", x === b);
+        });
+        try { localStorage.setItem(LS_TRMODE, trMode); } catch (err) {}
+        refreshLyric();
+      });
+    });
+  }
+
+  function restoreOpts() {
+    var c = null;
+    var t = null;
+    var l = null;
+    try {
+      c = localStorage.getItem(LS_CTX);
+      t = localStorage.getItem(LS_TRMODE);
+      l = localStorage.getItem(LS_LYROFF);
+    } catch (err) {}
+
+    ctxOn = c !== "0";
+    optCtx.classList.toggle("is-on", ctxOn);
+    optCtx.setAttribute("aria-pressed", String(ctxOn));
+
+    if (t === "original" || t === "translated" || t === "both") trMode = t;
+    segTr.forEach(function (x) {
+      x.classList.toggle("is-on", x.getAttribute("data-trmode") === trMode);
+    });
+
+    lyrOff = l === "1";
+    lyr.classList.toggle("is-off", lyrOff);
+    optLyr.classList.toggle("is-on", !lyrOff);
+    optLyr.setAttribute("aria-pressed", String(!lyrOff));
+  }
+
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
   }
@@ -929,6 +1080,7 @@
     bindPanel();
     bindDrag();
     bindStyle();
+    bindOpts();
 
     window.addEventListener("resize", function () {
       /* 没拖过就让它自己回到默认居中位置，拖过就夹回视口 */
@@ -946,6 +1098,7 @@
     initAudio();
     restorePos();
     restoreStyle();
+    restoreOpts();
 
     fetchSongs(function () {
       if (!songs.length) return;
