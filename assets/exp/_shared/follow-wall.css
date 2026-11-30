@@ -1,0 +1,354 @@
+/* 关注墙（喜欢 → 07 关注）
+   两类人：B 站 UP 主（头像 + 简介 + 4 条热门视频）和小红书博主（头像 + 粉丝 + 2 篇图文）。
+   顺序每次打开都重排，见 follow-wall.js 的 shuffle。 */
+
+.fw-lede {
+  margin: 0 0 clamp(14px, 2.2vh, 20px);
+  color: var(--muted);
+  font-size: var(--fs-lg, 15px);
+  line-height: 1.7;
+}
+
+.fw-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(14px, 2vw, 20px);
+  max-height: 68vh;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+
+/* ---- 一张人卡 ---- */
+.fw-card {
+  position: relative;
+  border: 1.5px solid var(--line, #14110f);
+  background: var(--paper-soft, #fff);
+  padding: 14px 15px 15px;
+}
+
+.fw-head {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.fw-face {
+  width: 76px;
+  height: 76px;
+  border: 1.5px solid var(--line, #14110f);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.fw-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.25);
+  transition: filter 0.3s;
+}
+
+.fw-card:hover .fw-face img { filter: none; }
+
+/* 2026-11-30 站主：琉绮 Ruki 的头像加黑框，表示哀悼 */
+.fw-card.is-mourning .fw-face {
+  border: 3px solid #000;
+  box-shadow: 0 0 0 1.5px #000;
+}
+
+.fw-card.is-mourning .fw-face img { filter: grayscale(1); }
+
+.fw-id { min-width: 0; }
+
+.fw-name {
+  margin: 0;
+  font-family: var(--font-cn-display, serif);
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+}
+
+.fw-name a { color: inherit; text-decoration: none; }
+.fw-name a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.fw-bio {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fw-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+/* B 站小电视：圆角方框 + 两根天线 */
+.fw-tv {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 8px;
+  border: 1.5px solid var(--line, #14110f);
+  background: none;
+  color: var(--ink1);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.fw-tv:hover { background: rgba(251, 114, 153, 0.12); border-color: #fb7299; color: #d94d74; }
+
+.fw-tv::before {
+  content: "";
+  width: 14px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) 3px 3px / 2px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) 9px 3px / 2px 2px no-repeat;
+}
+
+/* 微博：黄圈里的一枚小字签 */
+.fw-wb {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1.5px solid #e6b800;
+  border-radius: 999px;
+  background: none;
+  color: #a88700;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.fw-wb:hover { background: #fff8d8; }
+
+/* ---- B 站：四条热门视频 ---- */
+.fw-vids {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 17, 15, 0.14);
+}
+
+.fw-vid {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-decoration: none;
+  padding: 0;
+  border: 1.5px solid rgba(20, 17, 15, 0.22);
+  background: var(--paper);
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.18s;
+}
+
+.fw-vid:hover { border-color: var(--ink1); }
+
+.fw-vid-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #14110f;
+}
+
+.fw-vid-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.92;
+  transition: opacity 0.2s, transform 0.3s var(--ease, ease);
+}
+
+.fw-vid:hover .fw-vid-shot img { opacity: 1; transform: scale(1.03); }
+
+.fw-vid-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: rgba(250, 247, 240, 0.9);
+  border: 1.5px solid rgba(20, 17, 15, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--ink);
+  padding-left: 2px;
+}
+
+.fw-vid-t {
+  display: block;
+  padding: 5px 6px 1px;
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fw-vid-n {
+  display: block;
+  padding: 0 6px 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.fw-vid-open {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  z-index: 2;
+  padding: 1px 5px;
+  background: rgba(20, 17, 15, 0.62);
+  color: #faf7f0;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+/* 整张卡已经是 <a>，这个小签只是标记，别让它抢点击 */
+.fw-vid-open { pointer-events: none; }
+
+/* 悬停时播放圆钮染成 B 站粉，暗示「点了要出去」 */
+.fw-vid:hover .fw-vid-play {
+  background: #fb7299;
+  border-color: #fb7299;
+  color: #fff;
+}
+
+/* ---- 小红书：粉丝数据 + 两篇图文 ---- */
+/* 小红书卡比 B 站卡窄：两篇竖图铺满就够，拉满整行会显得空 */
+.fw-card.is-xhs { max-width: 520px; }
+.fw-card.is-xhs .fw-head { grid-template-columns: 64px 1fr; }
+
+.fw-card.is-xhs .fw-face { width: 64px; height: 64px; border-radius: 50%; }
+
+.fw-card.is-xhs .fw-name { font-size: 23px; letter-spacing: 0.02em; }
+
+.fw-fans {
+  margin: 4px 0 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--ink1);
+}
+
+.fw-fans i {
+  font-style: normal;
+  color: var(--muted);
+  margin: 0 5px;
+  opacity: 0.6;
+}
+
+.fw-notes {
+  display: grid;
+  /* 两篇图文并排；卡本身限宽 520，所以每张 240 上下，正好一行两格 */
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 17, 15, 0.14);
+}
+
+.fw-note {
+  display: block;
+  margin: 0;
+  border: 1.5px solid rgba(20, 17, 15, 0.22);
+  background: var(--paper);
+  text-decoration: none;
+  color: inherit;
+  overflow: hidden;
+  transition: border-color 0.18s;
+}
+
+.fw-note:hover { border-color: #ff2442; }
+
+.fw-note img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: transform 0.3s var(--ease, ease);
+}
+
+.fw-note:hover img { transform: scale(1.02); }
+
+.fw-cap {
+  display: -webkit-box;
+  padding: 5px 6px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fw-xhs-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 3px 8px;
+  border: 1px solid #ff2442;
+  border-radius: 999px;
+  color: #d81e36;
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+}
+
+.fw-xhs-tag:hover { background: #fff0f2; }
+
+.fw-empty {
+  padding: 48px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1.5px dashed rgba(20, 17, 15, 0.22);
+}
+
+@media (max-width: 860px) {
+  .fw-wrap { max-height: none; padding-right: 0; }
+  .fw-head { grid-template-columns: 64px 1fr; gap: 11px; }
+  .fw-face { width: 64px; height: 64px; }
+  .fw-vids { grid-template-columns: 1fr; }
+  .fw-card.is-xhs { max-width: none; }
+  .fw-card.is-xhs .fw-name { font-size: 21px; }
+}

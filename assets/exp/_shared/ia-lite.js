@@ -239,6 +239,13 @@
     if (window.STOCKS) {
       ENTRIES.push({ v: "stocks", no: "05", name: "股票", note: "五只票的走势。五天、一月、三月、一年，随便切。", n: "5 只" });
     }
+    /* 06 动漫 / 07 关注：同理，页面引了各自的墙才有（2026-11-30 站主加的） */
+    if (window.ANIME_WALL) {
+      ENTRIES.push({ v: "anime", no: "06", name: "动漫", note: "看完还想再看一遍的动画。国漫、日漫、美漫都在墙上。", n: window.ANIME_WALL.count + " 部" });
+    }
+    if (window.FOLLOW_WALL) {
+      ENTRIES.push({ v: "follow", no: "07", name: "关注", note: "B 站 UP 主和小红书博主。视频点一下就地播，每次进来顺序都不一样。", n: window.FOLLOW_WALL.count + " 位" });
+    }
     ENTRIES.forEach(function (s) {
       var b = el("button", "ial-row");
       b.type = "button";
@@ -716,6 +723,8 @@ LIB.forEach(function (g) { (g.g || []).forEach(function (x) { m[x] = (m[x] || 0)
     if (v === "films") return films();
     if (v === "albums") return albums();
     if (v === "stocks" && window.STOCKS) return window.STOCKS.node();
+    if (v === "anime" && window.ANIME_WALL) return window.ANIME_WALL.render({ onBack: function () { render("hub"); } });
+    if (v === "follow" && window.FOLLOW_WALL) return window.FOLLOW_WALL.render({ onBack: function () { render("hub"); } });
     return null;
   }
 

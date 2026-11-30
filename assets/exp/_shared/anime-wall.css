@@ -1,0 +1,368 @@
+/* 动漫墙（喜欢 → 06 动漫）
+   结构和电影墙同一套语言：左筛右墙、海报、点开资料卡。
+   颜色全走各页 token，所以摆在别的配色下也跟着变。 */
+
+.afl-lede {
+  margin: 0 0 clamp(14px, 2.2vh, 20px);
+  color: var(--muted);
+  font-size: var(--fs-lg, 15px);
+  line-height: 1.7;
+}
+
+.afl-shelf {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: clamp(14px, 2.2vw, 26px);
+  align-items: start;
+}
+
+.afl-rail {
+  position: sticky;
+  top: 10px;
+  border-right: 1px solid rgba(20, 17, 15, 0.16);
+  padding-right: 12px;
+}
+
+.afl-rail h4 {
+  margin: 0 0 9px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.afl-search {
+  width: 100%;
+  margin-bottom: 13px;
+  padding: 6px 8px;
+  border: 1.5px solid var(--line, #14110f);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.afl-search:focus { border-color: var(--ink1); }
+
+.afl-filter {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 7px;
+  margin-bottom: 2px;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.afl-filter:hover { color: var(--ink); }
+
+.afl-filter.is-on {
+  color: var(--ink);
+  border-left-color: var(--ink1);
+  font-weight: 700;
+}
+
+.afl-filter em {
+  font-style: normal;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  opacity: 0.55;
+  margin-left: 4px;
+}
+
+/* 海报墙：横排最多 5 个，窄了自动减列 */
+.afl-grid {
+  --tile: 118px;
+  --gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(var(--tile), calc((100% - 4 * var(--gap)) / 5)), 1fr));
+  gap: var(--gap);
+}
+
+.afl-card {
+  position: relative;
+  border: 1.5px solid var(--line, #14110f);
+  background: var(--paper-soft, #fff);
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  transition: border-color 0.2s var(--ease, ease), transform 0.2s var(--ease, ease);
+}
+
+.afl-card:hover,
+.afl-card:focus-visible {
+  border-color: var(--ink1);
+  transform: translate(-1px, -1px);
+  outline: none;
+}
+
+.afl-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  filter: grayscale(0.35);
+  transition: filter 0.32s, transform 0.42s var(--ease, ease);
+}
+
+.afl-card:hover img { filter: none; transform: scale(1.03); }
+
+/* 没有海报的那几部：竖排字封面，和图书馆的「字封面」一个意思 */
+.afl-noimg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  padding: 8px 7px 6px;
+  gap: 6px;
+  background:
+    repeating-linear-gradient(180deg, rgba(20, 17, 15, 0.04) 0 1px, transparent 1px 4px),
+    var(--paper);
+  border-bottom: 1px solid rgba(20, 17, 15, 0.14);
+}
+
+.afl-noimg-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-cn-display, serif);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  color: var(--ink);
+  /* 长书名（比如「上伊泽牡丹、醉酒如神仙」）在竖排里自动折成两列，
+     再长就裁掉——别把卡片顶破 */
+  max-height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.afl-noimg-foot {
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.afl-score {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  padding: 1px 5px;
+  background: rgba(250, 247, 240, 0.92);
+  border: 1px solid rgba(20, 17, 15, 0.5);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.afl-name {
+  display: block;
+  padding: 5px 6px 1px;
+  font-family: var(--font-cn-display, serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+
+.afl-sub {
+  display: block;
+  padding: 0 6px 6px;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.afl-empty {
+  grid-column: 1 / -1;
+  padding: 48px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1.5px dashed rgba(20, 17, 15, 0.22);
+}
+
+/* ---- 资料卡 ---- */
+.afl-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.afl-modal[hidden] { display: none; }
+
+.afl-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(16, 13, 11, 0.55);
+  backdrop-filter: blur(4px);
+}
+
+.afl-sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  width: min(660px, 100%);
+  max-height: min(78vh, 660px);
+  background: var(--paper);
+  border: 2.5px solid var(--line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+/* 没有海报的那几部：单栏，别空出左边一整块 */
+.afl-sheet.is-noposter { grid-template-columns: 1fr; width: min(560px, 100%); }
+
+.afl-fig {
+  padding: 15px;
+  border-right: 1px solid rgba(20, 17, 15, 0.16);
+  overflow: hidden;
+}
+
+.afl-fig img {
+  display: block;
+  width: 100%;
+  border: 1.5px solid var(--line);
+}
+
+.afl-body {
+  padding: 16px 20px 18px;
+  overflow-y: auto;
+}
+
+.afl-kick {
+  margin: 0 0 7px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+}
+
+.afl-sheet h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-cn-display, serif);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.afl-orig {
+  margin: 0 0 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.afl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 12px;
+  padding-top: 10px;
+  border-top: 3px double var(--line);
+  color: var(--ink1);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.afl-desc {
+  margin: 0 0 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 17, 15, 0.14);
+  color: var(--ink1);
+  font-size: 13px;
+  line-height: 1.9;
+  text-align: justify;
+}
+
+.afl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.afl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 13px;
+  border: 1.5px solid var(--line, #14110f);
+  background: none;
+  color: var(--ink1);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.18s;
+}
+
+.afl-btn:hover { transform: translate(-1px, -1px); background: rgba(var(--ink1-rgb, 0, 120, 191), 0.08); }
+
+.afl-btn.is-solid { background: var(--ink1); color: var(--paper); }
+.afl-btn.is-solid:hover { color: var(--paper); }
+
+.afl-close {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.afl-close:hover { background: var(--ink); color: var(--paper); }
+
+@media (max-width: 860px) {
+  .afl-shelf { grid-template-columns: 1fr; }
+  /* 手机上左栏改成横向小签：竖着排会把海报墙挤到屏幕外 */
+  .afl-rail {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid rgba(20, 17, 15, 0.16);
+    padding: 0 0 10px;
+  }
+  .afl-rail h4 { flex: 0 0 100%; margin: 4px 0 0; }
+  .afl-search { flex: 0 0 100%; margin-bottom: 4px; }
+  .afl-filter {
+    width: auto;
+    margin: 0;
+    padding: 4px 9px;
+    border: 1.5px solid rgba(20, 17, 15, 0.26);
+  }
+  .afl-filter.is-on {
+    border-color: var(--ink1);
+    background: rgba(var(--ink1-rgb, 0, 120, 191), 0.07);
+  }
+  .afl-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .afl-modal { align-items: flex-start; overflow-y: auto; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .afl-bg { position: fixed; }
+  .afl-sheet { grid-template-columns: 1fr; max-height: none; }
+  .afl-fig { border-right: 0; border-bottom: 1px solid rgba(20, 17, 15, 0.16); }
+  .afl-fig img { width: min(220px, 60vw); margin: 0 auto; }
+  .afl-body { overflow: visible; }
+}

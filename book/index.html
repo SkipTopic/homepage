@@ -32,10 +32,13 @@
     <link rel="stylesheet" href="../assets/exp/_shared/movie-wall.css?v=20261125mob2" />
     <link rel="stylesheet" href="../assets/exp/_shared/album-wall.css?v=20261125mob2" />
       <link rel="stylesheet" href="../assets/exp/_shared/project-cube.css?v=20261123i" />
+    <!-- 2026-11-30 · 喜欢里多出来的两间：06 动漫 / 07 关注 -->
+    <link rel="stylesheet" href="../assets/exp/_shared/anime-wall.css?v=20261130anime3" />
+    <link rel="stylesheet" href="../assets/exp/_shared/follow-wall.css?v=20261130follow3" />
     <link rel="stylesheet" href="../assets/room/room.css?v=20261126room" />
     <link rel="stylesheet" href="./assets/css/cube.css" />
     <!-- 2026-11-29 · 背景音乐播放器（推门进来就随机播一首） -->
-    <link rel="stylesheet" href="./assets/css/bgm.css?v=20261129ft3" />
+    <link rel="stylesheet" href="./assets/css/bgm.css?v=20261130drag1" />
     <link rel="stylesheet" href="./assets/css/stocks.css?v=20261129ft3" />
     <link rel="stylesheet" href="./assets/css/reader.css?v=20261129rd1" />
   </head>
@@ -98,7 +101,12 @@
     <script src="../assets/exp/_shared/album-wall.js?v=20261126jay"></script>
       <!-- 股票墙：得在 ia-lite 之前，它的 hub 会检测 window.STOCKS -->
     <script src="./assets/js/stocks.js?v=20261129ft3"></script>
-      <script src="../assets/exp/_shared/ia-lite.js?v=20261129ft3"></script>
+      <!-- 06 动漫 / 07 关注：同样是 hub 检测，必须在 ia-lite 前面 -->
+    <script src="../assets/exp/_shared/anime-data.js?v=20261130anime3"></script>
+    <script src="../assets/exp/_shared/anime-wall.js?v=20261130anime3"></script>
+    <script src="../assets/exp/_shared/follow-data.js?v=20261130follow3"></script>
+    <script src="../assets/exp/_shared/follow-wall.js?v=20261130follow3"></script>
+      <script src="../assets/exp/_shared/ia-lite.js?v=20261130hub7"></script>
       <script src="../assets/exp/_shared/ia-auto.js"></script>
       <script src="../assets/exp/_shared/project-cube.js?v=20261123i"></script>
     <!-- 2026-11-29 · 背景音乐：曲库用 script 引入（file:// 下 fetch 会被拦），播放器独立挂载 -->
