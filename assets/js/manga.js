@@ -16,7 +16,10 @@
   var sheetEl = wallEl ? wallEl.querySelector(".mw-sheet") : null;
   var footLinksEl = document.getElementById("mw-foot-links");
   var toastEl = document.getElementById("toast");
-  var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /* 2026-11-30 站主：忽略系统「减少动态效果」。
+     他的手机开了「关闭动画」、电脑开了「减少动画」，导致整站没动效。
+     这里固定成 false，永远当「要动画」处理。 */
+  var motionQuery = { matches: false };
   var closeTimer = null;
   var animTimer = null;
   var hideTimer = null;

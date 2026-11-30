@@ -118,7 +118,7 @@
   var panel, pTitle, pArtist, bar, barFill, barKnob, tNow, tAll, btnPrev, btnMain, btnNext, vol;
   var dotWrap, fsBtnMinus, fsBtnPlus;
   var optCtx, optLyr, segTr = [];
-  var fontWrap;
+  var fontWrap, fontBtn, fontCur, fontMenu;
 
   /* ============================================================
      1 · 建 DOM
@@ -307,15 +307,33 @@
     opts.appendChild(row1);
     opts.appendChild(row2);
 
-    /* ---- 字体选择 ---- */
+    /* ---- 字体选择：收成一个下拉，点开才列选项 ----
+       2026-11-30 站主：不要再把七八个按钮摊在面板上。 */
     fontWrap = el("div", "bgm-fonts");
+    fontWrap.appendChild(el("span", "bgm-font-label", "字体"));
+
+    fontBtn = el("button", "bgm-font-btn");
+    fontBtn.type = "button";
+    fontBtn.setAttribute("aria-haspopup", "listbox");
+    fontBtn.setAttribute("aria-expanded", "false");
+    fontCur = el("span", "bgm-font-cur", FONTS[0].label);
+    fontBtn.appendChild(fontCur);
+    fontBtn.appendChild(el("span", "bgm-font-caret", "▾"));
+
+    fontMenu = el("div", "bgm-font-menu");
+    fontMenu.setAttribute("role", "listbox");
     FONTS.forEach(function (f) {
       var b = el("button", "bgm-font" + (f.k === "wenkai" ? " is-on" : ""), f.label);
       b.type = "button";
+      b.setAttribute("role", "option");
       b.setAttribute("data-font", f.k);
       b.title = f.label + "（" + (f.note || "") + "）";
-      fontWrap.appendChild(b);
+      if (f.note) b.appendChild(el("em", "bgm-font-note", f.note));
+      fontMenu.appendChild(b);
     });
+
+    fontWrap.appendChild(fontBtn);
+    fontWrap.appendChild(fontMenu);
 
     panel.appendChild(head);
     panel.appendChild(fontWrap);
@@ -1143,6 +1161,8 @@
     lyr.style.setProperty("--bgm-font", f.css);
     ensureFont(f);
 
+    if (fontCur) fontCur.textContent = f.label;
+
     var btns = fontWrap.querySelectorAll(".bgm-font");
     for (var j = 0; j < btns.length; j += 1) {
       btns[j].classList.toggle("is-on", btns[j].getAttribute("data-font") === f.k);
@@ -1152,10 +1172,38 @@
   }
 
   function bindFonts() {
-    fontWrap.addEventListener("click", function (e) {
+    function close() {
+      fontWrap.classList.remove("is-open");
+      if (fontBtn) fontBtn.setAttribute("aria-expanded", "false");
+    }
+
+    fontBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation(); /* 别让点击冒泡去开合面板 */
+      var on = !fontWrap.classList.contains("is-open");
+      fontWrap.classList.toggle("is-open", on);
+      fontBtn.setAttribute("aria-expanded", String(on));
+      if (on) {
+        /* 打开时把当前项滚到可见处 */
+        var curBtn = fontMenu.querySelector(".bgm-font.is-on");
+        if (curBtn && curBtn.scrollIntoView) curBtn.scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    fontMenu.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest(".bgm-font") : null;
       if (!b) return;
+      e.stopPropagation();
       applyFont(b.getAttribute("data-font"));
+      close();
+    });
+
+    /* 点面板别处 / 点页面空白，都收起来 */
+    document.addEventListener("click", function (e) {
+      if (!fontWrap.contains(e.target)) close();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") close();
     });
   }
 

@@ -46,7 +46,10 @@
   // 用相对路径（不带开头的 /），这样 GitHub Pages 在 /homepage/ 这种子路径下也能跳对
   var BOOK_INTERIOR = "book/index.html";
   // 2026-11-24 修复：motionQuery 之前只在 manga.js 的作用域里，main.js 没定义，滚轮开门会抛 ReferenceError
-  var motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  /* 2026-11-30 站主：忽略系统「减少动态效果」。
+     他的手机开了「关闭动画」、电脑开了「减少动画」，导致整站没动效。
+     这里固定成 false，永远当「要动画」处理。 */
+  var motionQuery = { matches: false };
 
   /* ---------- 工具 ---------- */
 

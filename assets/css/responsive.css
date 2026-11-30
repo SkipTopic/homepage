@@ -128,27 +128,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html,
-  .snap {
-    scroll-behavior: auto;
-  }
-
-  /* 两列名言保持无限滚动；系统“减少动态”只关掉转场/装饰动画 */
-  .quote-track {
-    animation-duration: var(--duration, 60s) !important;
-    animation-iteration-count: infinite !important;
-  }
-
-  .wipe {
-    display: none;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+/* 2026-11-30 站主：忽略系统「减少动态效果」。他手机开了「关闭动画」、
+   电脑开了「减少动画」，整站因此一片死寂。原来的
+   @media (prefers-reduced-motion: reduce) 块全部删除，动画一律照播。 */

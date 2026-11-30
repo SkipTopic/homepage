@@ -503,41 +503,123 @@
   color: var(--paper);
 }
 
-/* ---- 字体选择：每个按钮用它自己的字体显示名字，直接预览 ---- */
+/* ---- 字体选择：一行下拉，点开才列选项 ----
+   2026-11-30 站主：七个按钮摊在面板上太占地方，改成二级菜单。
+   每个选项仍用它自己的字体显示名字，点之前就能预览。 */
 .bgm-fonts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(20, 17, 15, 0.12);
 }
 
-.bgm-font {
-  flex: 0 0 auto;
-  min-width: 46px;
-  height: 26px;
-  padding: 0 7px;
+.bgm-font-label {
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: rgba(20, 17, 15, 0.46);
+}
+
+/* 触发器：左边是当前字体名（用它自己的字体渲染），右边一个小三角 */
+.bgm-font-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
   border: 1.5px solid rgba(20, 17, 15, 0.34);
   background: transparent;
-  color: rgba(20, 17, 15, 0.62);
-  font-size: 11px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 120ms var(--ease);
+}
+
+.bgm-font-btn:hover,
+.bgm-fonts.is-open .bgm-font-btn {
+  border-color: var(--ink);
+}
+
+.bgm-font-cur {
+  font-family: var(--bgm-font);
+  font-size: 13px;
   line-height: 1;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bgm-font-caret {
+  font-size: 8px;
+  color: rgba(20, 17, 15, 0.5);
+  transition: transform 160ms var(--ease);
+}
+
+.bgm-fonts.is-open .bgm-font-caret {
+  transform: rotate(180deg);
+}
+
+/* 弹层：点开才出现；最多 8 行高，超出滚动 */
+.bgm-font-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 4px);
+  z-index: 14;
+  display: none;
+  max-height: min(46vh, 224px);
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(20, 17, 15, 0.16);
+}
+
+.bgm-fonts.is-open .bgm-font-menu {
+  display: block;
+}
+
+.bgm-font {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 7px 6px;
+  border: 0;
+  background: transparent;
+  color: rgba(20, 17, 15, 0.7);
+  font-size: 13px;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 120ms var(--ease), color 120ms var(--ease),
-    border-color 120ms var(--ease);
+  transition: background-color 100ms var(--ease), color 100ms var(--ease);
 }
 
 .bgm-font:hover {
-  border-color: var(--ink);
+  background: rgba(20, 17, 15, 0.06);
   color: var(--ink);
 }
 
+/* 当前选中的那一条：左侧一道红杠 */
 .bgm-font.is-on {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--bgm-cur-color, #c8102e);
+}
+
+.bgm-font-note {
+  flex: 0 0 auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: rgba(20, 17, 15, 0.34);
 }
 
 .bgm-font[data-font="wenkai"] {
@@ -811,14 +893,6 @@
 
 /* 减少动效偏好：别的都降级，唯独唱片必须转 —— 站主 2026-11-29 明确要求，
    之前这条把 .bgm-disc-spin 也关了，导致开了「关闭 Windows 动画效果」就看不到旋转。 */
-@media (prefers-reduced-motion: reduce) {
-  .bgm-disc.is-idle::after {
-    animation: none;
-    opacity: 0.5;
-  }
-  .bgm-lyr,
-  .bgm-panel,
-  .bgm-btn {
-    transition: none;
-  }
-}
+/* 2026-11-30 站主：忽略系统「减少动态效果」。他手机开了「关闭动画」、
+   电脑开了「减少动画」，整站因此一片死寂。原来的
+   @media (prefers-reduced-motion: reduce) 块全部删除，动画一律照播。 */

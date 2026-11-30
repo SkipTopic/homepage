@@ -37,8 +37,12 @@
 .fw-face {
   width: 76px;
   height: 76px;
-  border: 1.5px solid var(--line, #14110f);
-  background: var(--paper);
+  /* 2026-11-30 站主：不要再拿黑框把人框住。
+     改成白色相纸边 + 一点投影，形状交代得清楚，也不抢脸。
+     指定要黑框的只有琉绮 Ruki，见下面的 .is-mourning。 */
+  border: 3px solid #fff;
+  background: #fff;
+  box-shadow: 0 1px 6px rgba(20, 17, 15, 0.16);
   overflow: hidden;
 }
 

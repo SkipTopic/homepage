@@ -76,8 +76,6 @@ html.rd-open body {
   overflow: hidden;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rd-layer {
-    transition: none;
-  }
-}
+/* 2026-11-30 站主：忽略系统「减少动态效果」。他手机开了「关闭动画」、
+   电脑开了「减少动画」，整站因此一片死寂。原来的
+   @media (prefers-reduced-motion: reduce) 块全部删除，动画一律照播。 */

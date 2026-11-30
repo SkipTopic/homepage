@@ -183,9 +183,7 @@
 }
 html.gp-lock { overflow: hidden; }
 .gp-empty { padding: 40px; text-align: center; color: var(--muted, #6e6657); font-size: 13px; }
-@media (prefers-reduced-motion: reduce) {
-  .gp-open, .gp-t img { transition: none; }
-}
+/* 2026-11-30 站主：忽略系统「减少动态」，这层关转场的兜底删掉了 */
 
 /* 兜底：挂在漫画墙入口旁边时收窄一点 */
 .gp-open--slim {
