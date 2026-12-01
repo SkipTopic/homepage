@@ -26,41 +26,44 @@
      这里只有记录，不接行情：一是有些标的没代码（板块 / 港股未核实），
      二是这些是别人几个月前的仓位和逻辑，配上今天的价格会误导。 */
   var OTHERS = [
-    { name: "掌阅科技", code: "603533.SH", kind: "重仓",
+    { name: "掌阅科技", code: "603533.SH", secid: "1.603533", tx: "sh603533", kind: "重仓",
       note: "1:1 分仓一半、跌停加仓、满仓 300 手；目标 50，「50 之前不下车」；逻辑是字节关联交易 + 短剧 + AI 漫剧",
       src: "雪球 2026-01-16 ~ 02-25；B站 2026-03-29；知乎 2026-10-19" },
-    { name: "中兴通讯", code: "000063.SZ", kind: "重仓",
+    { name: "中兴通讯", code: "000063.SZ", secid: "0.000063", tx: "sz000063", kind: "重仓",
       note: "1:1 分仓一半，偏中长线；走字节概念而不是 AI 硬件；目标春节 50、半年到一年 80",
       src: "雪球 2026-01-16 ~ 02-02" },
-    { name: "上海电力", code: "600021.SH", kind: "重仓",
+    { name: "上海电力", code: "600021.SH", secid: "1.600021", tx: "sh600021", kind: "重仓",
       note: "持股 60 天以上、成本 23、利空加三成仓；国家电投海外资产注入，看到 2028 翻倍",
       src: "雪球 2026-01-02 / 01-20 / 01-23" },
-    { name: "人工智能板块", code: "", kind: "全仓交易",
+    { name: "人工智能板块", code: "BK0800", secid: "90.BK0800", kind: "全仓交易",
       note: "2025 年 3 月入市即全仓，两会行情赚 5% 后亏光",
-      src: "B站 2025-04-12" },
-    { name: "机器人板块", code: "", kind: "全仓交易",
+      src: "B站 2025-04-12", proxy: "东财人工智能指数（BK0800）" },
+    { name: "机器人板块", code: "BK1408", secid: "90.BK1408", kind: "全仓交易",
       note: "与 AI 并列全仓；4 月 7 日关税战跌停前割掉",
-      src: "B站 2025-04-12" },
-    { name: "北大荒", code: "600598.SH", kind: "短线交易",
+      src: "B站 2025-04-12", proxy: "东财机器人指数（BK1408）" },
+    { name: "北大荒", code: "600598.SH", secid: "1.600598", tx: "sh600598", kind: "短线交易",
       note: "关税反制逻辑下追连板，拿 3 天、第三天跌停，亏损扩大",
       src: "B站 2025-04-12" },
-    { name: "豆粕相关「中军」", code: "", kind: "短线交易",
+    { name: "豆粕相关「中军」", code: "159985.SZ", secid: "0.159985", tx: "sz159985", kind: "短线交易",
       note: "与北大荒同期转入的农业方向，未点名具体标的",
-      src: "B站 2025-04-12" },
-    { name: "智谱", code: "港股（代码未核实）", kind: "提及",
-      note: "「看了视频去买智谱的，3 倍了，今天又涨 42%」；未明确本人持仓",
+      src: "B站 2025-04-12", proxy: "豆粕 ETF 华夏（159985）" },
+    { name: "智谱", code: "02513.HK", secid: "116.02513", tx: "hk02513", kind: "提及",
+      note: "「看了视频去买智谱的，3 倍了，今天又涨 42%」；未明确本人持仓。港股代码原表写「未核实」，已查实为 02513.HK",
       src: "B站 2026-02-20；新京报 2026-02" },
-    { name: "东方电气", code: "600875.SH", kind: "板块对比",
+    { name: "东方电气", code: "600875.SH", secid: "1.600875", tx: "sh600875", kind: "板块对比",
       note: "电网设备供应商，与上海电力做形态对比，未称持有",
       src: "雪球 2026-02-12" },
-    { name: "特变电工 / 中国西电", code: "600089.SH / 601179.SH", kind: "板块对比",
-      note: "特高压 + 核聚变逻辑，与上海电力分属不同行情",
+    { name: "特变电工", code: "600089.SH", secid: "1.600089", tx: "sh600089", kind: "板块对比",
+      note: "特高压 + 核聚变逻辑，与上海电力分属不同行情（原表与「中国西电」并作一行，已拆开）",
       src: "雪球 2026-02-12" },
-    { name: "隆基绿能", code: "601012.SH", kind: "明确回避",
+    { name: "中国西电", code: "601179.SH", secid: "1.601179", tx: "sh601179", kind: "板块对比",
+      note: "特高压 + 核聚变逻辑，与上海电力分属不同行情（原表与「特变电工」并作一行，已拆开）",
+      src: "雪球 2026-02-12" },
+    { name: "隆基绿能", code: "601012.SH", secid: "1.601012", tx: "sh601012", kind: "明确回避",
       note: "网友力荐，本人明确「不会考虑自选任何光伏板块公司」",
       src: "雪球 2026-02-13" },
-    { name: "瑞幸（美股）", code: "LKNCY", kind: "仅感叹",
-      note: "「瑞幸的美股今天涨了 40%」，无持仓证据",
+    { name: "瑞幸（美股）", code: "LKNCY", secid: "153.LKNCY", kind: "仅感叹",
+      note: "「瑞幸的美股今天涨了 40%」，无持仓证据。东财的代码是粉单 153.LKNCY，105.LKNCY 是空的",
       src: "B站 2020-05-27" }
   ];
 
@@ -146,10 +149,42 @@
       "&klt=" + (klt || 101) + "&fqt=1&end=20500101&lmt=" + n;
   }
 
+  /* 请求排队：最多同时 3 个，一个完了隔 120ms 再发下一个。
+     2026-12-01 加了第二类之后一次要拉 30+ 个接口，连着发会把东财惹毛
+     （实测直接被掐成 ERR_EMPTY_RESPONSE，只能靠腾讯兜底）。
+     排队之后峰值并发降下来，正常访问不会触发限流。 */
+  var Q = [];
+  var qRunning = 0;
+  var Q_MAX = 3;
+
+  function qNext() {
+    if (qRunning >= Q_MAX || !Q.length) return;
+    var job = Q.shift();
+    qRunning += 1;
+
+    fetch(job.url, { cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(
+        function (d) {
+          qRunning -= 1;
+          window.setTimeout(qNext, 120);
+          job.resolve(d);
+        },
+        function (e) {
+          qRunning -= 1;
+          window.setTimeout(qNext, 120);
+          job.reject(e);
+        }
+      );
+  }
+
   function getJSON(url) {
-    return fetch(url, { cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
+    return new Promise(function (resolve, reject) {
+      Q.push({ url: url, resolve: resolve, reject: reject });
+      qNext();
     });
   }
 
@@ -186,6 +221,7 @@
      这里把字段换算成东财那套（f43/f59/f169/f170），上层就不用分两套逻辑。 */
 
   function txQuote(item) {
+    if (!item.tx) return Promise.reject(new Error("no tx code"));
     return fetch("https://qt.gtimg.cn/q=" + item.tx)
       .then(function (r) {
         if (!r.ok) throw new Error("HTTP " + r.status);
@@ -390,7 +426,26 @@
 
   /* ---------- 卡片 ---------- */
 
+  /* 图表块：两类卡片共用 —— 左边收盘价折线，右边 K 线蜡烛 */
+  function chartBlock() {
+    var charts = el("div", "stk-charts");
+    var chartLine = el("div", "stk-chart stk-chart-line");
+    chartLine.setAttribute("data-label", "收盘价折线");
+    var chartCandle = el("div", "stk-chart stk-chart-candle");
+    chartCandle.setAttribute("data-label", "K 线");
+    charts.appendChild(chartLine);
+    charts.appendChild(chartCandle);
+    return {
+      charts: charts,
+      chartLine: chartLine,
+      chartCandle: chartCandle,
+      foot: el("p", "stk-foot", "")
+    };
+  }
+
   function makeCard(item) {
+    item.key = item.secid;
+
     var box = el("article", "stk-card");
     box.setAttribute("data-secid", item.secid);
 
@@ -407,30 +462,66 @@
     priceRow.appendChild(now);
     priceRow.appendChild(chg);
 
-    /* 左：收盘价折线（看趋势）  右：K 线蜡烛（看涨跌节奏） */
-    var charts = el("div", "stk-charts");
-    var chartLine = el("div", "stk-chart stk-chart-line");
-    chartLine.setAttribute("data-label", "收盘价折线");
-    var chartCandle = el("div", "stk-chart stk-chart-candle");
-    chartCandle.setAttribute("data-label", "K 线");
-    charts.appendChild(chartLine);
-    charts.appendChild(chartCandle);
-
-    var foot = el("p", "stk-foot", "");
+    var blk = chartBlock();
 
     box.appendChild(head);
     box.appendChild(priceRow);
-    box.appendChild(charts);
-    box.appendChild(foot);
+    box.appendChild(blk.charts);
+    box.appendChild(blk.foot);
 
-    cards[item.secid] = {
+    cards[item.key] = {
       box: box,
       now: now,
       chg: chg,
-      chartLine: chartLine,
-      chartCandle: chartCandle,
-      foot: foot,
+      chartLine: blk.chartLine,
+      chartCandle: blk.chartCandle,
+      foot: blk.foot,
       item: item
+    };
+    return box;
+  }
+
+  /* 别人看好的：卡片和自己那类长得一样，头上换成标签，记录写在图上面 */
+  function ownCard(o) {
+    o.key = o.secid + "@o";
+
+    var box = el("article", "stk-card is-own");
+    box.setAttribute("data-secid", o.secid + "@o");
+
+    var head = el("header", "stk-head");
+    var left = el("div", "stk-id");
+    left.appendChild(el("b", "stk-name", o.name));
+    if (o.code) left.appendChild(el("span", "stk-code", o.code));
+    head.appendChild(left);
+    head.appendChild(el("span", "stk-tag " + tagClass(o.kind), o.kind));
+
+    var priceRow = el("div", "stk-price");
+    var now = el("strong", "stk-now", "—");
+    var chg = el("span", "stk-chg", "载入中");
+    priceRow.appendChild(now);
+    priceRow.appendChild(chg);
+
+    var note = el("p", "stk-own-note", o.note);
+    var blk = chartBlock();
+    var src = el("p", "stk-own-src", o.src);
+    var proxy = o.proxy ? el("p", "stk-proxy", "图上是" + o.proxy + "，不是某只个股。") : null;
+
+    box.appendChild(head);
+    box.appendChild(priceRow);
+    box.appendChild(note);
+    box.appendChild(blk.charts);
+    box.appendChild(blk.foot);
+    if (proxy) box.appendChild(proxy);
+    box.appendChild(src);
+
+    cards[o.key] = {
+      box: box,
+      now: now,
+      chg: chg,
+      chartLine: blk.chartLine,
+      chartCandle: blk.chartCandle,
+      foot: blk.foot,
+      item: o
     };
     return box;
   }
@@ -495,7 +586,7 @@
   /* ---------- 加载 ---------- */
 
   function loadQuote(item) {
-    var refs = cards[item.secid];
+    var refs = cards[item.key];
     var key = "q:" + item.secid;
 
     var hit = cacheGet(key);
@@ -529,7 +620,7 @@
   }
 
   function loadKlines(item, label) {
-    var refs = cards[item.secid];
+    var refs = cards[item.key];
     var r = RANGES.filter(function (x) { return x.k === range; })[0] || RANGES[1];
     var key = "k:" + item.secid + ":" + range;
 
@@ -570,25 +661,51 @@
 
   /* ---------- 视图 ---------- */
 
-  /* 一条「别人看好的」记录 */
-  function ownRow(o) {
-    var li = el("li", "stk-own");
+  /* ---------- 区间条：两类共用一份状态 ---------- */
 
-    var head = el("div", "stk-own-head");
-    head.appendChild(el("b", "stk-own-name", o.name));
-    if (o.code) head.appendChild(el("span", "stk-own-code", o.code));
-    head.appendChild(el("span", "stk-tag " + tagClass(o.kind), o.kind));
+  var rangeBars = [];
+  var othersLoaded = false;
 
-    li.appendChild(head);
-    if (o.note) li.appendChild(el("p", "stk-own-note", o.note));
-    if (o.src) li.appendChild(el("p", "stk-own-src", o.src));
-    return li;
+  function applyRange(r) {
+    range = r.k;
+    rangeBars.forEach(function (bar) {
+      Array.prototype.forEach.call(bar.children, function (x, i) {
+        x.classList.toggle("is-on", RANGES[i].k === r.k);
+      });
+    });
+    LIST.forEach(function (item) { loadKlines(item, r.label); });
+    OTHERS.forEach(function (item) { loadKlines(item, r.label); });
+  }
+
+  function buildRangeBar() {
+    var bar = el("div", "stk-ranges");
+    RANGES.forEach(function (r) {
+      var b = el("button", "stk-range" + (r.k === range ? " is-on" : ""), r.label);
+      b.type = "button";
+      b.addEventListener("click", function () { applyRange(r); });
+      bar.appendChild(b);
+    });
+    rangeBars.push(bar);
+    return bar;
+  }
+
+  /* 别人那 13 条不跟着首屏一起拉：26 个请求砸在同一秒不礼貌，
+     而且大多数访客可能根本不点这个分类。切过来才发，还错开 90ms。 */
+  function loadOthers() {
+    if (othersLoaded) return;
+    othersLoaded = true;
+    OTHERS.forEach(function (o, i) {
+      window.setTimeout(function () {
+        loadQuote(o);
+        loadKlines(o);
+      }, i * 40);
+    });
   }
 
   function node() {
     var frag = document.createDocumentFragment();
 
-    /* 两个分类：我自己看好的（接行情） / 别人看好的（只有记录） */
+    /* 两个分类：我自己看好的（接行情） / 别人看好的（也有行情，另加记录） */
     var tabs = el("div", "stk-tabs");
     var mine = el("div", "stk-pane");
     var other = el("div", "stk-pane");
@@ -606,6 +723,8 @@
         });
         mine.hidden = i !== 0;
         other.hidden = i !== 1;
+        /* 先把面板亮出来再拉数据，不然容器宽度是 0，图画不出来 */
+        if (i === 1) loadOthers();
       });
       tabs.appendChild(b);
     });
@@ -614,21 +733,7 @@
     /* ---- 一、我自己看好的 ---- */
     mine.appendChild(el("p", "ial-lede",
       "五只票，左折线右 K 线，五个区间随手切。数据来自东方财富公开接口，打开时现拉，不存任何东西。"));
-
-    var bar = el("div", "stk-ranges");
-    RANGES.forEach(function (r) {
-      var b = el("button", "stk-range" + (r.k === range ? " is-on" : ""), r.label);
-      b.type = "button";
-      b.addEventListener("click", function () {
-        range = r.k;
-        Array.prototype.forEach.call(bar.children, function (x) {
-          x.classList.toggle("is-on", x === b);
-        });
-        LIST.forEach(function (item) { loadKlines(item, r.label); });
-      });
-      bar.appendChild(b);
-    });
-    mine.appendChild(bar);
+    mine.appendChild(buildRangeBar());
 
     var list = el("div", "stk-list");
     LIST.forEach(function (item) {
@@ -638,11 +743,15 @@
 
     /* ---- 二、别人看好的 ---- */
     other.appendChild(el("p", "ial-lede",
-      "别人在公开场合说过的仓位和逻辑，按第一次提到的时点记下来。不是我筛的，也不接实时价——旧仓位配今天的价格会看歪。"));
+      "别人在公开场合说过的仓位和逻辑，按第一次提到的时点记下来。不是我筛的——图是现在的价，话是当时的判断，别混着看。"));
 
-    var ul = el("ul", "stk-owns");
-    OTHERS.forEach(function (o) { ul.appendChild(ownRow(o)); });
-    other.appendChild(ul);
+    other.appendChild(buildRangeBar());
+
+    var list2 = el("div", "stk-list");
+    OTHERS.forEach(function (o) {
+      list2.appendChild(ownCard(o));
+    });
+    other.appendChild(list2);
 
     var legend = el("div", "stk-legend");
     [
@@ -664,7 +773,7 @@
     frag.appendChild(mine);
     frag.appendChild(other);
 
-    /* 骨架先出来，数据后面异步填（只填第一类） */
+    /* 首屏只拉第一类 */
     LIST.forEach(function (item) {
       loadQuote(item);
       loadKlines(item);

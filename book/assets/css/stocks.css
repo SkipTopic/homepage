@@ -245,39 +245,6 @@
 }
 
 /* ---- 别人看好的：一条一条记 ---- */
-.stk-owns {
-  list-style: none;
-  margin: 6px 0 0;
-  padding: 0;
-  border-top: 1px solid rgba(20, 17, 15, 0.16);
-}
-
-.stk-own {
-  padding: 13px 0 12px;
-  border-bottom: 1px solid rgba(20, 17, 15, 0.16);
-}
-
-.stk-own-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.stk-own-name {
-  font-family: var(--font-cn-display, serif);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.stk-own-code {
-  font-family: var(--font-mono, monospace);
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
-  color: var(--muted, #6e6657);
-}
-
 .stk-own-note {
   margin: 6px 0 0;
   font-size: 12.5px;
@@ -294,9 +261,31 @@
   color: rgba(20, 17, 15, 0.42);
 }
 
+/* ---- 别人那类：记录写在图上面 ---- */
+.stk-card.is-own .stk-own-note {
+  margin: 7px 0 2px;
+  padding-left: 1px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: rgba(20, 17, 15, 0.74);
+}
+
+.stk-card.is-own .stk-own-src {
+  margin: 7px 0 0;
+}
+
+/* 用板块指数 / ETF 代替时，明确说一句，别让人以为是某只个股 */
+.stk-proxy {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(20, 17, 15, 0.46);
+}
+
 /* ---- 性质标签 ---- */
 .stk-tag {
   margin-left: auto;
+  align-self: center;
   padding: 2px 7px;
   border: 1.5px solid rgba(20, 17, 15, 0.3);
   font-family: var(--font-mono, monospace);
