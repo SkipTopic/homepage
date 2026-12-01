@@ -157,23 +157,55 @@
   var qRunning = 0;
   var Q_MAX = 3;
 
+  /* 熔断：东财连续失败 3 次就判它「暂时不可用」，2 分钟内直接走腾讯，
+     不再让每个请求都先等一次超时。否则源一挂，整页要等好几分钟才画完。 */
+  var emFails = 0;
+  var emDownUntil = 0;
+
+  function emOK() {
+    return Date.now() > emDownUntil;
+  }
+
+  function emResult(ok) {
+    if (ok) {
+      emFails = 0;
+      return;
+    }
+    emFails += 1;
+    if (emFails >= 3) {
+      emDownUntil = Date.now() + 2 * 60 * 1000;
+      emFails = 0;
+    }
+  }
+
   function qNext() {
     if (qRunning >= Q_MAX || !Q.length) return;
     var job = Q.shift();
     qRunning += 1;
 
-    fetch(job.url, { cache: "no-store" })
+    /* 6 秒还没回来就当它挂了，直接走兜底。被限流时东财有时不 reset，
+       连接就那么吊着，不设超时整个队列会卡死。 */
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = window.setTimeout(function () {
+      if (ctrl) ctrl.abort();
+    }, 4000);
+
+    fetch(job.url, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) {
+        window.clearTimeout(timer);
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       })
       .then(
         function (d) {
+          emResult(true);
           qRunning -= 1;
           window.setTimeout(qNext, 120);
           job.resolve(d);
         },
         function (e) {
+          window.clearTimeout(timer);
+          emResult(false);
           qRunning -= 1;
           window.setTimeout(qNext, 120);
           job.reject(e);
@@ -250,8 +282,11 @@
   }
 
   function txKline(item, r) {
+    if (!item.tx) return Promise.reject(new Error("no tx code"));
     var period = r.klt === 102 ? "week" : "day";
-    var url = "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=" +
+    /* 2026-12-01：以前用 web.ifzq.gtimg.cn，那个域名会被腾讯 WAF 拦（501）且没有 CORS 头，
+       去掉 web. 前缀的 ifzq.gtimg.cn 既带 Access-Control-Allow-Origin: *，数据格式也一模一样。 */
+    var url = "https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=" +
       item.tx + "," + period + ",,," + r.n + ",qfq";
 
     return fetch(url)
@@ -600,8 +635,13 @@
       paintQuote(refs, data);
     }
 
-    /* 三级：东方财富 → 腾讯 → Twelve Data */
-    getJSON(quoteUrl(item.secid))
+    /* 三级：东方财富 → 腾讯 → Twelve Data。
+       东财被判挂了就别再试，直接腾讯。 */
+    var first = emOK()
+      ? getJSON(quoteUrl(item.secid))
+      : Promise.reject(new Error("eastmoney skipped"));
+
+    first
       .then(function (d) {
         var data = d && d.data;
         if (!data || data.f43 == null) throw new Error("empty");
@@ -640,7 +680,11 @@
       ok(rows.map(function (x) { return x.join(","); }));
     }
 
-    getJSON(klineUrl(item.secid, r.n, r.klt))
+    var first = emOK()
+      ? getJSON(klineUrl(item.secid, r.n, r.klt))
+      : Promise.reject(new Error("eastmoney skipped"));
+
+    first
       .then(function (d) {
         var kl = d && d.data && d.data.klines;
         if (!kl || !kl.length) throw new Error("empty");
