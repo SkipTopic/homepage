@@ -1,0 +1,484 @@
+/* ============================================================
+   购物车 · 样式
+   ------------------------------------------------------------
+   左下角圆钮跟右下角的小火箭（.mw-fab）是一对：同样 46px、2px 墨线、
+   纸白底。面板是「从底下长出来」的抽屉，桌面居中 560px，手机满宽。
+   ============================================================ */
+
+.cart-fab {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 60;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ink, #14110f);
+  border-radius: 50%;
+  background: var(--paper, #faf7f0);
+  color: var(--ink1, #0078bf);
+  cursor: pointer;
+  transition: transform var(--dur-fast, 160ms) var(--ease, ease),
+    background-color var(--dur-fast, 160ms) var(--ease, ease),
+    color var(--dur-fast, 160ms) var(--ease, ease),
+    box-shadow var(--dur-fast, 160ms) var(--ease, ease);
+}
+
+.cart-fab:hover,
+.cart-fab:focus-visible {
+  transform: translate(2px, -2px);
+  box-shadow: 3px 3px 0 var(--ink2, #2b2723);
+  outline: none;
+}
+
+.cart-fab:active {
+  transform: none;
+  box-shadow: none;
+}
+
+/* 有东西时钮底色反一下，远处一眼看得出来 */
+.cart-fab.has-items {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+}
+
+.cart-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 2px solid var(--paper, #faf7f0);
+  border-radius: 10px;
+  background: #c8102e;
+  color: #fff;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.cart-badge[hidden] { display: none; }
+
+/* 圆钮右边的合计气泡：有东西才出来 */
+.cart-money {
+  position: absolute;
+  left: calc(100% + 9px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 3px 8px;
+  border: 1.5px solid var(--ink, #14110f);
+  background: var(--paper, #faf7f0);
+  color: var(--ink, #14110f);
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 2px 2px 0 rgba(20, 17, 15, 0.14);
+  /* 不设 pointer-events: none —— 它长在按钮外面，但点它也该把购物车打开 */
+}
+
+.cart-money[hidden] { display: none; }
+
+/* ---- 抽屉 ---- */
+
+.cart-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+}
+
+.cart-modal[hidden] { display: none; }
+
+.cart-bg {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 17, 15, 0.42);
+  opacity: 0;
+  transition: opacity 0.26s var(--ease, ease);
+}
+
+.cart-modal.is-open .cart-bg { opacity: 1; }
+
+.cart-sheet {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(560px, 100%);
+  max-height: min(72vh, 560px);
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink, #14110f);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--paper, #faf7f0);
+  box-shadow: 0 -6px 0 rgba(20, 17, 15, 0.1);
+  transform: translate(-50%, 102%);
+  transition: transform 0.3s var(--ease, ease);
+}
+
+.cart-modal.is-open .cart-sheet { transform: translate(-50%, 0); }
+
+.cart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px 10px;
+  border-bottom: 1.5px solid rgba(20, 17, 15, 0.18);
+}
+
+.cart-head h3 {
+  margin: 0;
+  font-family: var(--font-cn-display, serif);
+  font-size: 19px;
+  letter-spacing: 0.06em;
+  color: var(--ink, #14110f);
+}
+
+.cart-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted, #6e6657);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.cart-clear:hover { color: #c8102e; }
+
+.cart-clear:disabled {
+  opacity: 0.35;
+  cursor: default;
+  color: var(--muted, #6e6657);
+}
+
+.cart-body {
+  flex: 1 1 auto;
+  min-height: 90px;
+  overflow-y: auto;
+  padding: 4px 18px;
+  scrollbar-width: thin;
+}
+
+.cart-row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(20, 17, 15, 0.2);
+}
+
+.cart-row:last-child { border-bottom: 0; }
+
+.cart-thumb {
+  display: block;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border: 1.5px solid var(--ink, #14110f);
+  background: #fff;
+}
+
+.cart-thumb.is-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-cn-display, serif);
+  font-size: 20px;
+  color: var(--muted, #6e6657);
+}
+
+.cart-info { min-width: 0; }
+
+.cart-info b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink, #14110f);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cart-info span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted, #6e6657);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cart-del {
+  padding: 4px 9px;
+  border: 1.5px solid rgba(20, 17, 15, 0.35);
+  background: transparent;
+  color: rgba(20, 17, 15, 0.62);
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.cart-del:hover {
+  border-color: #c8102e;
+  background: rgba(200, 16, 46, 0.06);
+  color: #c8102e;
+}
+
+.cart-empty {
+  margin: 0;
+  padding: 44px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--muted, #6e6657);
+}
+
+.cart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1.5px solid rgba(20, 17, 15, 0.18);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.cart-sum {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  color: var(--ink, #14110f);
+}
+
+.cart-count {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted, #6e6657);
+}
+
+.cart-total {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 单价：现价大、原价小并划掉 */
+.cart-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+}
+
+.cart-price b {
+  font-size: 13.5px;
+  color: var(--ink, #14110f);
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-price s {
+  font-size: 10px;
+  color: var(--muted, #6e6657);
+}
+
+/* 价格说明，夹在列表和底部条之间 */
+.cart-note {
+  margin: 0;
+  padding: 0 18px 9px;
+  font-size: 10px;
+  line-height: 1.6;
+  color: rgba(20, 17, 15, 0.4);
+}
+
+.cart-go {
+  padding: 8px 18px;
+  border: 1.5px solid var(--ink, #14110f);
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.cart-go:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .cart-fab {
+    left: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: 44px;
+    height: 44px;
+  }
+
+  .cart-sheet {
+    width: 100%;
+    border-left: 0;
+    border-right: 0;
+    border-radius: 16px 16px 0 0;
+    max-height: 78vh;
+  }
+
+  .cart-head { padding: 12px 14px 9px; }
+  .cart-body { padding: 2px 14px; }
+  .cart-foot { padding: 11px 14px calc(11px + env(safe-area-inset-bottom, 0px)); }
+  .cart-info b { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-bg,
+  .cart-sheet,
+  .cart-fab { transition: none; }
+}
+
+/* ============================================================
+   四处详情页里的「加入购物车」
+   ------------------------------------------------------------
+   按钮由 ia-lite.js / anime-wall.js / movie-wall.js 生成，
+   样式统一放这里，省得三份 CSS 各写一遍。
+   ============================================================ */
+
+.ial-btn.is-cart,
+.afl-btn.is-cart {
+  color: var(--ink, #14110f);
+  border-color: var(--ink, #14110f);
+}
+
+.ial-btn.is-cart:hover,
+.afl-btn.is-cart:hover {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+}
+
+/* 「已在购物车」的禁用态：别让它看着还能点 */
+.ial-btn:disabled,
+.afl-btn:disabled,
+.mw-film-link:disabled {
+  opacity: 0.42;
+  cursor: default;
+  transform: none;
+  background: none;
+  color: var(--muted, #6e6657);
+}
+
+.mw-film-acts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+/* .mw-film-link 本来是条下划线文字链，这里改成小方钮 */
+.mw-film-link.is-cart {
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink, #14110f);
+  border-bottom: 1.5px solid var(--ink, #14110f);
+  background: none;
+  color: var(--ink, #14110f);
+  font-family: var(--font-cn, inherit);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.mw-film-link.is-cart:hover {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+}
+
+/* ============================================================
+   价格标签（四个详情页共用） + 飞入购物车的动画
+   ============================================================ */
+
+.price-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-family: var(--font-mono, monospace);
+}
+
+.price-tag b {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink, #14110f);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-tag s {
+  font-size: 11px;
+  color: var(--muted, #6e6657);
+}
+
+.price-tag em {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(20, 17, 15, 0.42);
+}
+
+/* 游戏墙顶上那句「现在打不打折」 */
+.price-sale-note {
+  margin: -4px 0 12px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(20, 17, 15, 0.26);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: rgba(20, 17, 15, 0.56);
+}
+
+/* 从详情页封面位置飞向左下角的小图，走完自己删掉 */
+.cart-fly {
+  position: fixed;
+  z-index: 220;
+  object-fit: cover;
+  border: 2px solid var(--ink, #14110f);
+  background: #fff;
+  pointer-events: none;
+  transform-origin: center center;
+  transition: transform 0.58s cubic-bezier(0.4, 0.75, 0.35, 1), opacity 0.58s ease;
+  will-change: transform, opacity;
+}
+
+.cart-badge.is-pop {
+  animation: cart-pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes cart-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-fly { transition: none; }
+  .cart-badge.is-pop { animation: none; }
+}

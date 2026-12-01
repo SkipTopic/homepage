@@ -142,6 +142,8 @@
     var q = state.q.toLowerCase();
     var n = 0;
     (ORDER || MOVIES).forEach(function (m) {
+      /* 已经放进购物车的，从墙上撤掉 */
+      if (window.CART && window.CART.has(window.CART.key.movie(m))) return;
       if (state.genre !== "全部" && (m.genres || []).indexOf(state.genre) < 0) return;
       if (q && movieKey(m).indexOf(q) < 0) return;
       n++;
@@ -169,6 +171,8 @@
   function openFilm(m) {
     var old = document.querySelector(".mw-film-modal");
     if (old) old.remove();
+    /* 电影按蓝光 / 数字版档位给个参考价 */
+    var pr = window.PRICES ? window.PRICES.of("movie", m) : null;
 
     var modal = el("div", "mw-film-modal");
     modal.setAttribute("role", "dialog");
@@ -211,6 +215,12 @@
     sheet.appendChild(hero);
 
     var body = el("div", "mw-film-body");
+    if (pr) {
+      var priceLine = el("p", "price-tag");
+      priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
+      priceLine.appendChild(el("em", null, "蓝光参考价"));
+      body.appendChild(priceLine);
+    }
     if (m.review) {
       var quote = el("p", "mw-film-review");
       quote.textContent = "“" + m.review + "”";
@@ -235,13 +245,43 @@
     var meta = el("p", null, "导演 " + ((m.directors || []).join("、") || "—") + " · " +
       ((m.cast || []).slice(0, 4).join("、") || "—") + (m.ratingCount ? " · " + Number(m.ratingCount).toLocaleString("zh-CN") + " 人评价" : ""));
     foot.appendChild(meta);
+    var acts = el("span", "mw-film-acts");
     if (m.doubanUrl) {
       var link = el("a", "mw-film-link", "豆瓣条目 ↗");
       link.href = m.doubanUrl;
       link.target = "_blank";
       link.rel = "noopener";
-      foot.appendChild(link);
+      acts.appendChild(link);
     }
+
+    /* 2026-12-01 站主：电影详情原来没有「放回」那一排，这里补一个「加入购物车」，
+       跟书 / 游戏 / 动漫对齐。加了之后海报从墙上消失，刷新就回来。 */
+    if (window.CART) {
+      var mk = window.CART.key.movie(m);
+      if (window.CART.has(mk)) {
+        var got = el("button", "mw-film-link is-cart", "已在购物车");
+        got.type = "button";
+        got.disabled = true;
+        acts.appendChild(got);
+      } else {
+        var put = el("button", "mw-film-link is-cart", "加入购物车");
+        put.type = "button";
+        put.addEventListener("click", function () {
+          window.CART.add({
+            key: mk,
+            type: "电影",
+            title: m.title,
+            sub: ["电影", m.year, (m.genres || []).slice(0, 2).join(" / ")].filter(Boolean).join(" · "),
+            cover: m.poster ? src(m.poster) : "",
+            price: pr ? pr.price : 0,
+            was: pr ? pr.was : null
+          }, pimg);
+          closeModal();
+        });
+        acts.appendChild(put);
+      }
+    }
+    foot.appendChild(acts);
     body.appendChild(foot);
     sheet.appendChild(body);
 
@@ -268,6 +308,12 @@
       modal.remove();
     }
   }
+
+  /* 购物车增删之后，墙还开着就重画一遍 */
+  document.addEventListener("cart:change", function () {
+    var wall = document.querySelector(".mw-film-grid");
+    if (wall) paintWall(wall);
+  });
 
   window.MOVIE_WALL = {
     count: MOVIES.length,

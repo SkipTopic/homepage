@@ -139,6 +139,8 @@
     var q = state.q.toLowerCase();
     var n = 0;
     (ORDER || DATA).forEach(function (m) {
+      /* 已经放进购物车的，从墙上撤掉 */
+      if (window.CART && window.CART.has(window.CART.key.anime(m))) return;
       if (state.region !== "全部" && m.region !== state.region) return;
       if (state.decade !== "全部" && String(Math.floor(parseInt(m.year, 10) / 10) * 10) !== state.decade) return;
       if (q && key(m).indexOf(q) < 0) return;
@@ -199,6 +201,13 @@
     var body = el("div", "afl-body");
     body.appendChild(el("p", "afl-kick", "ANIMATION · " + (m.no || "—")));
     body.appendChild(el("h3", null, m.title));
+    if (window.PRICES) {
+      var pr = window.PRICES.of("anime", m);
+      var priceLine = el("p", "price-tag");
+      priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
+      priceLine.appendChild(el("em", null, "蓝光套装参考价"));
+      body.appendChild(priceLine);
+    }
     if (m.original && m.original !== m.title) body.appendChild(el("p", "afl-orig", m.original));
     body.appendChild(el("p", "afl-meta",
       [m.year, m.region, (m.genres || []).join(" / "), m.episodes].filter(Boolean).join(" · ")));
@@ -221,10 +230,38 @@
       bk.href = m.baike; bk.target = "_blank"; bk.rel = "noopener";
       actions.appendChild(bk);
     }
-    var back = el("button", "afl-btn", "放回墙上");
-    back.type = "button";
-    back.addEventListener("click", close);
-    actions.appendChild(back);
+    /* 2026-12-01 站主：原来的「放回墙上」改成「加入购物车」。
+       加了之后这张从墙上消失，刷新页面购物车清空、它自己回来。 */
+    if (window.CART) {
+      var ak = window.CART.key.anime(m);
+      if (window.CART.has(ak)) {
+        var got = el("button", "afl-btn", "已在购物车");
+        got.type = "button";
+        got.disabled = true;
+        actions.appendChild(got);
+      } else {
+        var put = el("button", "afl-btn is-cart", "加入购物车");
+        put.type = "button";
+        put.addEventListener("click", function () {
+          window.CART.add({
+            key: ak,
+            type: "动漫",
+            title: m.title,
+            sub: ["动漫", m.year, m.region].filter(Boolean).join(" · "),
+            cover: m.poster ? src(m.poster) : "",
+            price: pr ? pr.price : 0,
+            was: pr ? pr.was : null
+          }, fig.querySelector("img"));
+          close();
+        });
+        actions.appendChild(put);
+      }
+    } else {
+      var back = el("button", "afl-btn", "放回墙上");
+      back.type = "button";
+      back.addEventListener("click", close);
+      actions.appendChild(back);
+    }
     body.appendChild(actions);
     sheet.appendChild(body);
 
@@ -247,6 +284,12 @@
       modal.remove();
     }
   }
+
+  /* 购物车增删之后，墙还开着就重画一遍 */
+  document.addEventListener("cart:change", function () {
+    var wall = document.querySelector(".afl-grid");
+    if (wall) paint(wall);
+  });
 
   window.ANIME_WALL = { count: DATA.length, render: render, open: open };
 })();

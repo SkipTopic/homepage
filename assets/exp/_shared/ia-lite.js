@@ -212,6 +212,30 @@
     return cat === "全部" || entry.cat === cat;
   }
 
+  /* ---- 购物车（2026-12-01 站主要求）----
+     详情页的「放回书架 / 返回游戏库」换成「加入购物车」；
+     加了之后这一格从墙上消失，刷新页面购物车清空、东西自己回来。
+     购物车本体在 book/assets/js/cart.js，这里只负责问它「这件在不在里面」。 */
+  function cartKeyBook(m, cat) {
+    return window.CART ? window.CART.key.book(cat, m) : "";
+  }
+
+  function cartKeyGame(g) {
+    return window.CART ? window.CART.key.game(g) : "";
+  }
+
+  function inCart(k) {
+    return !!(window.CART && k && window.CART.has(k));
+  }
+
+  /* 类别计数要扣掉已经在购物车里的，否则「33 本」配 32 格，看着像丢了 */
+  function liveCount(cat) {
+    return shelfEntries().filter(function (e) {
+      if (cat !== "全部" && e.cat !== cat) return false;
+      return !inCart(cartKeyBook(e.item, e.cat));
+    }).length;
+  }
+
   function crumb(title) {
     var box = el("div", "ial-crumb");
     var back = el("button", null, "喜欢");
@@ -287,10 +311,10 @@
     rail.appendChild(el("h4", null, "类别"));
     var catBox = el("div", "ial-cat");
     [
-      { k: "全部", label: "全部", n: totalBooks() },
-      { k: "漫画", label: "纯漫画", n: MANGA.length },
-      { k: "文学", label: "文学", n: LIT.length },
-      { k: "小说", label: "小说", n: NOVELS.length }
+      { k: "全部", label: "全部", n: liveCount("全部") },
+      { k: "漫画", label: "纯漫画", n: liveCount("漫画") },
+      { k: "文学", label: "文学", n: liveCount("文学") },
+      { k: "小说", label: "小说", n: liveCount("小说") }
     ].forEach(function (c) {
       var b = el("button", "ial-filter", c.label);
       b.type = "button";
@@ -339,8 +363,19 @@
   function shelfCount(st) {
     var list = SHELF_ORDER || shelfEntries();
     return list.filter(function (e) {
+      if (inCart(cartKeyBook(e.item, e.cat))) return false;
       return inCat(e, shelfState.cat) && (st === "全部" || statusOf(e) === st);
     }).length;
+  }
+
+  /* 购物车一变，左栏的类别数字也要跟着掉 */
+  function paintCatCounts() {
+    var rail = document.getElementById("ial-shelf-rail");
+    if (!rail) return;
+    Array.prototype.forEach.call(rail.querySelectorAll(".ial-filter[data-cat]"), function (b) {
+      var em = b.querySelector("em");
+      if (em) em.textContent = String(liveCount(b.dataset.cat));
+    });
   }
 
   /* 换类别后，把「阅读状态」那几行的数字跟着换掉 */
@@ -421,6 +456,7 @@
     wall.textContent = "";
     var q = shelfState.q.toLowerCase();
     var list = (SHELF_ORDER || shelfEntries()).filter(function (entry) {
+      if (inCart(cartKeyBook(entry.item, entry.cat))) return false;
       if (!inCat(entry, shelfState.cat)) return false;
       if (shelfState.status !== "全部" && statusOf(entry) !== shelfState.status) return false;
       if (q) {
@@ -484,6 +520,8 @@
 
   function card(m, st, cat) {
     var box = modalShell();
+    /* 价格：书按类别给档位价，同一本每次都是同一个数 */
+    var pr = window.PRICES ? window.PRICES.of("book", m, cat) : null;
 
     var c = el("div", "ial-card");
     var fig = el("div", "ial-fig");
@@ -509,6 +547,11 @@
       ? "收藏编号 " + (m.no || "—")
       : cat + " · " + (m.genre || "—")));
     body.appendChild(el("h3", null, m.title));
+    if (pr) {
+      var priceLine = el("p", "price-tag");
+      priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
+      body.appendChild(priceLine);
+    }
     body.appendChild(el("p", "ial-kv", "作者 " + (m.author || "—")));
     if (m.pub) body.appendChild(el("p", "ial-kv", "版本 " + m.pub + (m.trans ? " · " + m.trans + " 译" : "")));
     body.appendChild(el("span", "ial-stamp", st));
@@ -519,11 +562,41 @@
     db.href = doubanUrl(m);
     db.target = "_blank";
     db.rel = "noopener";
-    var back = el("button", "ial-btn", "放回书架");
-    back.type = "button";
-    back.addEventListener("click", function () { box.hidden = true; });
     actions.appendChild(db);
-    actions.appendChild(back);
+
+    /* 2026-12-01：原来的「放回书架」改成「加入购物车」。
+       没有 cart.js 的实验页还留老按钮，别把别的页搞坏。 */
+    if (window.CART) {
+      var bk = cartKeyBook(m, cat);
+      if (inCart(bk)) {
+        var got = el("button", "ial-btn", "已在购物车");
+        got.type = "button";
+        got.disabled = true;
+        actions.appendChild(got);
+      } else {
+        var put = el("button", "ial-btn is-cart", "加入购物车");
+        put.type = "button";
+        put.addEventListener("click", function () {
+          var im = fig.querySelector("img");
+          window.CART.add({
+            key: bk,
+            type: "书籍",
+            title: m.title,
+            sub: [cat, m.author].filter(Boolean).join(" · "),
+            cover: im ? im.src : "",
+            price: pr ? pr.price : 0,
+            was: pr ? pr.was : null
+          }, im);
+          box.hidden = true;
+        });
+        actions.appendChild(put);
+      }
+    } else {
+      var back = el("button", "ial-btn", "放回书架");
+      back.type = "button";
+      back.addEventListener("click", function () { box.hidden = true; });
+      actions.appendChild(back);
+    }
     body.appendChild(actions);
     c.appendChild(body);
 
@@ -534,6 +607,8 @@
 
   function gameCard(g) {
     var box = modalShell();
+    /* 游戏价：Steam 国区真价（prices-games.js），没抓到的按档位估 */
+    var pr = window.PRICES ? window.PRICES.of("game", g) : null;
 
     var c = el("div", "ial-card is-game");
     var fig = el("div", "ial-fig is-game");
@@ -546,6 +621,14 @@
     var body = el("div", "ial-body");
     body.appendChild(el("p", "ial-kick", "STEAM APP · " + g.id));
     body.appendChild(el("h3", null, g.zh));
+    if (pr) {
+      var priceLine = el("p", "price-tag");
+      priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
+      if (pr.was && pr.was > pr.price) priceLine.appendChild(el("s", null, window.PRICES.fmt(pr.was)));
+      /* 正好在 Steam 特卖期，把那一场标出来 */
+      if (pr.sale) priceLine.appendChild(el("em", null, pr.sale));
+      body.appendChild(priceLine);
+    }
 
     var meta = el("p", "ial-meta");
     meta.appendChild(el("span", null, "类型 " + ((g.g || []).join(" / ") || "—")));
@@ -562,11 +645,39 @@
     steam.href = "https://store.steampowered.com/app/" + g.id + "/";
     steam.target = "_blank";
     steam.rel = "noopener";
-    var back = el("button", "ial-btn", "返回游戏库");
-    back.type = "button";
-    back.addEventListener("click", function () { box.hidden = true; });
     actions.appendChild(steam);
-    actions.appendChild(back);
+
+    /* 同书籍：原来的「返回游戏库」换成「加入购物车」 */
+    if (window.CART) {
+      var gk = cartKeyGame(g);
+      if (inCart(gk)) {
+        var got = el("button", "ial-btn", "已在购物车");
+        got.type = "button";
+        got.disabled = true;
+        actions.appendChild(got);
+      } else {
+        var put = el("button", "ial-btn is-cart", "加入购物车");
+        put.type = "button";
+        put.addEventListener("click", function () {
+          window.CART.add({
+            key: gk,
+            type: "游戏",
+            title: g.zh,
+            sub: ["游戏", (g.g || []).slice(0, 2).join(" / "), g.y].filter(Boolean).join(" · "),
+            cover: GAME_BASE + g.id + ".webp",
+            price: pr ? pr.price : 0,
+            was: pr ? pr.was : null
+          }, fig.querySelector("img"));
+          box.hidden = true;
+        });
+        actions.appendChild(put);
+      }
+    } else {
+      var back = el("button", "ial-btn", "返回游戏库");
+      back.type = "button";
+      back.addEventListener("click", function () { box.hidden = true; });
+      actions.appendChild(back);
+    }
     body.appendChild(actions);
     c.appendChild(body);
 
@@ -587,6 +698,18 @@ LIB.forEach(function (g) { (g.g || []).forEach(function (x) { m[x] = (m[x] || 0)
     GAME_ORDER = shuffleList(LIB);
     var frag = document.createDocumentFragment();
     frag.appendChild(crumb("游戏"));
+
+    /* 价格说明：今天在不在 Steam 四季特卖里，直接写在墙上，省得以为标错价 */
+    if (window.PRICES) {
+      var sale = window.PRICES.sale();
+      var next = window.PRICES.nextSale();
+      var tip = sale
+        ? "Steam " + sale.name + "进行中（" + sale.from + " 至 " + sale.to + "）：详情页标的是促销价，原价划一道线。"
+        : "Steam 现在不在四季特卖里，详情页一律标原价" +
+          (next ? "；下一场是" + next.name + "，从 " + next.from + " 开始。" : "。");
+      frag.appendChild(el("p", "price-sale-note", tip));
+    }
+
     var wrap = el("div", "ial-shelf");
 
     var rail = el("div", "ial-rail");
@@ -636,6 +759,7 @@ LIB.forEach(function (g) { (g.g || []).forEach(function (x) { m[x] = (m[x] || 0)
     var q = gameState.q.toLowerCase();
     var n = 0;
     (GAME_ORDER || LIB).forEach(function (g) {
+      if (inCart(cartKeyGame(g))) return;
       if (gameState.genre !== "全部" && (g.g || []).indexOf(gameState.genre) < 0) return;
       if (q && (g.zh + " " + (g.g || []).join(" ")).toLowerCase().indexOf(q) < 0) return;
       n++;
@@ -767,6 +891,15 @@ LIB.forEach(function (g) { (g.g || []).forEach(function (x) { m[x] = (m[x] || 0)
     },
     mine: mineInto
   };
+
+  /* 购物车一增一减，书墙和游戏库各自重画一遍。
+     两块墙都在的时候才真的画，不在就直接返回（paintShelf / paintGames 自己有守卫）。 */
+  document.addEventListener("cart:change", function () {
+    paintShelf();
+    paintGames();
+    paintRailCounts();
+    paintCatCounts();
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

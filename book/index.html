@@ -40,6 +40,8 @@
     <!-- 2026-11-29 · 背景音乐播放器（推门进来就随机播一首） -->
     <link rel="stylesheet" href="./assets/css/bgm.css?v=20261130dd1" />
     <link rel="stylesheet" href="./assets/css/stocks.css?v=20261201fx2" />
+    <!-- 2026-12-01 · 左下角购物车（喜欢里的书 / 游戏 / 电影 / 动漫） -->
+    <link rel="stylesheet" href="./assets/css/cart.css?v=20261201cart3" />
     <link rel="stylesheet" href="./assets/css/reader.css?v=20261129rd1" />
   </head>
   <body>
@@ -91,22 +93,27 @@
     <script src="./assets/js/data.js?v=20261127explore2"></script>
     <script src="./assets/js/manga-data.js?v=20261124egg3"></script>
     <script src="./assets/js/content.js?v=20261124egg3"></script>
+    <!-- 购物车要在四面墙之前：墙的详情页里要用 window.CART -->
+    <script src="./assets/js/prices-games.js?v=20261201price2"></script>
+    <script src="./assets/js/prices-books.js?v=20261201price2"></script>
+    <script src="./assets/js/prices.js?v=20261201price2"></script>
+    <script src="./assets/js/cart.js?v=20261201cart3"></script>
     <script src="../assets/room/room-data.js?v=20261126room"></script>
     <script src="../assets/room/room.js?v=20261126room"></script>
     <script src="./assets/js/layout.js?v=20261127explore"></script>
         <script src="../assets/exp/_shared/games-data.js?v=20261124egg3"></script>
     <script src="../assets/exp/_shared/movies-data.js?v=20261124egg3"></script>
-    <script src="../assets/exp/_shared/movie-wall.js?v=20261125rack7"></script>
+    <script src="../assets/exp/_shared/movie-wall.js?v=20261201cart2"></script>
     <script src="../assets/exp/_shared/albums-data.js?v=20261126jay"></script>
     <script src="../assets/exp/_shared/album-wall.js?v=20261126jay"></script>
       <!-- 股票墙：得在 ia-lite 之前，它的 hub 会检测 window.STOCKS -->
     <script src="./assets/js/stocks.js?v=20261201fx2"></script>
       <!-- 06 动漫 / 07 关注：同样是 hub 检测，必须在 ia-lite 前面 -->
     <script src="../assets/exp/_shared/anime-data.js?v=20261130anime3"></script>
-    <script src="../assets/exp/_shared/anime-wall.js?v=20261130anime3"></script>
+    <script src="../assets/exp/_shared/anime-wall.js?v=20261201cart2"></script>
     <script src="../assets/exp/_shared/follow-data.js?v=20261201weibo1"></script>
     <script src="../assets/exp/_shared/follow-wall.js?v=20261201weibo1"></script>
-      <script src="../assets/exp/_shared/ia-lite.js?v=20261201fx1"></script>
+      <script src="../assets/exp/_shared/ia-lite.js?v=20261201cart3"></script>
       <script src="../assets/exp/_shared/ia-auto.js"></script>
       <script src="../assets/exp/_shared/project-cube.js?v=20261123i"></script>
     <!-- 2026-11-29 · 背景音乐：曲库用 script 引入（file:// 下 fetch 会被拦），播放器独立挂载 -->
