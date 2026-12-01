@@ -133,11 +133,15 @@
     tv.rel = "noopener";
     links.appendChild(tv);
 
-    var wb = el("a", "fw-wb", "微博");
-    wb.href = "https://s.weibo.com/user?q=" + encodeURIComponent(p.weibo || p.name);
-    wb.target = "_blank";
-    wb.rel = "noopener";
-    links.appendChild(wb);
+    /* 微博按钮只给查证过账号的人：follow-data.js 里没有 weibo 字段就不渲染。
+       2026-12-01 站主指令：有账号就直链主页，没有就删按钮，不要再退回 s.weibo.com 搜索。 */
+    if (p.weibo) {
+      var wb = el("a", "fw-wb", "微博");
+      wb.href = p.weibo;
+      wb.target = "_blank";
+      wb.rel = "noopener";
+      links.appendChild(wb);
+    }
 
     id.appendChild(links);
     head.appendChild(id);

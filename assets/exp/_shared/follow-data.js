@@ -1,5 +1,7 @@
 /* 关注（喜欢 → 07 关注）· 2026-11-30
    B 站：15 位；小红书：5 位。
+   · 微博：只有查证过账号的 11 位带 weibo 字段（2026-12-01 一条条核过）；
+     没有字段的 4 位（梦矮子 / 略nd / oldyezi / 小A在生活）不渲染微博按钮，别补搜索链接。
    · 头像 / 视频封面：assets/exp/_shared/follow/bili/<mid>.jpg、<BV号>.jpg
    · 小红书头像 / 图文封面：assets/exp/_shared/follow/xhs/<key>-face.jpg、<key>-0.jpg
    · 顺序不在这里定，follow-wall.js 每次打开都会重洗。
@@ -12,6 +14,7 @@ window.FOLLOW_DATA = [
     "mid": "15105608",
     "face": "bili/15105608.jpg",
     "bio": "保持热爱，保持勇敢，再努力一点。编辑器群：979642834",
+    "weibo": "https://weibo.com/n/夜神不说话",
     "fans": 197855,
     "videos": [
       {
@@ -52,6 +55,7 @@ window.FOLLOW_DATA = [
     "mid": "53456",
     "face": "bili/53456.jpg",
     "bio": "我是沃玛，做点傻开心的视频。日常发在微博：@_warma_ 合作邮箱：chickenfish@vip.qq.com",
+    "weibo": "https://weibo.com/warmawarma",
     "fans": 5152941,
     "videos": [
       {
@@ -92,6 +96,7 @@ window.FOLLOW_DATA = [
     "mid": "316381099",
     "face": "bili/316381099.jpg",
     "bio": "info@milpr.com",
+    "weibo": "https://weibo.com/n/鹿乃-STAFF",
     "fans": 2099823,
     "videos": [
       {
@@ -132,6 +137,7 @@ window.FOLLOW_DATA = [
     "mid": "477007",
     "face": "bili/477007.jpg",
     "bio": "业余爱好 合作具体内容请发邮箱:1018851373@qq.com / 三群:917852759",
+    "weibo": "https://weibo.com/n/碎花子Sawako",
     "fans": 167521,
     "videos": [
       {
@@ -172,6 +178,7 @@ window.FOLLOW_DATA = [
     "mid": "280793434",
     "face": "bili/280793434.jpg",
     "bio": "喜欢做一些有趣的小手工",
+    "weibo": "https://weibo.com/u/3108949955",
     "fans": 8087087,
     "videos": [
       {
@@ -252,6 +259,7 @@ window.FOLLOW_DATA = [
     "mid": "2948981",
     "face": "bili/2948981.jpg",
     "bio": "争取周更的日本文化vlog和萌宠视频up主～（未加任何MCN，商务请直接花火联系）",
+    "weibo": "https://weibo.com/lengzong",
     "fans": 1398049,
     "videos": [
       {
@@ -292,6 +300,7 @@ window.FOLLOW_DATA = [
     "mid": "251134371",
     "face": "bili/251134371.jpg",
     "bio": "はるまきごはん Vocaloid Music / weibo@春卷饭_HarumakiGohan",
+    "weibo": "https://weibo.com/u/6409438974",
     "fans": 371670,
     "videos": [
       {
@@ -372,6 +381,7 @@ window.FOLLOW_DATA = [
     "mid": "39627524",
     "face": "bili/39627524.jpg",
     "bio": "商务合作请联系vx: sihechuangyi（请备注公司、咨询内容）｜ 简历请投递邮箱：zhaopin@zkyjia.com",
+    "weibo": "https://weibo.com/u/6420726021",
     "fans": 9795263,
     "videos": [
       {
@@ -412,6 +422,7 @@ window.FOLLOW_DATA = [
     "mid": "122879",
     "face": "bili/122879.jpg",
     "bio": "",
+    "weibo": "https://weibo.com/hawkao",
     "fans": 5551648,
     "videos": [
       {
@@ -452,6 +463,7 @@ window.FOLLOW_DATA = [
     "mid": "1724598",
     "face": "bili/1724598.jpg",
     "bio": "向真理和自由，无名的献身。",
+    "weibo": "https://weibo.com/u/5768801546",
     "fans": 2505487,
     "videos": [
       {
@@ -572,6 +584,7 @@ window.FOLLOW_DATA = [
     "mid": "420249427",
     "face": "bili/420249427.jpg",
     "bio": "虚拟艺人团体VirtuaReal成员 / 去摘遥不可及的星⭐/ 商务合作：bd@vrp.live",
+    "weibo": "https://weibo.com/u/7112988670",
     "fans": 250421,
     "videos": [
       {
