@@ -51,11 +51,9 @@
   letter-spacing: 0.06em;
 }
 
-/* 长标题（超过 9 个字）降一档，别在窄屏上折成两行 */
-.ial-main b.is-long {
-  font-size: clamp(15px, 1.55vw, 19px);
-  letter-spacing: 0.02em;
-}
+/* 2026-12-01 站主要求：标题一律同字号。
+   原来「超过 9 个字降一档」让 05「股票，FX，久留美和我」明显比上下行小；
+   这条不再缩小，长名字靠 1fr 列自然排。 */
 .ial-main span {
   display: block;
   margin-top: 5px;
