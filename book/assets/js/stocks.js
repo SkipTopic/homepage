@@ -22,6 +22,61 @@
     { secid: "105.ANT", tx: "usANT", td: "ANT", name: "Anthropic", code: "ANT", cat: "Claude · 大模型", cur: "USD" }
   ];
 
+  /* 别人公开说过的仓位 —— 2026-12-01 站主要求单列一类。
+     这里只有记录，不接行情：一是有些标的没代码（板块 / 港股未核实），
+     二是这些是别人几个月前的仓位和逻辑，配上今天的价格会误导。 */
+  var OTHERS = [
+    { name: "掌阅科技", code: "603533.SH", kind: "重仓",
+      note: "1:1 分仓一半、跌停加仓、满仓 300 手；目标 50，「50 之前不下车」；逻辑是字节关联交易 + 短剧 + AI 漫剧",
+      src: "雪球 2026-01-16 ~ 02-25；B站 2026-03-29；知乎 2026-10-19" },
+    { name: "中兴通讯", code: "000063.SZ", kind: "重仓",
+      note: "1:1 分仓一半，偏中长线；走字节概念而不是 AI 硬件；目标春节 50、半年到一年 80",
+      src: "雪球 2026-01-16 ~ 02-02" },
+    { name: "上海电力", code: "600021.SH", kind: "重仓",
+      note: "持股 60 天以上、成本 23、利空加三成仓；国家电投海外资产注入，看到 2028 翻倍",
+      src: "雪球 2026-01-02 / 01-20 / 01-23" },
+    { name: "人工智能板块", code: "", kind: "全仓交易",
+      note: "2025 年 3 月入市即全仓，两会行情赚 5% 后亏光",
+      src: "B站 2025-04-12" },
+    { name: "机器人板块", code: "", kind: "全仓交易",
+      note: "与 AI 并列全仓；4 月 7 日关税战跌停前割掉",
+      src: "B站 2025-04-12" },
+    { name: "北大荒", code: "600598.SH", kind: "短线交易",
+      note: "关税反制逻辑下追连板，拿 3 天、第三天跌停，亏损扩大",
+      src: "B站 2025-04-12" },
+    { name: "豆粕相关「中军」", code: "", kind: "短线交易",
+      note: "与北大荒同期转入的农业方向，未点名具体标的",
+      src: "B站 2025-04-12" },
+    { name: "智谱", code: "港股（代码未核实）", kind: "提及",
+      note: "「看了视频去买智谱的，3 倍了，今天又涨 42%」；未明确本人持仓",
+      src: "B站 2026-02-20；新京报 2026-02" },
+    { name: "东方电气", code: "600875.SH", kind: "板块对比",
+      note: "电网设备供应商，与上海电力做形态对比，未称持有",
+      src: "雪球 2026-02-12" },
+    { name: "特变电工 / 中国西电", code: "600089.SH / 601179.SH", kind: "板块对比",
+      note: "特高压 + 核聚变逻辑，与上海电力分属不同行情",
+      src: "雪球 2026-02-12" },
+    { name: "隆基绿能", code: "601012.SH", kind: "明确回避",
+      note: "网友力荐，本人明确「不会考虑自选任何光伏板块公司」",
+      src: "雪球 2026-02-13" },
+    { name: "瑞幸（美股）", code: "LKNCY", kind: "仅感叹",
+      note: "「瑞幸的美股今天涨了 40%」，无持仓证据",
+      src: "B站 2020-05-27" }
+  ];
+
+  /* 性质 -> 标签样式 */
+  function tagClass(kind) {
+    return {
+      "重仓": "is-heavy",
+      "全仓交易": "is-all",
+      "短线交易": "is-short",
+      "提及": "is-mention",
+      "板块对比": "is-compare",
+      "明确回避": "is-avoid",
+      "仅感叹": "is-sigh"
+    }[kind] || "is-mention";
+  }
+
   /* 同一次会话里不重复拉，10 分钟内直接用缓存 —— 少请求，也不容易被限流 */
   var CACHE_KEY = "stk.c1";
   var CACHE_TTL = 10 * 60 * 1000;
@@ -41,8 +96,11 @@
 
   var range = "1m";
   var cards = {}; /* secid -> DOM 引用 */
-  var upColor = "#c8102e";   /* 涨：红 */
-  var downColor = "#1a7f4b"; /* 跌：绿 */
+  /* 涨红跌绿。系统深色时换成亮一档的，否则深红压在纯黑底上会发闷 */
+  var DARK = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  var upColor = DARK ? "#ff5f6d" : "#c8102e";
+  var downColor = DARK ? "#3ecf8e" : "#1a7f4b";
+  var upFill = DARK ? "rgba(255, 95, 109, 0.12)" : "rgba(200, 16, 46, 0.07)";
 
   var SVGNS = "http://www.w3.org/2000/svg";
 
@@ -323,7 +381,7 @@
       body.setAttribute("stroke", color);
       body.setAttribute("stroke-width", "1.3");
       body.setAttribute("vector-effect", "non-scaling-stroke");
-      body.setAttribute("fill", up ? "rgba(200,16,46,0.07)" : color);
+      body.setAttribute("fill", up ? upFill : color);
       svg.appendChild(body);
     }
 
@@ -512,11 +570,50 @@
 
   /* ---------- 视图 ---------- */
 
+  /* 一条「别人看好的」记录 */
+  function ownRow(o) {
+    var li = el("li", "stk-own");
+
+    var head = el("div", "stk-own-head");
+    head.appendChild(el("b", "stk-own-name", o.name));
+    if (o.code) head.appendChild(el("span", "stk-own-code", o.code));
+    head.appendChild(el("span", "stk-tag " + tagClass(o.kind), o.kind));
+
+    li.appendChild(head);
+    if (o.note) li.appendChild(el("p", "stk-own-note", o.note));
+    if (o.src) li.appendChild(el("p", "stk-own-src", o.src));
+    return li;
+  }
+
   function node() {
     var frag = document.createDocumentFragment();
 
-    frag.appendChild(el("p", "ial-lede",
-      "五只票，按收盘价画线。数据来自东方财富公开接口，页面打开时现拉，不存任何东西。"));
+    /* 两个分类：我自己看好的（接行情） / 别人看好的（只有记录） */
+    var tabs = el("div", "stk-tabs");
+    var mine = el("div", "stk-pane");
+    var other = el("div", "stk-pane");
+    other.hidden = true;
+
+    [
+      { label: "我自己看好的", pane: mine },
+      { label: "别人看好的", pane: other }
+    ].forEach(function (d, i) {
+      var b = el("button", "stk-tab" + (i === 0 ? " is-on" : ""), d.label);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(tabs.children, function (x, k) {
+          x.classList.toggle("is-on", k === i);
+        });
+        mine.hidden = i !== 0;
+        other.hidden = i !== 1;
+      });
+      tabs.appendChild(b);
+    });
+    frag.appendChild(tabs);
+
+    /* ---- 一、我自己看好的 ---- */
+    mine.appendChild(el("p", "ial-lede",
+      "五只票，左折线右 K 线，五个区间随手切。数据来自东方财富公开接口，打开时现拉，不存任何东西。"));
 
     var bar = el("div", "stk-ranges");
     RANGES.forEach(function (r) {
@@ -531,15 +628,43 @@
       });
       bar.appendChild(b);
     });
-    frag.appendChild(bar);
+    mine.appendChild(bar);
 
     var list = el("div", "stk-list");
     LIST.forEach(function (item) {
       list.appendChild(makeCard(item));
     });
-    frag.appendChild(list);
+    mine.appendChild(list);
 
-    /* 骨架先出来，数据后面异步填 */
+    /* ---- 二、别人看好的 ---- */
+    other.appendChild(el("p", "ial-lede",
+      "别人在公开场合说过的仓位和逻辑，按第一次提到的时点记下来。不是我筛的，也不接实时价——旧仓位配今天的价格会看歪。"));
+
+    var ul = el("ul", "stk-owns");
+    OTHERS.forEach(function (o) { ul.appendChild(ownRow(o)); });
+    other.appendChild(ul);
+
+    var legend = el("div", "stk-legend");
+    [
+      ["重仓", "真金白银压上去，且说了仓位比例"],
+      ["全仓交易", "一把梭，没有分仓"],
+      ["短线交易", "追连板 / 做情绪，持有几天"],
+      ["提及", "只是提到，没说自己买了"],
+      ["板块对比", "拿来作参照，不等于持有"],
+      ["明确回避", "明确说不碰"],
+      ["仅感叹", "只感叹涨跌，无持仓证据"]
+    ].forEach(function (pair) {
+      var span = el("span", "stk-legend-item");
+      span.appendChild(el("i", "stk-tag " + tagClass(pair[0]), pair[0]));
+      span.appendChild(el("em", null, pair[1]));
+      legend.appendChild(span);
+    });
+    other.appendChild(legend);
+
+    frag.appendChild(mine);
+    frag.appendChild(other);
+
+    /* 骨架先出来，数据后面异步填（只填第一类） */
     LIST.forEach(function (item) {
       loadQuote(item);
       loadKlines(item);
