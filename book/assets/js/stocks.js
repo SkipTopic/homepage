@@ -1,13 +1,19 @@
 /* ============================================================
-   股票墙 · Stocks
+   股票墙 · Stocks  （2026-12-01 起改名：股票，FX，久留美和我）
    ------------------------------------------------------------
    纯静态站，没有服务器。数据直接从东方财富的公开接口拿：
      · 它们返回 Access-Control-Allow-Origin: *，浏览器可以直连
      · 实时：push2.eastmoney.com/api/qt/stock/get
      · 日K ：push2his.eastmoney.com/api/qt/stock/kline/get
 
-   五只票：阿里 / 腾讯 / 英伟达 / 智谱 / Anthropic
+   三个分类：
+     01 我自己看好的   五只票：阿里 / 腾讯 / 英伟达 / 智谱 / Anthropic
+     02 别人看好的     公开说过的 13 笔仓位
+     03 FX战士久留美   日元交叉盘：美元/日元、澳元/日元、英镑/日元
+
    区间：5日 / 1月 / 3月 / 1年
+   FX 跟股票不一样：每张卡只拉一次「一年日 K」，四个区间在本地切，
+   所以来回换区间是零请求，也不会一次开一堆并发。
    ============================================================ */
 
 (function () {
@@ -65,6 +71,25 @@
     { name: "瑞幸（美股）", code: "LKNCY", secid: "153.LKNCY", kind: "仅感叹",
       note: "「瑞幸的美股今天涨了 40%」，无持仓证据。东财的代码是粉单 153.LKNCY，105.LKNCY 是空的",
       src: "B站 2020-05-27" }
+  ];
+
+  /* ---- 03 FX战士久留美（2026-12-01 站主加的第三类）----
+     动漫里她们盯的就是日元交叉盘：久留美做美元/日元，萌智子带她入门
+     做的是澳元/日元，芽吹一把梭的是英镑。三对都取真的日 K，不是画的示意图。
+
+     跟股票两类不一样：每张卡只发一次请求（一年日 K），
+     5日 / 1月 / 3月 / 1年 四个区间全在本地切，来回换区间零请求。
+     数据源三级：东财 → 腾讯（wh 前缀）→ Frankfurter（欧洲央行，只有收盘价）。 */
+  var FX = [
+    { code: "USDJPY", secid: "119.USDJPY", txc: "whUSDJPY", ff: "USD", dec: 3,
+      name: "美元 / 日元", pair: "USD/JPY", who: "久留美",
+      note: "全书的轴。她拿打工攒的 30 万日元开户，押的就是这一根线。" },
+    { code: "AUDJPY", secid: "119.AUDJPY", txc: "whAUDJPY", ff: "AUD", dec: 3,
+      name: "澳元 / 日元", pair: "AUD/JPY", who: "萌智子",
+      note: "萌智子带久留美做的第一笔。澳元利息高，买澳元卖日元，赚的是息差（套息交易）。" },
+    { code: "GBPJPY", secid: "119.GBPJPY", txc: "whGBPJPY", ff: "GBP", dec: 3,
+      name: "英镑 / 日元", pair: "GBP/JPY", who: "芽吹",
+      note: "芽吹挑的第一块战场。英镑一掉头，浮盈二十秒就变成爆仓。" }
   ];
 
   /* 性质 -> 标签样式 */
@@ -561,6 +586,43 @@
     return box;
   }
 
+  /* FX 的卡片：跟股票同一个骨架，头上多一个角色标签，下面一句剧情 */
+  function fxCard(item) {
+    var box = el("article", "stk-card is-fx");
+
+    var head = el("header", "stk-head");
+    var left = el("div", "stk-id");
+    left.appendChild(el("b", "stk-name", item.name));
+    left.appendChild(el("span", "stk-code", item.pair));
+    head.appendChild(left);
+    head.appendChild(el("span", "stk-tag is-who", item.who));
+
+    var priceRow = el("div", "stk-price");
+    var now = el("strong", "stk-now", "—");
+    var chg = el("span", "stk-chg", "载入中");
+    priceRow.appendChild(now);
+    priceRow.appendChild(chg);
+
+    var blk = chartBlock();
+
+    box.appendChild(head);
+    box.appendChild(priceRow);
+    box.appendChild(blk.charts);
+    box.appendChild(blk.foot);
+    box.appendChild(el("p", "stk-fx-note", item.note));
+
+    fxCards[item.code] = {
+      box: box,
+      now: now,
+      chg: chg,
+      chartLine: blk.chartLine,
+      chartCandle: blk.chartCandle,
+      foot: blk.foot,
+      item: item
+    };
+    return box;
+  }
+
   /* ---------- 填充 ---------- */
 
   function paintQuote(refs, data) {
@@ -578,7 +640,9 @@
     refs.chg.className = "stk-chg " + (up ? "is-up" : "is-down");
   }
 
-  function paintKline(refs, klines, rangeLabel) {
+  /* lineOnly：第三级兜底（Frankfurter）只有收盘价，没有开高低，
+     右边那格就不画蜡烛，写一句实话，别拿收盘价伪造 K 线。 */
+  function paintKline(refs, klines, rangeLabel, lineOnly) {
     refs.chartLine.textContent = "";
     refs.chartCandle.textContent = "";
     if (!klines || !klines.length) {
@@ -607,7 +671,11 @@
 
     var up = closes[closes.length - 1] >= closes[0];
     refs.chartLine.appendChild(sparkline(closes, up, lo, hi, cw, ch));
-    refs.chartCandle.appendChild(candleChart(rows, lo, hi, cw, ch));
+    if (lineOnly) {
+      refs.chartCandle.appendChild(el("p", "stk-empty", lineOnly));
+    } else {
+      refs.chartCandle.appendChild(candleChart(rows, lo, hi, cw, ch));
+    }
 
     var first = closes[0];
     var last = closes[closes.length - 1];
@@ -703,6 +771,195 @@
       });
   }
 
+  /* ============================================================
+     FX 战士久留美
+     ------------------------------------------------------------
+     一张卡 = 一次请求。拿到一年日 K 之后，四个区间都在本地切：
+       5日 = 最后 5 根、1月 = 22 根、3月 = 66 根、1年 = 每 5 根合成一周
+     这样换区间不联网，也不会像股票那样每切一次就发一屏请求。
+
+     三级源，谁先回谁上：
+       1. 腾讯 whXXX     有开高低收，走的是另一个域名，不跟股票抢东财那条队列
+       2. 东财 119.XXX   同样有开高低收（东财忙起来会掐连接，所以退到第二）
+       3. Frankfurter    欧洲央行参考价，只有收盘价 → 只画折线
+     新浪 / 金十 / Yahoo 都试过，浏览器直连拿不到：
+       新浪要 Referer（403）、金十要自定义头被预检拦、Yahoo 直接 403。
+     ============================================================ */
+
+  var fxData = {};   /* code -> { rows: [[日期,开,收,高,低],...], ohlc: true/false } */
+  var fxBusy = {};
+  var fxCards = {};
+
+  function isoDay(d) {
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+  }
+
+  function fxUrlEM(item) {
+    return "https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=" + item.secid +
+      "&fields1=f1,f2,f3,f4,f5&fields2=f51,f52,f53,f54,f55,f56,f57" +
+      "&klt=101&fqt=1&end=20500101&lmt=280";
+  }
+
+  function fxUrlTX(item) {
+    /* web. 前缀那个域名会被 WAF 拦，ifzq 才带 CORS 头 */
+    return "https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + item.txc + ",day,,,280,qfq";
+  }
+
+  function fxUrlFF(item) {
+    var end = new Date();
+    var start = new Date(end.getTime() - 400 * 86400000);
+    return "https://api.frankfurter.dev/v1/" + isoDay(start) + ".." + isoDay(end) +
+      "?base=" + item.ff + "&symbols=JPY";
+  }
+
+  /* 各家的字段偶尔会漏一格，NaN 混进去整条线就废了，统一在这里筛掉 */
+  function fxClean(rows) {
+    return rows.filter(function (r) {
+      return isFinite(r[1]) && isFinite(r[2]) && isFinite(r[3]) && isFinite(r[4]) &&
+        r[2] > 0;
+    });
+  }
+
+  function fxParseEM(d) {
+    var node = d && d.data;
+    if (!node || !node.klines || !node.klines.length) throw new Error("em empty");
+    var rows = node.klines.map(function (s) {
+      var a = s.split(",");
+      return [a[0], +a[1], +a[2], +a[3], +a[4]];
+    });
+    rows = fxClean(rows);
+    if (!rows.length) throw new Error("em bad rows");
+    return rows;
+  }
+
+  function fxParseTX(item, d) {
+    var node = d && d.data && d.data[item.txc];
+    if (!node) throw new Error("tx empty");
+    var rows = node.qfqday || node.day || node.qfqweek || node.week || [];
+    if (!rows.length) throw new Error("tx no rows");
+    rows = fxClean(rows.map(function (x) { return [x[0], +x[1], +x[2], +x[3], +x[4]]; }));
+    if (!rows.length) throw new Error("tx bad rows");
+    return rows;
+  }
+
+  function fxParseFF(d) {
+    var rates = d && d.rates;
+    if (!rates) throw new Error("ff empty");
+    var days = Object.keys(rates).sort();
+    if (days.length < 6) throw new Error("ff short");
+    var rows = days.map(function (k) {
+      var v = rates[k].JPY;
+      return [k, v, v, v, v];
+    });
+    rows = fxClean(rows);
+    if (!rows.length) throw new Error("ff bad rows");
+    return rows;
+  }
+
+  /* 1年：每 5 个交易日合成一根周线（开取第一根，收取最后一根，高低取极值） */
+  function fxWeekly(rows) {
+    var src = rows.slice(-250);
+    var out = [];
+    for (var i = 0; i < src.length; i += 5) {
+      var g = src.slice(i, i + 5);
+      if (!g.length) continue;
+      var hi = -Infinity, lo = Infinity;
+      g.forEach(function (x) {
+        if (x[3] > hi) hi = x[3];
+        if (x[4] < lo) lo = x[4];
+      });
+      out.push([g[0][0], g[0][1], g[g.length - 1][2], hi, lo]);
+    }
+    return out;
+  }
+
+  function fxRange(rows, k) {
+    if (k === "1y") return fxWeekly(rows);
+    var n = k === "5d" ? 5 : k === "1m" ? 22 : 66;
+    return rows.slice(-n);
+  }
+
+  function fxFail(item) {
+    var refs = fxCards[item.code];
+    if (!refs) return;
+    refs.chg.textContent = "三个源都没取到，稍后再试";
+    refs.chg.className = "stk-chg";
+    refs.chartLine.textContent = "";
+    refs.chartCandle.textContent = "";
+    refs.foot.textContent = "";
+    refs.chartLine.appendChild(el("p", "stk-empty", "暂无走势数据"));
+  }
+
+  function paintFx(item) {
+    var refs = fxCards[item.code];
+    var pack = fxData[item.code];
+    if (!refs || !pack || !pack.rows.length) return;
+
+    var rows = fxRange(pack.rows, range);
+    var r = RANGES.filter(function (x) { return x.k === range; })[0] || RANGES[1];
+    if (!rows.length) return;
+
+    refs.chartCandle.setAttribute("data-label", pack.ohlc ? "K 线" : "只有收盘价");
+    paintKline(refs, rows.map(function (x) { return x.join(","); }), r.label,
+      pack.ohlc ? null : "这个源只有收盘价");
+    /* 掉到第三级时明说一句：这是欧洲央行的日参考价，不是实时盘口 */
+    if (!pack.ohlc) refs.foot.textContent += " · 欧洲央行参考价（延时）";
+
+    /* 最新价永远取日线最后一根，不跟着区间变 */
+    var all = pack.rows;
+    var last = all[all.length - 1];
+    var prev = all[all.length - 2] || last;
+    var p = last[2];
+    var d = p - prev[2];
+    var pv = prev[2] ? (d / prev[2]) * 100 : 0;
+
+    refs.now.textContent = fmt(p, item.dec);
+    refs.chg.textContent = (d > 0 ? "+" : "") + fmt(d, item.dec) +
+      "  " + (pv > 0 ? "+" : "") + pv.toFixed(2) + "%";
+    refs.chg.className = "stk-chg " + (d >= 0 ? "is-up" : "is-down");
+  }
+
+  function fxLoad(item, cb) {
+    var hit = cacheGet("fx:" + item.code);
+    if (hit && hit.rows && hit.rows.length) {
+      fxData[item.code] = hit;
+      cb();
+      return;
+    }
+    if (fxBusy[item.code]) return;
+    fxBusy[item.code] = true;
+
+    function ok(rows, ohlc) {
+      var pack = { rows: rows, ohlc: ohlc };
+      cacheSet("fx:" + item.code, pack);
+      fxData[item.code] = pack;
+      fxBusy[item.code] = false;
+      cb();
+    }
+
+    /* 腾讯先上：它跟股票用的东财是两个域名，FX 这三个请求不会挤进那条已经
+       排满的队列。腾讯挂了再回头找东财，最后才是欧洲央行。 */
+    fetch(fxUrlTX(item))
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { ok(fxParseTX(item, d), true); })
+      .catch(function () {
+        var em = emOK()
+          ? getJSON(fxUrlEM(item))
+          : Promise.reject(new Error("eastmoney skipped"));
+        return em.then(function (d) { ok(fxParseEM(d), true); });
+      })
+      .catch(function () {
+        return fetch(fxUrlFF(item))
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (d) { ok(fxParseFF(d), false); });
+      })
+      .catch(function () {
+        fxBusy[item.code] = false;
+        fxFail(item);
+      });
+  }
+
   /* ---------- 视图 ---------- */
 
   /* ---------- 区间条：两类共用一份状态 ---------- */
@@ -719,6 +976,11 @@
     });
     LIST.forEach(function (item) { loadKlines(item, r.label); });
     OTHERS.forEach(function (item) { loadKlines(item, r.label); });
+    /* FX 不联网：数据早就在手里，切一下就行。没加载完的先跳过，
+       等它自己回来后 paintFx 会按当前区间画。 */
+    FX.forEach(function (item) {
+      if (fxData[item.code]) paintFx(item);
+    });
   }
 
   function buildRangeBar() {
@@ -746,29 +1008,55 @@
     });
   }
 
+  /* FX 同理，切过来才发。三对就是三个请求，再错开 140ms，
+     不跟股票那一屏抢队列。 */
+  var fxLoaded = false;
+
+  function loadFx() {
+    if (fxLoaded) return;
+    fxLoaded = true;
+    FX.forEach(function (item, i) {
+      window.setTimeout(function () {
+        fxLoad(item, function () { paintFx(item); });
+      }, i * 140);
+    });
+  }
+
   function node() {
     var frag = document.createDocumentFragment();
 
-    /* 两个分类：我自己看好的（接行情） / 别人看好的（也有行情，另加记录） */
+    /* 三个分类：我自己看好的（接行情）/ 别人看好的（也有行情，另加记录）/
+       FX战士久留美（日元交叉盘，一次请求切四个区间） */
     var tabs = el("div", "stk-tabs");
     var mine = el("div", "stk-pane");
     var other = el("div", "stk-pane");
+    var fxp = el("div", "stk-pane");
     other.hidden = true;
+    fxp.hidden = true;
 
-    [
-      { label: "我自己看好的", pane: mine },
-      { label: "别人看好的", pane: other }
-    ].forEach(function (d, i) {
+    var panes = [
+      { label: "我自己看好的", box: mine },
+      { label: "别人看好的", box: other },
+      { label: "FX战士久留美", box: fxp }
+    ];
+
+    panes.forEach(function (d, i) {
       var b = el("button", "stk-tab" + (i === 0 ? " is-on" : ""), d.label);
       b.type = "button";
       b.addEventListener("click", function () {
         Array.prototype.forEach.call(tabs.children, function (x, k) {
           x.classList.toggle("is-on", k === i);
         });
-        mine.hidden = i !== 0;
-        other.hidden = i !== 1;
+        panes.forEach(function (p, k) { p.box.hidden = k !== i; });
         /* 先把面板亮出来再拉数据，不然容器宽度是 0，图画不出来 */
         if (i === 1) loadOthers();
+        if (i === 2) {
+          loadFx();
+          /* 已经从缓存里回来的那几张，按当前区间重画一遍（隐藏时量不到宽度） */
+          FX.forEach(function (item) {
+            if (fxData[item.code]) paintFx(item);
+          });
+        }
       });
       tabs.appendChild(b);
     });
@@ -814,8 +1102,24 @@
     });
     other.appendChild(legend);
 
+    /* ---- 三、FX战士久留美 ---- */
+    fxp.appendChild(el("p", "ial-lede",
+      "动漫里她们盯的就是日元交叉盘。三对货币，跟上面两类一样有折线、K 线和顺手切的区间，但每张卡只拉一次一年日 K，切区间不联网。"));
+
+    fxp.appendChild(buildRangeBar());
+
+    var list3 = el("div", "stk-list");
+    FX.forEach(function (item) {
+      list3.appendChild(fxCard(item));
+    });
+    fxp.appendChild(list3);
+
+    fxp.appendChild(el("p", "stk-fx-warn",
+      "原作里久留美最后是爆仓的，芽吹是借钱加仓的。这里只把真行情摆出来，不是让你照着做。"));
+
     frag.appendChild(mine);
     frag.appendChild(other);
+    frag.appendChild(fxp);
 
     /* 首屏只拉第一类 */
     LIST.forEach(function (item) {

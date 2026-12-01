@@ -235,9 +235,9 @@
       { v: "films", no: "03", name: "影像", note: "电影、动画、短片。海报已搬上墙，点一张看资料卡。", n: MOVIE.length + " 部" },
       { v: "albums", no: "04", name: "音乐", note: "喜欢的歌按专辑归了堆。封面在墙上，点一张看是哪几首。", n: ALBUM.length + " 张" }
     ];
-    /* 05 股票：只有加载了 stocks.js 的页面才有（别的实验页不引，就不会多出这一行） */
+    /* 05 股票，FX，久留美和我：只有加载了 stocks.js 的页面才有（别的实验页不引，就不会多出这一行） */
     if (window.STOCKS) {
-      ENTRIES.push({ v: "stocks", no: "05", name: "股票", note: "两类都有折线、K 线和五个区间：我自己看好的 5 只，别人看好的 13 笔。", n: "5 + 13" });
+      ENTRIES.push({ v: "stocks", no: "05", name: "股票，FX，久留美和我", note: "三类：我自己看好的 5 只、别人看好的 13 笔、FX 战士久留美 3 对。都有折线、K 线和区间。", n: "5 + 13 + 3" });
     }
     /* 06 动漫 / 07 关注：同理，页面引了各自的墙才有（2026-11-30 站主加的） */
     if (window.ANIME_WALL) {
@@ -251,7 +251,8 @@
       b.type = "button";
       b.appendChild(el("span", "ial-no", s.no));
       var m = el("span", "ial-main");
-      m.appendChild(el("b", null, s.name));
+      /* 名字长的（「股票，FX，久留美和我」）降一档字号，不然窄屏上折两行压住说明 */
+      m.appendChild(el("b", s.name.length > 9 ? "is-long" : null, s.name));
       m.appendChild(el("span", null, s.note));
       b.appendChild(m);
       b.appendChild(el("span", "ial-go", s.n + " →"));

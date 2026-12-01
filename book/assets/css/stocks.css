@@ -216,6 +216,7 @@
 
 .stk-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 0 0 16px;
 }
@@ -371,5 +372,46 @@
   }
   .stk-legend-item .stk-tag {
     min-width: 52px;
+  }
+}
+
+/* ============================================================
+   03 FX战士久留美
+   ============================================================ */
+
+/* 角色标签：久留美 / 萌智子 / 芽吹 */
+.stk-tag.is-who {
+  border-color: #1a5c8f;
+  background: rgba(26, 92, 143, 0.07);
+  color: #1a5c8f;
+}
+
+.stk-card.is-fx {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* 卡片底下那句剧情，比记录字小一点 */
+.stk-fx-note {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(20, 17, 15, 0.58);
+}
+
+/* 分类末尾的提醒 */
+.stk-fx-warn {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 17, 15, 0.16);
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: rgba(20, 17, 15, 0.46);
+}
+
+@media (max-width: 560px) {
+  /* 三个标签在手机上得挤得下 */
+  .stk-tab {
+    padding: 0 10px;
+    font-size: 11.5px;
   }
 }

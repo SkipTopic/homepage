@@ -50,6 +50,12 @@
   font-size: clamp(18px, 2vw, 24px);
   letter-spacing: 0.06em;
 }
+
+/* 长标题（超过 9 个字）降一档，别在窄屏上折成两行 */
+.ial-main b.is-long {
+  font-size: clamp(15px, 1.55vw, 19px);
+  letter-spacing: 0.02em;
+}
 .ial-main span {
   display: block;
   margin-top: 5px;
