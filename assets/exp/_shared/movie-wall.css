@@ -111,7 +111,10 @@
   gap: 14px;
   max-height: 64vh;
   overflow-y: auto;
-  padding: 2px 5px 6px 2px;
+  /* 2026-12-01 站主要求：悬停时整张海报卡向外放大，四周留余量防止被滚动容器裁掉。
+     横向只留 3px：这面墙刚好卡在 4 列上（内容宽 562px 才保得住），
+     padding 再大一点就会在滚动条更宽的浏览器里掉成 3 列。 */
+  padding: 8px 3px;
   scrollbar-width: thin;
 }
 
@@ -127,6 +130,9 @@
   text-align: left;
   color: inherit;
   font-family: inherit;
+  z-index: 0;
+  transform-origin: center center;
+  transition: transform 0.28s var(--ease, ease);
 }
 .mw-film-card img {
   display: block;
@@ -134,12 +140,14 @@
   height: auto;
   aspect-ratio: 2 / 3;
   object-fit: cover;
-  filter: grayscale(0.38);
-  transition: filter 0.3s, transform 0.45s var(--ease, ease);
 }
-.mw-film-card:hover img,
-.mw-film-card:focus-visible img { filter: none; transform: scale(1.035); }
+/* 2026-12-01 站主要求：海报默认是原色（去掉原来的 grayscale(0.38)）；
+   悬停放大整张卡（海报 + 边框），不是只放大框里的图。 */
+.mw-film-card:hover,
+.mw-film-card:focus-visible { transform: scale(1.05); z-index: 1; }
 .mw-film-card:focus-visible { outline: 2px solid var(--ink1); outline-offset: 2px; }
+/* 触屏没有真正的悬停，点完别留下放大的残影 */
+.is-touch .mw-film-card:hover { transform: none; }
 .mw-film-score {
   position: absolute;
   top: 6px;
