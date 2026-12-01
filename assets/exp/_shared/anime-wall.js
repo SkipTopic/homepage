@@ -130,12 +130,35 @@
     });
 
     repaint();
+    paintCounts(rail);
     return frag;
+  }
+
+  /* 进了购物车的从墙上撤掉，左栏的地区 / 年代计数也要跟着减 */
+  function inCartAnime(m) {
+    return !!(window.CART && window.CART.has(window.CART.key.anime(m)));
+  }
+
+  function paintCounts(rail) {
+    if (!rail) return;
+    Array.prototype.forEach.call(rail.querySelectorAll(".afl-filter"), function (b) {
+      var em = b.querySelector("em");
+      if (!em) return;
+      var group = b.dataset.g;
+      var v = b.dataset.v;
+      em.textContent = String(DATA.filter(function (m) {
+        if (inCartAnime(m)) return false;
+        if (group === "region") return v === "全部" || m.region === v;
+        var dec = String(Math.floor(parseInt(m.year, 10) / 10) * 10);
+        return v === "全部" || dec === v;
+      }).length);
+    });
   }
 
   function paint(wall) {
     if (!wall) return;
-    wall.textContent = "";
+    /* 加/减购物车会重画，别让墙跳回顶部 */
+    var keepTop = wall.scrollTop;    wall.textContent = "";
     var q = state.q.toLowerCase();
     var n = 0;
     (ORDER || DATA).forEach(function (m) {
@@ -173,6 +196,7 @@
       wall.appendChild(card);
     });
     if (!n) wall.appendChild(el("div", "afl-empty", "这格空的，换个筛子试试。"));
+    wall.scrollTop = keepTop;
   }
 
   function open(m) {
@@ -288,7 +312,10 @@
   /* 购物车增删之后，墙还开着就重画一遍 */
   document.addEventListener("cart:change", function () {
     var wall = document.querySelector(".afl-grid");
-    if (wall) paint(wall);
+    if (wall) {
+      paint(wall);
+      paintCounts(document.querySelector(".afl-rail"));
+    }
   });
 
   window.ANIME_WALL = { count: DATA.length, render: render, open: open };

@@ -413,6 +413,30 @@
   color: var(--paper, #faf7f0);
 }
 
+/* 专辑详情的「加入购物车」：跟电影那个同款小方钮 */
+.aw-cart {
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink, #14110f);
+  background: none;
+  color: var(--ink, #14110f);
+  font-family: var(--font-cn, inherit);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.aw-cart:hover {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+}
+
+.aw-cart:disabled {
+  opacity: 0.42;
+  cursor: default;
+  background: none;
+  color: var(--muted, #6e6657);
+}
+
 /* ============================================================
    价格标签（四个详情页共用） + 飞入购物车的动画
    ============================================================ */

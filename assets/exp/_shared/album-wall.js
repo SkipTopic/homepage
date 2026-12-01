@@ -46,6 +46,26 @@
     });
   }
 
+  /* ---- 购物车：进了购物车的专辑从墙上撤掉，左栏数字也要跟着减 ---- */
+  function inCartAlbum(a) {
+    return !!(window.CART && window.CART.has(window.CART.key.album(a)));
+  }
+
+  function visibleCount(era) {
+    return ALBUMS.filter(function (a) {
+      if (inCartAlbum(a)) return false;
+      return era === "全部" || eraOf(a) === era;
+    }).length;
+  }
+
+  function paintCounts(rail) {
+    if (!rail) return;
+    Array.prototype.forEach.call(rail.querySelectorAll(".aw-filter"), function (b) {
+      var em = b.querySelector("em");
+      if (em) em.textContent = String(visibleCount(b.dataset.era));
+    });
+  }
+
   function crumb(onBack) {
     var box = el("div", "aw-crumb");
     var back = el("button", null, "喜欢");
@@ -102,7 +122,7 @@
     var allBtn = el("button", "aw-filter", "全部");
     allBtn.type = "button";
     allBtn.dataset.era = "全部";
-    allBtn.appendChild(el("em", null, String(ALBUMS.length)));
+    allBtn.appendChild(el("em", null, String(visibleCount("全部"))));
     if (state.era === "全部") allBtn.classList.add("is-on");
     allBtn.addEventListener("click", function () { pickEra("全部", rail); });
     rail.appendChild(allBtn);
@@ -111,7 +131,7 @@
       var b = el("button", "aw-filter", g.name);
       b.type = "button";
       b.dataset.era = g.name;
-      b.appendChild(el("em", null, String(g.count)));
+      b.appendChild(el("em", null, String(visibleCount(g.name))));
       if (state.era === g.name) b.classList.add("is-on");
       b.addEventListener("click", function () { pickEra(g.name, rail); });
       rail.appendChild(b);
@@ -138,11 +158,15 @@
   function paintWall(wall) {
     if (!wall) return;
     if (view.obs) { view.obs.disconnect(); view.obs = null; }
+    /* 加/减购物车会重画，别让墙跳回顶部 */
+    var keepTop = wall.scrollTop;
     view.wall = wall;
     view.shown = 0;
 
     var q = state.q.toLowerCase();
     view.list = (ORDER || ALBUMS).filter(function (a) {
+      /* 已经在购物车里的，从墙上撤掉 */
+      if (window.CART && window.CART.has(window.CART.key.album(a))) return false;
       if (state.era !== "全部" && eraOf(a) !== state.era) return false;
       return !q || keyOf(a).indexOf(q) >= 0;
     });
@@ -153,6 +177,7 @@
       return;
     }
     appendBatch();
+    wall.scrollTop = keepTop;
   }
 
   function appendBatch() {
@@ -239,6 +264,16 @@
       a.trackCount ? a.trackCount + " 首" : ""
     ].filter(Boolean).join(" · ")));
 
+    /* 2026-12-01 站主：专辑也要标价、也能放进购物车。
+       价先查 iTunes 美国区（折人民币取整），查不到的按曲目数估。 */
+    var pr = window.PRICES ? window.PRICES.of("album", a) : null;
+    if (pr) {
+      var priceLine = el("p", "price-tag");
+      priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
+      priceLine.appendChild(el("em", null, pr.real ? "数字专辑参考价" : "参考价"));
+      body.appendChild(priceLine);
+    }
+
     if (a.likedSongs && a.likedSongs.length) {
       body.appendChild(el("h4", "aw-sub", a.likedSongs.length > 1 ? "你收藏的 " + a.likedSongs.length + " 首" : "你收藏的这首"));
       var list = el("ul", "aw-songs");
@@ -249,6 +284,33 @@
     }
 
     var foot = el("div", "aw-foot");
+
+    if (window.CART) {
+      var ak = window.CART.key.album(a);
+      if (window.CART.has(ak)) {
+        var got = el("button", "aw-cart", "已在购物车");
+        got.type = "button";
+        got.disabled = true;
+        foot.appendChild(got);
+      } else {
+        var put = el("button", "aw-cart", "加入购物车");
+        put.type = "button";
+        put.addEventListener("click", function () {
+          window.CART.add({
+            key: ak,
+            type: "专辑",
+            title: a.title,
+            sub: ["音乐", (a.artists || []).join("、"), a.year].filter(Boolean).join(" · "),
+            cover: src(a.cover),
+            price: pr ? pr.price : 0,
+            was: null
+          }, img);
+          closeModal();
+        });
+        foot.appendChild(put);
+      }
+    }
+
     if (a.url) {
       var link = el("a", "aw-link", (a.source || "网易云") + "专辑 ↗");
       link.href = a.url;
@@ -282,6 +344,15 @@
       modal.remove();
     }
   }
+
+  /* 购物车增删之后，墙还开着就重画一遍 */
+  document.addEventListener("cart:change", function () {
+    var wall = document.querySelector(".aw-grid");
+    if (wall) {
+      paintWall(wall);
+      paintCounts(document.querySelector(".aw-rail"));
+    }
+  });
 
   window.ALBUM_WALL = {
     count: ALBUMS.length,

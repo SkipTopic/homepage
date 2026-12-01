@@ -21,6 +21,13 @@
 
   var GAME_PRICES = window.GAME_PRICES || {};
   var BOOK_PRICES = window.BOOK_PRICES || {};
+  var ALBUM_PRICES = window.ALBUM_PRICES || {};
+
+  /* 专辑的网易云 id：价格表和购物车主键都用它 */
+  function albumId(url) {
+    var m = String(url || "").match(/[?&]id=(\d+)/);
+    return m ? m[1] : "";
+  }
 
   /* ---- Steam 四季特卖（太平洋时间，日期取自 Steamworks 官方文档）----
      2026：春 3/19–3/26、夏 6/25–7/9、秋 10/1–10/8、冬 12/17–2027/1/4。
@@ -80,7 +87,8 @@
     文学: [39, 45, 49, 52, 58, 62, 68, 72, 78],
     小说: [45, 52, 58, 62, 69, 75, 82, 88],
     movie: [79, 88, 99, 108, 128, 148, 168, 198],
-    game: [48, 68, 88, 98, 128, 158, 198, 248]
+    game: [48, 68, 88, 98, 128, 158, 198, 248],
+    album: [45, 58, 68, 78, 88, 98, 118, 138, 158]
   };
 
   /* 动漫：集数 -> 蓝光卷数 */
@@ -134,6 +142,17 @@
       return { price: animePrice(item), was: null, free: false, sale: null };
     }
 
+    if (type === "album") {
+      /* 专辑：iTunes 美国区价 × 汇率折成人民币整数（prices-albums.js）。
+         中日韩专辑大多查不到，退到按曲目数给的档位价。 */
+      var ap = ALBUM_PRICES[item.no];
+      if (ap) return { price: Math.round(ap), was: null, free: false, sale: null, real: true };
+      var tracks = parseInt(item.trackCount, 10) || 0;
+      var guess = pick(LADDER.album, seed);
+      if (tracks >= 20) guess += 20;      /* 双张 / 精选集贵一点 */
+      return { price: Math.round(guess), was: null, free: false, sale: null, real: false };
+    }
+
     return { price: 0, was: null, free: false, sale: null };
   }
 
@@ -154,6 +173,7 @@
     of: of,
     fmt: fmt,
     total: total,
+    albumId: albumId,
     sale: activeSale,
     nextSale: nextSale,
     sales: STEAM_SALES

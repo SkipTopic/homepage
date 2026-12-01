@@ -42,7 +42,11 @@
     book: function (cat, m) { return "book:" + cat + ":" + (m.no || m.title); },
     game: function (g) { return "game:" + g.id; },
     movie: function (m) { return "movie:" + m.title + "|" + (m.year || ""); },
-    anime: function (m) { return "anime:" + (m.no || m.title); }
+    anime: function (m) { return "anime:" + (m.no || m.title); },
+    album: function (a) {
+      var id = window.PRICES && window.PRICES.albumId ? window.PRICES.albumId(a.url) : "";
+      return "album:" + (id || a.no);
+    }
   };
 
   function has(k) {

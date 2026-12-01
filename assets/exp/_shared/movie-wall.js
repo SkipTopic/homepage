@@ -124,6 +124,7 @@
     frag.appendChild(shelf);
 
     paintWall(wall);
+    paintCounts(rail);
     return frag;
   }
 
@@ -136,8 +137,28 @@
     paintWall(wall);
   }
 
+  /* 进了购物车的从墙上撤掉，左栏类型计数也要跟着减 */
+  function inCartMovie(m) {
+    return !!(window.CART && window.CART.has(window.CART.key.movie(m)));
+  }
+
+  function paintCounts(rail) {
+    if (!rail) return;
+    Array.prototype.forEach.call(rail.querySelectorAll(".mw-film-filter"), function (b) {
+      var em = b.querySelector("em");
+      if (!em) return;
+      var g = b.dataset.genre;
+      em.textContent = String(MOVIES.filter(function (m) {
+        if (inCartMovie(m)) return false;
+        return g === "全部" || (m.genres || []).indexOf(g) >= 0;
+      }).length);
+    });
+  }
+
   function paintWall(wall) {
     if (!wall) return;
+    /* 加/减购物车会重画，别让墙跳回顶部 */
+    var keepTop = wall.scrollTop;
     wall.textContent = "";
     var q = state.q.toLowerCase();
     var n = 0;
@@ -166,6 +187,7 @@
       wall.appendChild(card);
     });
     if (!n) wall.appendChild(el("div", "mw-film-empty", "这格空的，换个类型或关键词试试。"));
+    wall.scrollTop = keepTop;
   }
 
   function openFilm(m) {
@@ -312,7 +334,10 @@
   /* 购物车增删之后，墙还开着就重画一遍 */
   document.addEventListener("cart:change", function () {
     var wall = document.querySelector(".mw-film-grid");
-    if (wall) paintWall(wall);
+    if (wall) {
+      paintWall(wall);
+      paintCounts(document.querySelector(".mw-film-rail"));
+    }
   });
 
   window.MOVIE_WALL = {
