@@ -96,26 +96,29 @@
   text-align: left;
   font-family: inherit;
   color: inherit;
-  transition: border-color 0.2s var(--ease, ease), transform 0.2s var(--ease, ease);
+  z-index: 0;
+  transform-origin: center center;
+  transition: border-color 0.2s var(--ease, ease), transform 0.28s var(--ease, ease);
 }
 
+/* 2026-12-01 站主要求：和书籍/电影一样，悬停放大整张卡（海报 + 边框），不只是框内图 */
 .afl-card:hover,
 .afl-card:focus-visible {
   border-color: var(--ink1);
-  transform: translate(-1px, -1px);
-  outline: none;
+  transform: scale(1.06);
+  z-index: 1;
 }
+.afl-card:focus-visible { outline: 2px solid var(--ink1); outline-offset: 2px; }
 
 .afl-card img {
   display: block;
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  filter: grayscale(0.35);
-  transition: filter 0.32s, transform 0.42s var(--ease, ease);
 }
 
-.afl-card:hover img { filter: none; transform: scale(1.03); }
+/* 触屏没有真正的悬停，点完别留下放大的残影 */
+.is-touch .afl-card:hover { transform: none; }
 
 /* 没有海报的那几部：竖排字封面，和图书馆的「字封面」一个意思 */
 .afl-noimg {

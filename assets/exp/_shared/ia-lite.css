@@ -219,10 +219,10 @@
   padding-right: 4px;
   scrollbar-width: thin;
 }
-/* 2026-12-01 站主要求：书卡悬停时向外放大，书架四周留出 6/8px 余量，
-   否则第一列和上下边缘的卡会被滚动容器裁掉一条。
-   只给书架（#ial-shelf-wall）加，游戏墙沿用上面的 4px。 */
-#ial-shelf-wall { padding: 8px 6px; }
+/* 2026-12-01 站主要求：书架 / 游戏墙的卡悬停时向外放大，四周留出 6/8px 余量，
+   否则第一列和上下边缘的卡会被滚动容器裁掉一条。 */
+#ial-shelf-wall,
+#ial-game-wall { padding: 8px 6px; }
 .ial-book {
   border: 1.5px solid var(--line, #14110f);
   background: var(--paper-soft, #fff);
@@ -232,6 +232,10 @@
   text-align: left;
   font-family: inherit;
   color: inherit;
+  position: relative;
+  z-index: 0;
+  transform-origin: center center;
+  transition: transform 0.28s var(--ease, ease);
 }
 .ial-book img {
   display: block;
@@ -241,23 +245,11 @@
 }
 /* 2026-12-01 站主要求：封面默认就是原色（去掉原来的 grayscale(0.5)）；
    鼠标放上去放大的是整张卡（图片 + 边框），不是框里再 zoom 一下。 */
-#ial-shelf-wall .ial-book {
-  position: relative;
-  z-index: 0;
-  transform-origin: center center;
-  transition: transform 0.28s var(--ease, ease);
-}
-#ial-shelf-wall .ial-book:hover,
-#ial-shelf-wall .ial-book:focus-visible { transform: scale(1.06); z-index: 1; }
-#ial-shelf-wall .ial-book:focus-visible { outline: 2px solid var(--ink1); outline-offset: 2px; }
+.ial-book:hover,
+.ial-book:focus-visible { transform: scale(1.06); z-index: 1; }
+.ial-book:focus-visible { outline: 2px solid var(--ink1); outline-offset: 2px; }
 /* 触屏没有真正的悬停，点完别留下放大的残影 */
-.is-touch #ial-shelf-wall .ial-book:hover { transform: none; }
-/* 游戏墙（#ial-game-wall）不在这次改动范围：保留原来的灰度 + 框内放大 */
-#ial-game-wall .ial-book img {
-  filter: grayscale(0.5);
-  transition: filter 0.3s, transform 0.4s var(--ease, ease);
-}
-#ial-game-wall .ial-book:hover img { filter: none; transform: scale(1.03); }
+.is-touch .ial-book:hover { transform: none; }
 .ial-book b {
   display: block;
   padding: 4px 5px 5px;
