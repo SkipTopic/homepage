@@ -533,6 +533,7 @@
       box: box,
       now: now,
       chg: chg,
+      charts: blk.charts,
       chartLine: blk.chartLine,
       chartCandle: blk.chartCandle,
       foot: blk.foot,
@@ -578,6 +579,7 @@
       box: box,
       now: now,
       chg: chg,
+      charts: blk.charts,
       chartLine: blk.chartLine,
       chartCandle: blk.chartCandle,
       foot: blk.foot,
@@ -615,6 +617,7 @@
       box: box,
       now: now,
       chg: chg,
+      charts: blk.charts,
       chartLine: blk.chartLine,
       chartCandle: blk.chartCandle,
       foot: blk.foot,
@@ -665,6 +668,9 @@
     var hi = Math.max.apply(null, highs);
     var lo = Math.min.apply(null, lows);
 
+    /* 只有收盘价时，右边那格空着不如不要：先切成通栏，再量尺寸 */
+    if (refs.charts) refs.charts.classList.toggle("is-single", !!lineOnly);
+
     /* 量容器真实尺寸（aspect-ratio 已经锁好比例），按像素画 */
     var cw = refs.chartLine.clientWidth || 380;
     var ch = refs.chartLine.clientHeight || Math.round(cw / 1.95);
@@ -672,7 +678,7 @@
     var up = closes[closes.length - 1] >= closes[0];
     refs.chartLine.appendChild(sparkline(closes, up, lo, hi, cw, ch));
     if (lineOnly) {
-      refs.chartCandle.appendChild(el("p", "stk-empty", lineOnly));
+      refs.chartCandle.textContent = "";
     } else {
       refs.chartCandle.appendChild(candleChart(rows, lo, hi, cw, ch));
     }
@@ -900,11 +906,13 @@
     var r = RANGES.filter(function (x) { return x.k === range; })[0] || RANGES[1];
     if (!rows.length) return;
 
-    refs.chartCandle.setAttribute("data-label", pack.ohlc ? "K 线" : "只有收盘价");
+    refs.chartCandle.setAttribute("data-label", pack.ohlc ? "K 线" : "");
     paintKline(refs, rows.map(function (x) { return x.join(","); }), r.label,
-      pack.ohlc ? null : "这个源只有收盘价");
-    /* 掉到第三级时明说一句：这是欧洲央行的日参考价，不是实时盘口 */
-    if (!pack.ohlc) refs.foot.textContent += " · 欧洲央行参考价（延时）";
+      pack.ohlc ? null : "only-close");
+    /* 掉到第三级时明说：只有欧洲央行的日参考价，画不了蜡烛 */
+    if (!pack.ohlc) {
+      refs.foot.textContent += " · 这个源只有收盘价，画不了 K 线 · 欧洲央行参考价（延时）";
+    }
 
     /* 最新价永远取日线最后一根，不跟着区间变 */
     var all = pack.rows;

@@ -178,6 +178,25 @@
   }
 }
 
+/* 只有收盘价的兜底源：不摆空蜡烛格，折线通栏（2026-12-01） */
+.stk-charts.is-single {
+  grid-template-columns: 1fr;
+}
+
+.stk-charts.is-single .stk-chart-candle {
+  display: none;
+}
+
+.stk-charts.is-single .stk-chart-line {
+  aspect-ratio: 3.6 / 1;
+}
+
+@media (max-width: 560px) {
+  .stk-charts.is-single .stk-chart-line {
+    aspect-ratio: 2.2 / 1;
+  }
+}
+
 .stk-foot {
   margin: 0;
   font-family: var(--font-mono, monospace);
