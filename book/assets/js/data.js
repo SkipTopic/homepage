@@ -8,6 +8,9 @@
  * 原来的占位条目凡是能对上的，都换成了真链接。
  * 2026-11-23（第二批）：从 743 个对话的摘录里补了 26 篇，
  * 新增「杂记」分组（技术 / 学习 / 生活），四份占位条目换成真页。
+ * 2026-12-02：删《欠与还》（哲学）和《教资赋分制》（杂记）两篇；
+ *   《塔科夫式背包》《把考试的次数做成血条》《打字即走路》从「游戏」挪进「随笔」。
+ *   详见 交接文档.md §91。
  */
 window.SITE_DATA = {
   quotes: [
@@ -67,11 +70,14 @@ window.SITE_DATA = {
     {
       id: "blog-essay",
       label: "随笔",
-      note: "议论与观察，8 篇。",
+      note: "议论与观察，11 篇。",
       items: [
+        { title: "打字即走路", note: "《心墙》：打对一句，往前走一格。", tag: "2026", href: "../pages/dazi-ji-zoulu.html" },
         { title: "寝室是一列火车", note: "你不知道明天醒来时，目的地是什么样", tag: "2026", href: "../pages/blog/qin-shi-shi-yi-lie-huo-che.html" },
         { title: "二次元游戏为什么都在死", note: "它的受众一直被高估了，像一片湖被当成海", tag: "2026", href: "../pages/blog/er-ci-yuan-you-xi-wei-shen-me-dou-zai-si.html" },
         { title: "我们错过的那些机会", note: "CS 的刀、塔科夫的视频、英伟达、比特币，我全都\"知道\"，然后什么都没做", tag: "2026", href: "../pages/blog/wo-men-cuo-guo-de-na-xie-ji-hui.html" },
+        { title: "把考试的次数做成血条", note: "6 颗心，是大学里六次考四级的机会。", tag: "2025", href: "../pages/kaoshi-de-cishu-zuo-cheng-xuetiao.html" },
+        { title: "塔科夫式背包", note: "按住浮空、松手放置的手机端交互。", tag: "2025", href: "../pages/tarkov-shi-beibao.html" },
         { title: "一张纸能保存一部电影吗", note: "我不要复制，我要\"如何拍\"", tag: "2025", href: "../pages/blog/yi-zhang-zhi-neng-bao-cun-yi-bu-dian-ying-ma.html" },
         { title: "会写代码，不等于会做游戏", note: "技术是入场券，不是能力", tag: "2025", href: "../pages/blog/hui-xie-dai-ma-bu-deng-yu-hui-zuo-you-xi.html" },
         { title: "图书馆为什么不进新书", note: "它服务的是\"应该读什么\"，不是\"想读什么\"", tag: "2025", href: "../pages/blog/tu-shu-guan-wei-shen-me-bu-jin-xin-shu.html" },
@@ -141,7 +147,6 @@ window.SITE_DATA = {
         { title: "AI 时代的混乱反叛", note: "当所有句子都被写光了，人还能怎么写。", tag: "观点", href: "../pages/hunluan-fanpan.html" },
         { title: "轮回", note: "轮回不在死后，在每天的重复里。", tag: "随笔", href: "../pages/lunhui.html" },
         { title: "上层建筑", note: "“经济基础决定上层建筑”被用来劝我认命。", tag: "随笔", href: "../pages/shangceng-jianzhu.html" },
-        { title: "欠与还", note: "被照顾的人，是否天生欠照顾他的人。", tag: "随笔", href: "../pages/qian-yu-huan.html" },
         { title: "表盘上的加法", note: "9 加 4 等于 1，不是算术错了，是数字被弯成了圈。", tag: "随笔", href: "../pages/biaopan-shang-de-jiafa.html" },
         { title: "贫穷不是原罪", note: "穷最贵的地方不是吃穿，是试错成本。", tag: "观察", href: "../pages/pinkun-bushi-yuanzui.html" }
       ]
@@ -197,10 +202,7 @@ window.SITE_DATA = {
       note: "玩，也做。",
       items: [
         { title: "白色弥漫", note: "中世纪、坠落飞船，和一次翻译的背叛。", tag: "企划", href: "../pages/baise-miman.html" },
-        { title: "随机的迷宫", note: "一格走廊、随机生成，和按 K 指路。", tag: "项目", href: "../pages/suiji-de-migong.html" },
-        { title: "塔科夫式背包", note: "按住浮空、松手放置的手机端交互。", tag: "项目", href: "../pages/tarkov-shi-beibao.html" },
-        { title: "把考试的次数做成血条", note: "6 颗心，是大学里六次考四级的机会。", tag: "设计", href: "../pages/kaoshi-de-cishu-zuo-cheng-xuetiao.html" },
-        { title: "打字即走路", note: "《心墙》：打对一句，往前走一格。", tag: "项目", href: "../pages/dazi-ji-zoulu.html" }
+        { title: "随机的迷宫", note: "一格走廊、随机生成，和按 K 指路。", tag: "项目", href: "../pages/suiji-de-migong.html" }
       ]
     },
     {
@@ -221,7 +223,6 @@ window.SITE_DATA = {
       items: [
         { title: "代码雨、烟花与水滴", note: "让一滴水碎得好看，是我那半年唯一的工作。", tag: "技术", href: "../pages/daomayu-yanhua-shuidi.html" },
         { title: "三渲二的颜色账本", note: "二次元不是滤镜，是一本颜色账。", tag: "技术", href: "../pages/sanxuanger-de-yanse-zhangben.html" },
-        { title: "教资赋分制", note: "分数不是你的，是你在队伍里的位置。", tag: "学习", href: "../pages/jiaozi-fufenzhi.html" },
         { title: "哑巴英语", note: "哑巴不是不会说，是没有人给他一个说错也没关系的地方。", tag: "学习", href: "../pages/yaba-yingyu.html" },
         { title: "44 个 Shader 术语", note: "词表是散的，短文是一条线。", tag: "学习", href: "../pages/shader-shuyu-duanwen.html" },
         { title: "凑单经济学", note: "满减不是优惠，是让你替它清库存。", tag: "消费", href: "../pages/coudan-jingjixue.html" },
