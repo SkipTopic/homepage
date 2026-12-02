@@ -345,9 +345,10 @@
     paying = true;
 
     var conf = METHODS[method] || METHODS.dream;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var gap = reduce ? 0 : 560;
-    var barMs = reduce ? 0 : 2800;
+    /* 2026-12-02 站主：不管手机还是电脑、系统有没有关「显示动画」，
+       支付动画都要完整播一遍。这里不再读 prefers-reduced-motion。 */
+    var gap = 560;
+    var barMs = 2800;
     var code = $("#order-no").textContent.replace("NO. ", "");
 
     box.classList.remove("is-declined", "is-shaking");
@@ -396,10 +397,10 @@
     lis.forEach(function (li, i) {
       window.setTimeout(function () {
         li.classList.add("is-on");
-      }, reduce ? 0 : 220 + i * gap);
+      }, 220 + i * gap);
     });
 
-    window.setTimeout(showDecline, reduce ? 700 : barMs + 160);
+    window.setTimeout(showDecline, barMs + 160);
   }
 
   function startCountdown() {

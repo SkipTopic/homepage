@@ -1238,7 +1238,7 @@ textarea {
   line-height: 1.6;
   letter-spacing: 0.02em;
   opacity: 0.32;
-  transform: translateX(-4px);
+  transform: translateX(-10px);
   transition: opacity 0.22s ease, transform 0.22s ease, color 0.22s ease;
 }
 
@@ -1278,7 +1278,21 @@ textarea {
   display: block;
   width: 0;
   height: 100%;
-  background: var(--ink1, #1d3fa0);
+  background-color: var(--ink1, #1d3fa0);
+  /* 2026-12-02：走条上叠一层斜纹循环，进度推进时看得出「在跑」 */
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.3) 0 6px,
+    rgba(255, 255, 255, 0) 6px 12px
+  );
+  background-size: 17px 17px;
+  animation: co-stripes 0.7s linear infinite;
+}
+
+@keyframes co-stripes {
+  to {
+    background-position: 17px 0;
+  }
 }
 
 .co-paybox.is-declined .co-bar i {
@@ -1635,31 +1649,9 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* 2026-12-02 站主：支付动画必须照常播，所以这里只保留滚动行为，
+     不再把 .co-layer / .co-trace / .co-stamp 这些动画关掉。 */
   html {
     scroll-behavior: auto;
-  }
-
-  .co-panel.is-on,
-  .co-paybox,
-  .co-scrim,
-  .co-pay,
-  .co-trace,
-  .co-trace li,
-  .co-layer,
-  .co-result.is-on .co-stamp,
-  .co-result.is-on .co-fail,
-  .co-paybox.is-shaking {
-    animation: none !important;
-    transition: none !important;
-  }
-
-  .co-result.is-on .co-stamp {
-    opacity: 1;
-    transform: rotate(-8deg);
-  }
-
-  .co-result.is-on .co-fail {
-    opacity: 1;
-    transform: none;
   }
 }
