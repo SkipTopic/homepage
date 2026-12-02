@@ -7,7 +7,7 @@
      · 日K ：push2his.eastmoney.com/api/qt/stock/kline/get
 
    三个分类：
-     01 我自己看好的   五只票：阿里 / 腾讯 / 英伟达 / 智谱 / Anthropic
+     01 我自己看好的   七样：阿里 / 腾讯 / 英伟达 / 智谱 / Anthropic，加黄金、白银
      02 别人看好的     公开说过的 13 笔仓位
      03 FX战士久留美   日元交叉盘：美元/日元、澳元/日元、英镑/日元
 
@@ -25,7 +25,11 @@
     { secid: "116.00700", tx: "hk00700", td: "0700.HK", name: "腾讯控股", code: "00700.HK", cat: "社交 · 游戏", cur: "HKD" },
     { secid: "105.NVDA", tx: "usNVDA", td: "NVDA", name: "英伟达", code: "NVDA", cat: "GPU · AI 算力", cur: "USD" },
     { secid: "116.02513", tx: "hk02513", td: "2513.HK", name: "智谱", code: "02513.HK", cat: "GLM · 大模型", cur: "HKD" },
-    { secid: "105.ANT", tx: "usANT", td: "ANT", name: "Anthropic", code: "ANT", cat: "Claude · 大模型", cur: "USD" }
+    { secid: "105.ANT", tx: "usANT", td: "ANT", name: "Anthropic", code: "ANT", cat: "Claude · 大模型", cur: "USD" },
+    /* 2026-12-02 站主要加的贵金属。东财没有对应的 secid，行情走腾讯 hf_ 那套；
+       日 K 走新浪的外盘期货接口（sinaMetal），单位都是美元/盎司。 */
+    { secid: "", tx: "hf_XAU", metal: "XAU", name: "黄金", code: "XAU / USD", cat: "贵金属 · 避险", cur: "USD" },
+    { secid: "", tx: "hf_XAG", metal: "XAG", name: "白银", code: "XAG / USD", cat: "贵金属 · 工业", cur: "USD" }
   ];
 
   /* 别人公开说过的仓位 —— 2026-12-01 站主要求单列一类。
@@ -294,7 +298,21 @@
         if (!text) throw new Error("decode failed");
         var m = text.match(/="([^"]+)"/);
         if (!m) throw new Error("no payload");
-        var f = m[1].split("~");
+        /* 外盘期货（hf_ 开头）是逗号分隔，个股是波浪号分隔，字段位置也不一样：
+           贵金属 0 现价 / 1 涨跌幅% / 7 昨收；个股 3 现价 / 31 涨跌额 / 32 涨跌幅% */
+        var f = item.metal ? m[1].split(",") : m[1].split("~");
+        if (item.metal) {
+          var mp = parseFloat(f[0]);
+          var prevClose = parseFloat(f[7]);
+          var mpct = parseFloat(f[1]);
+          if (!isFinite(mp) || mp <= 0) throw new Error("bad price");
+          return {
+            f43: Math.round(mp * 100),
+            f59: 2,
+            f169: Math.round((mp - (isFinite(prevClose) ? prevClose : mp)) * 100),
+            f170: Math.round((isFinite(mpct) ? mpct : 0) * 100)
+          };
+        }
         var now = parseFloat(f[3]);
         if (!isFinite(now) || now <= 0) throw new Error("bad price");
         return {
@@ -306,13 +324,13 @@
       });
   }
 
-  function txKline(item, r) {
-    if (!item.tx) return Promise.reject(new Error("no tx code"));
+  /* 2026-12-02：ifzq.gtimg.cn 现在会被腾讯 WAF 拦成 501（回一个跳转页，没有 CORS 头），
+     换成 proxy.finance.qq.com/ifzqgtimg —— 同一个接口、同一份数据，带 Access-Control-Allow-Origin: *。 */
+  var TX_KLINE = "https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param=";
+
+  function txKlineOnce(code, r) {
     var period = r.klt === 102 ? "week" : "day";
-    /* 2026-12-01：以前用 web.ifzq.gtimg.cn，那个域名会被腾讯 WAF 拦（501）且没有 CORS 头，
-       去掉 web. 前缀的 ifzq.gtimg.cn 既带 Access-Control-Allow-Origin: *，数据格式也一模一样。 */
-    var url = "https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=" +
-      item.tx + "," + period + ",,," + r.n + ",qfq";
+    var url = TX_KLINE + code + "," + period + ",,," + r.n + ",qfq";
 
     return fetch(url)
       .then(function (res) {
@@ -320,7 +338,7 @@
         return res.json();
       })
       .then(function (d) {
-        var node = d && d.data && d.data[item.tx];
+        var node = d && d.data && d.data[code];
         if (!node) throw new Error("no node");
         var rows = node.qfqday || node.day || node.qfqweek || node.week || [];
         if (!rows.length) throw new Error("empty");
@@ -329,6 +347,18 @@
           return [x[0], x[1], x[2], x[3], x[4], x[5] || "0", "0"];
         });
       });
+  }
+
+  function txKline(item, r) {
+    if (!item.tx) return Promise.reject(new Error("no tx code"));
+    return txKlineOnce(item.tx, r).then(function (rows) {
+      if (rows.length >= Math.min(5, r.n) || !/^us/.test(item.tx)) return rows;
+      /* 美股不带交易所后缀时，newfqkline 只回两三根（实测 usNVDA 只给 2011 和今天），
+         补 .OQ（纳斯达克）/ .N（纽交所）重来一次，才拿得到完整日线。 */
+      return txKlineOnce(item.tx + ".OQ", r).catch(function () {
+        return txKlineOnce(item.tx + ".N", r);
+      });
+    });
   }
 
   /* ---------- 第三级兜底：Twelve Data（官方 API） ----------
@@ -484,6 +514,74 @@
     return svg;
   }
 
+  /* ---------- 贵金属日 K：新浪外盘期货 ----------
+     腾讯的 newfqkline 只认股票/外汇代码，hf_ 那套它给 param error；
+     东财的 push2his 这阵子直接连不上。新浪这个接口是日线全历史，一直活着。
+     它没有 CORS 头，fetch 拿不到，只能当脚本引进来：接口支持在路径里指定变量名，
+     回包就是 `var <变量名>=([{date,open,high,low,close},...])`。
+     这里变量名写死成 __stk_metal_<代码>，读完立刻删掉，不留在全局。 ---------- */
+
+  var SINA_METAL = "https://stock2.finance.sina.com.cn/futures/api/jsonp.php/";
+
+  /* 日线合成周线：开取第一根、收取最后一根、高低取极值（跟 FX 那边同一套算法） */
+  function weeklyRows(rows) {
+    var src = rows.slice(-250);
+    var out = [];
+    for (var i = 0; i < src.length; i += 5) {
+      var g = src.slice(i, i + 5);
+      var hi = -Infinity, lo = Infinity;
+      g.forEach(function (x) {
+        if (+x[3] > hi) hi = +x[3];
+        if (+x[4] < lo) lo = +x[4];
+      });
+      out.push([g[0][0], g[0][1], g[g.length - 1][2], hi, lo, "0", "0"]);
+    }
+    return out;
+  }
+
+  function sinaMetal(item, r) {
+    var sym = item.metal;
+    var vn = "__stk_metal_" + sym;
+
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      var done = false;
+      var timer = window.setTimeout(function () { fail(new Error("timeout")); }, 8000);
+
+      function clean() {
+        window.clearTimeout(timer);
+        try { delete window[vn]; } catch (e) { window[vn] = undefined; }
+        if (s.parentNode) s.parentNode.removeChild(s);
+      }
+
+      function fail(e) {
+        if (done) return;
+        done = true;
+        clean();
+        reject(e);
+      }
+
+      s.onload = function () {
+        if (done) return;
+        var raw = window[vn];
+        if (!raw || !raw.length) return fail(new Error("empty"));
+        var rows = raw.map(function (x) {
+          return [x.date, +x.open, +x.close, +x.high, +x.low, x.volume || "0", "0"];
+        }).filter(function (x) {
+          return isFinite(x[1]) && isFinite(x[2]) && x[2] > 0;
+        });
+        done = true;
+        clean();
+        if (rows.length < 2) return reject(new Error("short"));
+        resolve(r.klt === 102 ? weeklyRows(rows) : rows.slice(-r.n));
+      };
+      s.onerror = function () { fail(new Error("script error")); };
+      s.src = SINA_METAL + encodeURIComponent("var " + vn) +
+        "=/GlobalFuturesService.getGlobalFuturesDailyKLine?symbol=" + sym;
+      document.head.appendChild(s);
+    });
+  }
+
   /* ---------- 卡片 ---------- */
 
   /* 图表块：两类卡片共用 —— 左边收盘价折线，右边 K 线蜡烛 */
@@ -504,10 +602,10 @@
   }
 
   function makeCard(item) {
-    item.key = item.secid;
+    item.key = item.secid || item.tx;
 
     var box = el("article", "stk-card");
-    box.setAttribute("data-secid", item.secid);
+    box.setAttribute("data-secid", item.key);
 
     var head = el("header", "stk-head");
     var left = el("div", "stk-id");
@@ -696,7 +794,7 @@
 
   function loadQuote(item) {
     var refs = cards[item.key];
-    var key = "q:" + item.secid;
+    var key = "q:" + item.key;
 
     var hit = cacheGet(key);
     if (hit) {
@@ -711,7 +809,8 @@
 
     /* 三级：东方财富 → 腾讯 → Twelve Data。
        东财被判挂了就别再试，直接腾讯。 */
-    var first = emOK()
+    /* 黄金白银没有东财 secid，直接跳过第一级去腾讯 */
+    var first = (emOK() && item.secid)
       ? getJSON(quoteUrl(item.secid))
       : Promise.reject(new Error("eastmoney skipped"));
 
@@ -736,11 +835,23 @@
   function loadKlines(item, label) {
     var refs = cards[item.key];
     var r = RANGES.filter(function (x) { return x.k === range; })[0] || RANGES[1];
-    var key = "k:" + item.secid + ":" + range;
+    var key = "k:" + item.key + ":" + range;
 
     var hit = cacheGet(key);
     if (hit) {
       paintKline(refs, hit, label || r.label);
+      return;
+    }
+
+    /* 贵金属只要一条路：新浪的外盘期货日 K，拿到之后本地切区间 */
+    if (item.metal) {
+      sinaMetal(item, r)
+        .then(function (rows) { ok(rows.map(function (x) { return x.join(","); })); })
+        .catch(function () {
+          refs.chartLine.textContent = "";
+          refs.chartCandle.textContent = "";
+          refs.chartLine.appendChild(el("p", "stk-empty", "新浪的贵金属日线没取到，稍后再试"));
+        });
       return;
     }
 
@@ -809,7 +920,7 @@
 
   function fxUrlTX(item) {
     /* web. 前缀那个域名会被 WAF 拦，ifzq 才带 CORS 头 */
-    return "https://ifzq.gtimg.cn/appstock/app/fqkline/get?param=" + item.txc + ",day,,,280,qfq";
+    return TX_KLINE + item.txc + ",day,,,280,qfq";
   }
 
   function fxUrlFF(item) {
@@ -1072,7 +1183,8 @@
 
     /* ---- 一、我自己看好的 ---- */
     mine.appendChild(el("p", "ial-lede",
-      "五只票，左折线右 K 线，五个区间随手切。数据来自东方财富公开接口，打开时现拉，不存任何东西。"));
+      "七样东西：五只票，加黄金和白银。左折线右 K 线，四个区间随手切。" +
+      "数据来自东方财富 / 腾讯 / 新浪的公开接口，打开时现拉，不存任何东西。"));
     mine.appendChild(buildRangeBar());
 
     var list = el("div", "stk-list");
