@@ -1,0 +1,1665 @@
+/* ============================================================
+   结账台 · checkout.css
+   ------------------------------------------------------------
+   站主 2026-12-02 要的：点购物车「去结算」跳到支付页，照 Steam
+   结账页的排版做（顶栏步骤 / 左边表单 / 右边「我们接受…」小卡），
+   但整页是这张纸的质感：暖纸、蓝墨、套印错位、硬阴影、直角。
+
+   五种支付方式共用一张表单卡，中间的 .co-panel 由 JS 切换：
+     01 梦想（输入框）  02 记忆（信用卡式，含大脑分区）
+     03 时间（年/月/日/时/分）  04 快乐（日期 + 事件）
+     05 痛苦（灰按钮，不可点）
+
+   支付动画在最后：进度条走完 → 盖一个「拒付」章 → 那句话 →
+   6 秒后自动回书页。全部纯 CSS 动画，不依赖图片。
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body.co-page {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink, #14110f);
+  background:
+    radial-gradient(circle, rgba(var(--ink1-rgb), 0.055) 1.1px, transparent 1.4px) 0 0 / 12px 12px,
+    linear-gradient(180deg, #fbf8f0 0%, #f5f1e5 100%);
+  background-attachment: fixed;
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body.is-paying {
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink1, #1d3fa0);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.co-skip {
+  position: fixed;
+  left: 12px;
+  top: -70px;
+  z-index: 500;
+  padding: 8px 14px;
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  text-decoration: none;
+  transition: top 0.16s var(--ease, ease);
+}
+
+.co-skip:focus {
+  top: 12px;
+}
+
+/* ============================================================
+   顶栏
+   ============================================================ */
+
+.co-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(250, 247, 240, 0.93);
+  border-bottom: 2px solid var(--ink, #14110f);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
+}
+
+.co-top-in {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 1180px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 10px clamp(14px, 3vw, 24px);
+}
+
+.co-back {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--ink, #14110f);
+  color: var(--ink, #14110f);
+  font-size: 17px;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.co-back:hover {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+  transform: translate(-1px, -1px);
+}
+
+.co-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  text-decoration: none;
+}
+
+.co-brand-cn {
+  font-family: var(--font-cn-display, serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: var(--ink1, #1d3fa0);
+}
+
+.co-brand-en {
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  color: var(--muted, #6e6657);
+  white-space: nowrap;
+}
+
+.co-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.co-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0 16px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: rgba(20, 17, 15, 0.38);
+  white-space: nowrap;
+}
+
+.co-steps li + li {
+  border-left: 1px solid rgba(20, 17, 15, 0.18);
+}
+
+.co-steps i {
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: rgba(20, 17, 15, 0.32);
+}
+
+.co-steps b {
+  font-weight: 400;
+}
+
+.co-steps .is-on {
+  color: var(--ink, #14110f);
+}
+
+.co-steps .is-on i {
+  color: var(--ink1, #1d3fa0);
+}
+
+.co-steps .is-on b {
+  box-shadow: 0 2px 0 var(--ink1, #1d3fa0);
+}
+
+.co-shop {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border: 1px solid rgba(20, 17, 15, 0.28);
+  color: var(--muted, #6e6657);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   主体
+   ============================================================ */
+
+.co-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(28px, 4.6vw, 52px) clamp(14px, 3vw, 24px) 48px;
+}
+
+.co-kicker {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.34em;
+  color: var(--ink2-deep, #006a70);
+}
+
+.co-h1 {
+  position: relative;
+  z-index: 0;
+  margin: 8px 0 12px;
+  font-family: var(--font-cn-display, serif);
+  font-size: clamp(34px, 4.6vw, 48px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  color: var(--ink1, #1d3fa0);
+}
+
+.co-h1::before {
+  content: attr(data-ghost);
+  position: absolute;
+  left: 0.036em;
+  top: 0.034em;
+  z-index: -1;
+  color: var(--ink2, #00838a);
+  opacity: 0.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.co-lede {
+  max-width: 640px;
+  margin: 0 0 clamp(22px, 3.4vw, 34px);
+  color: rgba(20, 17, 15, 0.62);
+  font-size: 13.5px;
+  line-height: 1.95;
+  letter-spacing: 0.02em;
+}
+
+.co-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.52fr) minmax(300px, 0.88fr);
+  gap: clamp(20px, 2.6vw, 30px);
+  align-items: start;
+}
+
+.co-card {
+  position: relative;
+  background: rgba(255, 253, 248, 0.92);
+  border: 2px solid var(--ink, #14110f);
+  box-shadow: 5px 5px 0 rgba(20, 17, 15, 0.13);
+}
+
+/* ============================================================
+   左：支付表单
+   ============================================================ */
+
+.co-form {
+  padding: clamp(18px, 2.6vw, 30px);
+}
+
+.co-form-head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1.5px solid var(--ink, #14110f);
+}
+
+.co-no {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+  background: var(--ink1, #1d3fa0);
+  color: #fbf8ee;
+  font-family: var(--font-mono, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  box-shadow: 3px 3px 0 var(--ink2, #00838a);
+}
+
+.co-no-sm {
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
+  font-size: 9px;
+  box-shadow: 2px 2px 0 var(--ink2, #00838a);
+}
+
+.co-form-headtext {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.co-eyebrow {
+  margin: 0 0 3px;
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.24em;
+  color: var(--muted, #6e6657);
+}
+
+.co-form-head h2 {
+  margin: 0;
+  font-family: var(--font-cn-display, serif);
+  font-size: 17.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+
+.co-order-mini {
+  align-self: center;
+  margin-left: auto;
+  padding: 4px 9px;
+  border: 1px dashed rgba(20, 17, 15, 0.35);
+  color: var(--muted, #6e6657);
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.co-field {
+  margin-top: 18px;
+}
+
+.co-field-select {
+  margin-top: 20px;
+}
+
+.co-label {
+  display: block;
+  margin-bottom: 7px;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  color: var(--muted, #6e6657);
+}
+
+.co-hint {
+  margin: 11px 0 0;
+  color: rgba(20, 17, 15, 0.46);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+.co-select {
+  position: relative;
+}
+
+.co-select select {
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 13px;
+  border: 1.5px solid var(--ink, #14110f);
+  border-radius: 0;
+  background: #fffdf8;
+  box-shadow: inset 0 -2px 0 rgba(20, 17, 15, 0.06);
+  color: var(--ink, #14110f);
+  font-size: 14.5px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.co-select select:hover {
+  background: #fff;
+}
+
+.co-select-arrow {
+  position: absolute;
+  top: 50%;
+  right: 13px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  color: var(--ink, #14110f);
+  pointer-events: none;
+}
+
+.co-select select:focus-visible {
+  outline: none;
+  border-color: var(--ink1, #1d3fa0);
+  box-shadow: 0 0 0 3px rgba(29, 63, 160, 0.15);
+}
+
+/* ---- 五种支付方式的表单面板 ---- */
+
+.co-panel {
+  display: none;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(20, 17, 15, 0.34);
+}
+
+.co-panel.is-on {
+  display: block;
+  animation: co-panel-in 0.26s var(--ease, ease) both;
+}
+
+@keyframes co-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.co-panel-kicker {
+  margin: 0 0 5px;
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.22em;
+  color: var(--ink2-deep, #006a70);
+}
+
+.co-panel-h {
+  margin: 0 0 6px;
+  font-family: var(--font-cn-display, serif);
+  font-size: 18.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.01em;
+}
+
+.co-panel-sub {
+  max-width: 560px;
+  margin: 0 0 4px;
+  color: rgba(20, 17, 15, 0.55);
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.co-field input[type="text"],
+.co-field input[type="date"],
+.co-field input[type="datetime-local"],
+.co-field input[type="number"],
+.co-field textarea {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid rgba(20, 17, 15, 0.78);
+  border-radius: 0;
+  background: #fffdf8;
+  color: var(--ink, #14110f);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 13.5px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+.co-field input[type="date"],
+.co-field input[type="datetime-local"] {
+  min-height: 44px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.co-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.co-field input::placeholder,
+.co-field textarea::placeholder {
+  color: rgba(20, 17, 15, 0.32);
+}
+
+.co-field input[type="text"]:hover,
+.co-field input[type="date"]:hover,
+.co-field input[type="datetime-local"]:hover,
+.co-field input[type="number"]:hover,
+.co-field textarea:hover {
+  background: #fff;
+}
+
+.co-field input:focus-visible,
+.co-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--ink1, #1d3fa0);
+  box-shadow: 0 0 0 3px rgba(29, 63, 160, 0.14);
+}
+
+.co-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.co-note {
+  margin: 11px 0 0;
+  color: rgba(20, 17, 15, 0.42);
+  font-size: 10.5px;
+  line-height: 1.8;
+  letter-spacing: 0.01em;
+}
+
+/* 数字输入不要原生上下箭头，像印刷表格 */
+.co-field input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.co-field input[type="number"]::-webkit-outer-spin-button,
+.co-field input[type="number"]::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* ---- 记忆卡：面板顶部那张蓝色卡 ---- */
+
+.co-memcard {
+  position: relative;
+  margin: 15px 0 2px;
+  padding: 13px 16px 12px;
+  overflow: hidden;
+  border: 2px solid var(--ink, #14110f);
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 9px),
+    linear-gradient(135deg, #2449b2 0%, #16317f 62%, #0e235b 100%);
+  box-shadow: 4px 4px 0 rgba(20, 17, 15, 0.22);
+  color: #f4f1e6;
+}
+
+.co-memcard-top,
+.co-memcard-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+  color: rgba(244, 241, 230, 0.72);
+}
+
+.co-memcard-chip {
+  display: block;
+  width: 25px;
+  height: 18px;
+  margin-top: 10px;
+  border: 1px solid rgba(244, 241, 230, 0.6);
+  background: linear-gradient(135deg, #e3d39b, #b7974e);
+}
+
+.co-memcard-no {
+  margin: 9px 0 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(14px, 2vw, 17px);
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: #f7f4e8;
+}
+
+/* ---- 时间支付：五格数字 ---- */
+
+.co-time {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.co-time label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.co-time input {
+  width: 100%;
+  height: 56px;
+  padding: 6px 2px;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-time span {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  color: var(--muted, #6e6657);
+  text-align: center;
+}
+
+.co-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 9px 0;
+  border-top: 1px dotted rgba(20, 17, 15, 0.32);
+  border-bottom: 1px dotted rgba(20, 17, 15, 0.32);
+  color: var(--muted, #6e6657);
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+
+.co-readout b {
+  margin-left: auto;
+  color: var(--ink, #14110f);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-readout em {
+  font-style: normal;
+  color: rgba(20, 17, 15, 0.35);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+/* ---- 痛苦支付 ---- */
+
+.co-pain {
+  margin-top: 14px;
+  padding: 30px 18px 28px;
+  border: 1.5px dashed rgba(20, 17, 15, 0.34);
+  background: rgba(20, 17, 15, 0.032);
+  text-align: center;
+}
+
+.co-pain p {
+  margin: 0;
+  color: rgba(20, 17, 15, 0.68);
+  font-family: var(--font-cn-display, serif);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.co-pain small {
+  display: block;
+  margin-top: 12px;
+  color: rgba(20, 17, 15, 0.34);
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+}
+
+/* ---- 检查订单 / 支付 ---- */
+
+.co-check {
+  margin: 22px 0 0;
+  color: rgba(20, 17, 15, 0.48);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+.co-check a {
+  color: var(--ink, #14110f);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(20, 17, 15, 0.45);
+}
+
+.co-check a:hover {
+  border-bottom-color: var(--ink1, #1d3fa0);
+  color: var(--ink1, #1d3fa0);
+}
+
+.co-pay-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1.5px solid var(--ink, #14110f);
+}
+
+.co-pay-note {
+  max-width: 300px;
+  margin: 0 0 3px;
+  color: rgba(20, 17, 15, 0.42);
+  font-size: 10.5px;
+  line-height: 1.75;
+}
+
+.co-pay {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  padding: 13px 21px;
+  border: 2px solid var(--ink, #14110f);
+  border-radius: 0;
+  background: #5c6b1f;
+  box-shadow: 4px 4px 0 var(--ink, #14110f);
+  color: #fbf8ee;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.co-pay b {
+  font-family: var(--font-mono, monospace);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-pay-arrow {
+  font-family: var(--font-mono, monospace);
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 0.14s ease;
+}
+
+.co-pay:hover:not(:disabled) {
+  background: #4d5a19;
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink, #14110f);
+}
+
+.co-pay:hover:not(:disabled) .co-pay-arrow {
+  transform: translateX(3px);
+}
+
+.co-pay:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink, #14110f);
+}
+
+.co-pay:disabled {
+  border-color: rgba(20, 17, 15, 0.32);
+  background: #ddd6c7;
+  box-shadow: none;
+  color: #8b8172;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   右：可接受的支付方式 + 小票
+   ============================================================ */
+
+.co-side {
+  display: grid;
+  gap: 22px;
+}
+
+.co-accept {
+  padding: 20px;
+}
+
+.co-side-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.co-side-head h2 {
+  margin: 0;
+  font-family: var(--font-cn-display, serif);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.co-accept-lede {
+  margin: 12px 0 0;
+  color: rgba(20, 17, 15, 0.56);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.co-badges {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 2px 7px;
+  border: 1.5px solid var(--ink, #14110f);
+  background: #fffdf8;
+  box-shadow: 2px 2px 0 rgba(20, 17, 15, 0.14);
+  color: var(--ink, #14110f);
+}
+
+.co-badge svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.co-badge span {
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.co-badge.is-off {
+  opacity: 0.35;
+  box-shadow: none;
+  background: rgba(20, 17, 15, 0.035);
+}
+
+.co-badge.is-off span {
+  text-decoration: line-through;
+}
+
+.co-accept-foot {
+  margin: 13px 0 0;
+  color: rgba(20, 17, 15, 0.36);
+  font-size: 9.5px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+}
+
+/* ---- 小票 ---- */
+
+.co-receipt {
+  padding: 18px 20px 16px;
+  background: #fffdf8;
+  scroll-margin-top: 84px;
+}
+
+.co-receipt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--ink, #14110f);
+}
+
+.co-receipt-head h2 {
+  margin: 0;
+  font-family: var(--font-cn-display, serif);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.co-order-no {
+  color: rgba(20, 17, 15, 0.42);
+  font-family: var(--font-mono, monospace);
+  font-size: 8.5px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.co-items {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.co-item {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(20, 17, 15, 0.2);
+}
+
+.co-item:last-child {
+  border-bottom: 0;
+}
+
+.co-thumb {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border: 1px solid rgba(20, 17, 15, 0.55);
+  background: #fff;
+  color: rgba(20, 17, 15, 0.5);
+  font-family: var(--font-cn-display, serif);
+  font-size: 16px;
+}
+
+.co-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.co-info {
+  min-width: 0;
+}
+
+.co-info b {
+  display: block;
+  overflow: hidden;
+  color: var(--ink, #14110f);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.co-info span {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: rgba(20, 17, 15, 0.45);
+  font-size: 9px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.co-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  color: var(--ink, #14110f);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-price b {
+  font-weight: 700;
+}
+
+.co-price s {
+  color: rgba(20, 17, 15, 0.38);
+  font-size: 8.5px;
+}
+
+.co-price .co-est {
+  margin-top: 1px;
+  padding: 0 3px;
+  border: 1px solid rgba(161, 22, 113, 0.3);
+  color: #a11671;
+  font-style: normal;
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+
+.co-empty {
+  padding: 26px 4px;
+  color: rgba(20, 17, 15, 0.46);
+  font-size: 11px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.co-empty a {
+  color: var(--ink, #14110f);
+  text-underline-offset: 3px;
+}
+
+.co-sums {
+  margin-top: 8px;
+  font-family: var(--font-mono, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+.co-sum-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 3px 0;
+  color: rgba(20, 17, 15, 0.46);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.co-sum-row b {
+  color: rgba(20, 17, 15, 0.72);
+  font-weight: 400;
+}
+
+.co-sum-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 0;
+  padding-top: 9px;
+  border-top: 1.5px solid var(--ink, #14110f);
+}
+
+.co-sum-total span {
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  color: var(--muted, #6e6657);
+}
+
+.co-sum-total b {
+  color: var(--ink, #14110f);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.co-receipt-note {
+  margin: 12px 0 0;
+  color: rgba(20, 17, 15, 0.36);
+  font-size: 8.5px;
+  line-height: 1.75;
+}
+
+.co-barcode {
+  height: 26px;
+  margin-top: 13px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink, #14110f) 0 2px,
+    transparent 2px 5px,
+    var(--ink, #14110f) 5px 6px,
+    transparent 6px 10px,
+    var(--ink, #14110f) 10px 13px,
+    transparent 13px 16px
+  );
+  opacity: 0.78;
+}
+
+/* ---- 页脚 ---- */
+
+.co-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 34px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(20, 17, 15, 0.2);
+  color: rgba(20, 17, 15, 0.42);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+}
+
+.co-foot p {
+  margin: 0;
+}
+
+.co-foot a {
+  flex: 0 0 auto;
+  color: var(--ink, #14110f);
+  text-underline-offset: 3px;
+}
+
+/* ============================================================
+   支付动画层
+   ============================================================ */
+
+.co-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.co-layer[hidden] {
+  display: none;
+}
+
+.co-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 17, 15, 0.68);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  -webkit-backdrop-filter: blur(3px) saturate(0.8);
+  backdrop-filter: blur(3px) saturate(0.8);
+}
+
+.co-layer.is-open .co-scrim {
+  opacity: 1;
+}
+
+.co-paybox {
+  position: relative;
+  width: min(432px, 100%);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  padding: 24px 26px 22px;
+  border: 2px solid var(--ink, #14110f);
+  background:
+    radial-gradient(circle, rgba(var(--ink1-rgb), 0.045) 1px, transparent 1.3px) 0 0 / 10px 10px,
+    var(--paper, #faf7f0);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.42);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(16px) scale(0.985);
+  transition: opacity 0.28s ease, transform 0.34s var(--ease, ease);
+  scrollbar-width: thin;
+}
+
+.co-layer.is-open .co-paybox {
+  opacity: 1;
+  transform: none;
+}
+
+/* 弹层本身是聚焦容器，不要给它描一圈纸边 */
+.co-paybox:focus {
+  outline: none;
+}
+
+.co-paybox-kicker {
+  margin: 0;
+  color: var(--muted, #6e6657);
+  font-family: var(--font-mono, monospace);
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: 0.28em;
+}
+
+.co-paybox-title {
+  margin: 6px 0 0;
+  font-family: var(--font-cn-display, serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+.co-paybox-amount {
+  margin: 6px 0 0;
+  color: var(--ink, #14110f);
+  font-family: var(--font-mono, monospace);
+  font-size: 33px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.co-paybox-via {
+  margin: 5px 0 0;
+  color: var(--ink2-deep, #006a70);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+}
+
+.co-trace {
+  max-height: 190px;
+  margin: 18px 0 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  text-align: left;
+  transition: max-height 0.32s ease, opacity 0.24s ease;
+}
+
+.co-trace li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 4px 0;
+  color: rgba(20, 17, 15, 0.4);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  opacity: 0.32;
+  transform: translateX(-4px);
+  transition: opacity 0.22s ease, transform 0.22s ease, color 0.22s ease;
+}
+
+.co-trace li::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin-top: 5px;
+  border: 1px solid currentColor;
+}
+
+.co-trace li.is-on {
+  color: var(--ink, #14110f);
+  opacity: 1;
+  transform: none;
+}
+
+.co-trace li.is-on::before {
+  border-color: var(--ink1, #1d3fa0);
+  background: var(--ink1, #1d3fa0);
+}
+
+.co-paybox.is-declined .co-trace {
+  max-height: 0;
+  opacity: 0;
+}
+
+.co-bar {
+  height: 6px;
+  margin-top: 14px;
+  border: 1px solid rgba(20, 17, 15, 0.5);
+  background: rgba(20, 17, 15, 0.05);
+}
+
+.co-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--ink1, #1d3fa0);
+}
+
+.co-paybox.is-declined .co-bar i {
+  background: #b23a2a;
+}
+
+.co-result[hidden] {
+  display: none;
+}
+
+.co-result {
+  margin-top: 18px;
+}
+
+.co-stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 18px 4px;
+  border: 3px solid #b23a2a;
+  background: rgba(178, 58, 42, 0.04);
+  color: #b23a2a;
+  opacity: 0;
+  transform: rotate(-8deg) scale(1.65);
+}
+
+.co-stamp span {
+  font-family: var(--font-cn-display, serif);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
+}
+
+.co-stamp em {
+  font-family: var(--font-mono, monospace);
+  font-size: 6.5px;
+  font-style: normal;
+  line-height: 1.4;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  opacity: 0.75;
+}
+
+.co-result.is-on .co-stamp {
+  animation: co-stamp-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) 0.04s forwards;
+}
+
+@keyframes co-stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-18deg) scale(2.2);
+  }
+  62% {
+    opacity: 1;
+    transform: rotate(-7deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+}
+
+.co-fail {
+  max-width: 19em;
+  margin: 16px auto 0;
+  color: var(--ink, #14110f);
+  font-family: var(--font-cn-display, serif);
+  font-size: clamp(20px, 2.8vw, 24px);
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.co-result.is-on .co-fail {
+  animation: co-rise 0.5s ease 0.16s forwards;
+}
+
+@keyframes co-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.co-facts {
+  max-width: 292px;
+  margin: 15px auto 0;
+  padding: 4px 0;
+  border-top: 1px solid rgba(20, 17, 15, 0.16);
+  border-bottom: 1px solid rgba(20, 17, 15, 0.16);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.co-facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.co-facts dt {
+  color: rgba(20, 17, 15, 0.42);
+  letter-spacing: 0.08em;
+}
+
+.co-facts dd {
+  margin: 0;
+  color: rgba(20, 17, 15, 0.8);
+}
+
+.co-count {
+  margin: 13px 0 0;
+  color: rgba(20, 17, 15, 0.5);
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: 0.03em;
+}
+
+.co-return {
+  margin-top: 13px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--ink, #14110f);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink, #14110f);
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.co-return:hover {
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+}
+
+.co-paybox.is-shaking {
+  animation: co-shake 0.42s ease;
+}
+
+@keyframes co-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: translate(-4px, 1px) rotate(-0.3deg);
+  }
+  38% {
+    transform: translate(4px, -1px) rotate(0.3deg);
+  }
+  58% {
+    transform: translate(-2px, 0);
+  }
+  78% {
+    transform: translate(2px, 0);
+  }
+}
+
+.co-noscript {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 400;
+  margin: 0;
+  padding: 10px 14px;
+  transform: translateX(-50%);
+  background: var(--ink, #14110f);
+  color: var(--paper, #faf7f0);
+  font-size: 12px;
+}
+
+/* ============================================================
+   适配
+   ============================================================ */
+
+@media (max-width: 980px) {
+  .co-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .co-side {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 860px) {
+  .co-shop {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .co-top-in {
+    min-height: 58px;
+    gap: 10px;
+    padding: 9px 14px;
+  }
+
+  .co-brand-cn {
+    font-size: 18px;
+  }
+
+  .co-brand-en {
+    display: none;
+  }
+
+  .co-steps li {
+    padding: 0 10px;
+    font-size: 9.5px;
+  }
+
+  .co-steps li:last-child {
+    display: none;
+  }
+
+  .co-side {
+    grid-template-columns: 1fr;
+  }
+
+  .co-main {
+    padding-top: 26px;
+  }
+
+  .co-h1 {
+    font-size: 34px;
+  }
+
+  .co-lede {
+    font-size: 12.5px;
+  }
+
+  .co-pay-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 13px;
+  }
+
+  .co-pay-note {
+    max-width: none;
+  }
+
+  .co-pay {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .co-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .co-receipt {
+    scroll-margin-top: 76px;
+  }
+}
+
+@media (max-width: 560px) {
+  .co-form {
+    padding: 17px 15px 19px;
+  }
+
+  .co-form-head {
+    gap: 11px;
+  }
+
+  .co-order-mini {
+    margin-left: 43px;
+  }
+
+  .co-grid2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .co-time {
+    gap: 6px;
+  }
+
+  .co-time input {
+    height: 50px;
+    font-size: 17px;
+    padding: 4px 1px;
+  }
+
+  .co-time span {
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .co-badges {
+    gap: 6px;
+  }
+
+  .co-badge {
+    padding: 7px 0 6px;
+  }
+
+  .co-badge svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .co-badge span {
+    font-size: 8.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .co-accept,
+  .co-receipt {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .co-main {
+    padding-left: 11px;
+    padding-right: 11px;
+  }
+
+  .co-badges {
+    gap: 4px;
+  }
+
+  .co-badge svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .co-badge span {
+    font-size: 8px;
+  }
+
+  .co-h1 {
+    font-size: 32px;
+  }
+
+  .co-paybox {
+    padding: 20px 16px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .co-panel.is-on,
+  .co-paybox,
+  .co-scrim,
+  .co-pay,
+  .co-trace,
+  .co-trace li,
+  .co-layer,
+  .co-result.is-on .co-stamp,
+  .co-result.is-on .co-fail,
+  .co-paybox.is-shaking {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .co-result.is-on .co-stamp {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+
+  .co-result.is-on .co-fail {
+    opacity: 1;
+    transform: none;
+  }
+}

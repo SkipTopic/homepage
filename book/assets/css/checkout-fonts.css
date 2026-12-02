@@ -1,0 +1,90 @@
+/* ============================================================
+   结账台字体 · Payment typography
+   ------------------------------------------------------------
+   站主要求：支付页不要和书页同一套字体。查了常见支付页的做法：
+     · 支付宝设计规范列的是「微软雅黑 / 思源黑体 / 苹方 / 方正兰亭黑 /
+       FF DIN / Helvetica Neue」这类现代无衬线；
+     · Stripe / PayPal 的结账页默认也是 Helvetica / Arial / 系统 UI，
+       金额、订单号用等宽数字（tabular numerals）防止跳动；
+     · 中文支付页真正用 webfont 的很少，基本都是系统黑体栈。
+   最后选：
+     · 拉丁 + 数字：Inter（SIL OFL 1.1，GitHub: rsms/inter）—— 现代 UI /
+       金融产品常见，数字可切 tabular-nums；
+     · 等宽小字 / 金额 / 订单号：IBM Plex Mono（SIL OFL 1.1，
+       GitHub: IBM/plex）—— 账本 / 收据感；
+     · 中文：Noto Sans SC 子集（SIL OFL 1.1，Adobe / Google，
+       4,075 字：页面文案 + 站内电影/动漫/书/游戏/专辑标题 + GB2312 一级常用字）。
+       生僻的玩家输入会回退到系统黑体，不会掉字；字体文件名和 CSS 家族名
+       都避开了 Noto 的 Reserved Font Name 'Source'。
+   这些字体是从 Google Fonts 的 OFL 托管文件下载的；GitHub raw 在本机
+   网络里被拦，字体本身的版权 / 许可证与 GitHub 上的完全一致。
+   ============================================================ */
+
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/payment/inter-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/payment/ibm-plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/payment/ibm-plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/payment/ibm-plex-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans SC Pay";
+  src: url("../fonts/payment/noto-sans-sc-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans SC Pay";
+  src: url("../fonts/payment/noto-sans-sc-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 只覆盖结账页：别动书页 / 实验页的字体 */
+.co-page {
+  --font-ui: "Inter", "Noto Sans SC Pay", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-cn-display: "Inter", "Noto Sans SC Pay", "Noto Sans SC",
+    "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Helvetica Neue",
+    Arial, sans-serif;
+  --font-display: "Inter", "Noto Sans SC Pay", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-title: "Inter", "Noto Sans SC Pay", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-quote: "Inter", "Noto Sans SC Pay", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+  /* 中文标签会落到 Noto Sans SC Pay；数字 / 拉丁留在 IBM Plex Mono */
+  --font-mono: "IBM Plex Mono", "Noto Sans SC Pay", "Noto Sans SC",
+    "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "SFMono-Regular",
+    Consolas, "Liberation Mono", monospace;
+
+  font-variant-numeric: tabular-nums;
+}

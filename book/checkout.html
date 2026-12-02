@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta name="robots" content="noindex,nofollow" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf7f0" />
+    <title>结账台 · 支付方式 · 跳过话题</title>
+    <meta
+      name="description"
+      content="跳过话题的结账台：梦想、记忆、时间、快乐都能付，但撒旦不会收。"
+    />
+    <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261124a" />
+    <link rel="stylesheet" href="./assets/css/scheme.css?v=20261124a" />
+    <link rel="stylesheet" href="./assets/css/checkout-fonts.css?v=20261202type3" />
+    <link rel="stylesheet" href="./assets/css/checkout.css?v=20261202pay8" />
+  </head>
+  <body class="co-page">
+    <a class="co-skip" href="#pay-main">跳到支付表单</a>
+
+    <!-- 顶栏：照 Steam 结账页的信息层级，换成印刷品的样子 -->
+    <header class="co-top">
+      <div class="co-top-in">
+        <a class="co-back" href="./index.html" aria-label="回到书页" title="回到书页">←</a>
+
+        <a class="co-brand" href="./index.html">
+          <span class="co-brand-cn">跳过话题</span>
+          <span class="co-brand-en">SKIP TOPIC · CHECKOUT</span>
+        </a>
+
+        <ol class="co-steps" aria-label="结账步骤">
+          <li class="is-on"><i>01</i><b>支付信息</b></li>
+          <li><i>02</i><b>复核 + 购买</b></li>
+        </ol>
+
+        <span class="co-shop">商店 · 结账台</span>
+      </div>
+    </header>
+
+    <main class="co-main" id="pay-main">
+      <header class="co-intro">
+        <p class="co-kicker">PAYMENT · 结账台</p>
+        <h1 class="co-h1" data-ghost="支付方式">支付方式</h1>
+        <p class="co-lede">
+          请选择一种支付方式。这里不收钱——本店只收梦想、记忆、时间与快乐。它们都不找零。
+        </p>
+      </header>
+
+      <div class="co-grid">
+        <!-- 左：支付方式 + 表单 -->
+        <section class="co-card co-form" aria-labelledby="form-title">
+          <div class="co-form-head">
+            <span class="co-no" aria-hidden="true">01</span>
+            <div class="co-form-headtext">
+              <p class="co-eyebrow">PAYMENT METHOD</p>
+              <h2 id="form-title">请选择一种支付方式。</h2>
+            </div>
+            <span class="co-order-mini" id="order-mini">订单 0 件 · ¥0</span>
+          </div>
+
+          <div class="co-field co-field-select">
+            <label class="co-label" for="method">支付方式</label>
+            <div class="co-select">
+              <select id="method" name="method">
+                <option value="dream">梦想支付</option>
+                <option value="memory">记忆支付</option>
+                <option value="time">时间支付</option>
+                <option value="joy">快乐支付</option>
+                <option value="pain">痛苦支付</option>
+              </select>
+              <svg class="co-select-arrow" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M3 5.5 7 9.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <p class="co-hint">
+              若你的账单地址不在中国（大陆），那也不影响——本店不寄任何东西。
+            </p>
+          </div>
+
+          <!-- 01 梦想支付 -->
+          <section class="co-panel is-on" data-panel="dream" aria-labelledby="dream-h">
+            <p class="co-panel-kicker">DREAM · 01</p>
+            <h3 class="co-panel-h" id="dream-h">把一件还没发生的事押在这里</h3>
+            <p class="co-panel-sub">
+              它会被称重、估价，然后原样退回。写什么都行，写得越具体，越像真的。
+            </p>
+
+            <div class="co-field">
+              <label class="co-label" for="dream-text">你的梦想</label>
+              <textarea
+                id="dream-text"
+                rows="4"
+                placeholder="例如：去一次冰岛，看极光落在雪地上，回来的时候还是同一个人。"
+              ></textarea>
+            </div>
+
+            <p class="co-note">任何文字都可以。“没有梦想”也算一种梦想。</p>
+
+            <div class="co-readout">
+              <span>梦想估值</span>
+              <b id="dream-value">¥0</b>
+              <em>不找零</em>
+            </div>
+          </section>
+
+          <!-- 02 记忆支付 -->
+          <section class="co-panel" data-panel="memory" aria-labelledby="memory-h">
+            <p class="co-panel-kicker">MEMORY · 02</p>
+            <h3 class="co-panel-h" id="memory-h">选一段记忆，像刷卡一样划过去</h3>
+            <p class="co-panel-sub">
+              额度由它有多清晰决定，不看你当时有多难过。时间要真，情节要细。
+            </p>
+
+            <div class="co-memcard" aria-hidden="true">
+              <div class="co-memcard-top">
+                <span>MEMORY CARD</span>
+                <span>海马体 · 发行</span>
+              </div>
+              <span class="co-memcard-chip"></span>
+              <p class="co-memcard-no" id="mem-no">0000 0000 0000 0000</p>
+              <div class="co-memcard-foot">
+                <span>持卡人 · 你</span>
+                <span>有效期限 · 记得的时候</span>
+              </div>
+            </div>
+
+            <div class="co-grid2">
+              <div class="co-field">
+                <label class="co-label" for="mem-start">记忆起始</label>
+                <input id="mem-start" type="datetime-local" />
+              </div>
+              <div class="co-field">
+                <label class="co-label" for="mem-end">记忆结束</label>
+                <input id="mem-end" type="datetime-local" />
+              </div>
+            </div>
+
+            <div class="co-field">
+              <label class="co-label" for="mem-text">当时发生了什么</label>
+              <textarea
+                id="mem-text"
+                rows="4"
+                placeholder="尽量具体：天气、气味、谁站在你左边、你手里拿着什么。"
+              ></textarea>
+            </div>
+
+            <div class="co-field">
+              <label class="co-label" for="mem-region">这段记忆记在大脑的哪个区</label>
+              <div class="co-select">
+                <select id="mem-region">
+                  <option value="hippo">海马体 · 时间、地点、经过（情景记忆）</option>
+                  <option value="parahippo">海马旁回 / 内侧颞叶 · 编码「是什么」</option>
+                  <option value="amygdala">杏仁核 · 当时的情绪（怕、怒、心动）</option>
+                  <option value="pfc">前额叶 · 把记忆调出来、按顺序摆好</option>
+                  <option value="temporal">颞叶新皮层 · 事实、名字、语义</option>
+                  <option value="striatum">小脑 / 纹状体 · 身体记住的动作</option>
+                  <option value="whole" selected>说不清 · 大概整颗脑袋都参与了</option>
+                </select>
+                <svg class="co-select-arrow" viewBox="0 0 14 14" aria-hidden="true">
+                  <path d="M3 5.5 7 9.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+
+            <p class="co-note">分区只是说法。一段记忆从来不是一个抽屉。</p>
+          </section>
+
+          <!-- 03 时间支付 -->
+          <section class="co-panel" data-panel="time" aria-labelledby="time-title">
+            <p class="co-panel-kicker">TIME · 03</p>
+            <h3 class="co-panel-h" id="time-title">用你剩下的时间买单</h3>
+            <p class="co-panel-sub">
+              按本店历法：1 年 = 365 天，1 月 = 30 天。零头不退，也不折现。
+            </p>
+
+            <div class="co-field">
+              <span class="co-label" id="time-label">要支付多久</span>
+              <div class="co-time" role="group" aria-labelledby="time-label">
+                <label><input id="time-y" type="number" inputmode="numeric" min="0" max="999" placeholder="0" /><span>年</span></label>
+                <label><input id="time-mo" type="number" inputmode="numeric" min="0" max="999" placeholder="0" /><span>月</span></label>
+                <label><input id="time-d" type="number" inputmode="numeric" min="0" max="999" placeholder="0" /><span>日</span></label>
+                <label><input id="time-h" type="number" inputmode="numeric" min="0" max="999" placeholder="0" /><span>时</span></label>
+                <label><input id="time-mi" type="number" inputmode="numeric" min="0" max="999" placeholder="0" /><span>分</span></label>
+              </div>
+            </div>
+
+            <div class="co-readout" aria-live="polite">
+              <span>折合</span>
+              <b id="time-readout">还什么都没付</b>
+            </div>
+
+            <p class="co-note">可以全填 0。撒旦也会摇头，只是摇得轻一点。</p>
+          </section>
+
+          <!-- 04 快乐支付 -->
+          <section class="co-panel" data-panel="joy" aria-labelledby="joy-h">
+            <p class="co-panel-kicker">JOY · 04</p>
+            <h3 class="co-panel-h" id="joy-h">拿一件高兴过的事来付</h3>
+            <p class="co-panel-sub">
+              日期要真。利息按你当时笑得多响来算，不按现在还记得多少。
+            </p>
+
+            <div class="co-field">
+              <label class="co-label" for="joy-date">哪一天</label>
+              <input id="joy-date" type="date" />
+            </div>
+
+            <div class="co-field">
+              <label class="co-label" for="joy-text">发生了什么快乐的事情</label>
+              <textarea
+                id="joy-text"
+                rows="4"
+                placeholder="例如：六月的一个傍晚，在路边吃西瓜，汁水滴到鞋上，谁也没有生气。"
+              ></textarea>
+            </div>
+
+            <p class="co-note">越具体越好：吃了什么，谁先笑的，后来有没有再提起。</p>
+          </section>
+
+          <!-- 05 痛苦支付 -->
+          <section class="co-panel" data-panel="pain" aria-labelledby="pain-h">
+            <p class="co-panel-kicker">PAIN · 05</p>
+            <h3 class="co-panel-h" id="pain-h">这一种，本店暂时不收</h3>
+            <div class="co-pain">
+              <p>你似乎没有痛苦的事情</p>
+              <small>PAIN ACCOUNT · BALANCE ¥0 · 支付按钮已变灰</small>
+            </div>
+            <p class="co-note">这个按钮不是坏了，是被拿走了。</p>
+          </section>
+
+          <p class="co-check">
+            下订单之前，您有机会检查您的订单。<a href="#receipt">看看账单</a>
+          </p>
+
+          <div class="co-pay-row">
+            <p class="co-pay-note" id="pay-note">按下支付，账单会送到一个不太愿意收的地方。</p>
+            <button class="co-pay" id="pay" type="button" disabled>
+              <span class="co-pay-label" id="pay-label">支付</span>
+              <b class="co-pay-amount" id="pay-amount">¥0</b>
+              <span class="co-pay-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 右：可接受的支付方式 + 小票 -->
+        <aside class="co-side">
+          <section class="co-card co-accept" aria-labelledby="accept-h">
+            <div class="co-side-head">
+              <h2 id="accept-h">支付方式</h2>
+              <span class="co-no co-no-sm" aria-hidden="true">02</span>
+            </div>
+            <p class="co-accept-lede">我们接受以下安全支付方式：</p>
+
+            <ul class="co-badges">
+              <li class="co-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M16 3.6a8.6 8.6 0 1 0 4.8 15.2A7 7 0 0 1 16 3.6Z" />
+                  <path d="M6.4 5.4v3M4.9 6.9h3" />
+                </svg>
+                <span>梦想</span>
+              </li>
+              <li class="co-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20c4.2 0 7.6-3.3 7.6-7.4C19.6 8.2 16.2 4 12 4S4.4 8.2 4.4 12.6C4.4 16.7 7.8 20 12 20Z" />
+                  <path d="M12 16.2c2.2 0 4-1.6 4-3.7S14.2 8.8 12 8.8 8 10.4 8 12.5c0 1.1.9 2 2 2 .8 0 1.5-.6 1.5-1.4" />
+                </svg>
+                <span>记忆</span>
+              </li>
+              <li class="co-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 3h10M7 21h10" />
+                  <path d="M8.4 3c0 4.2 7.2 5.1 7.2 9s-7.2 4.8-7.2 9M15.6 3c0 4.2-7.2 5.1-7.2 9s7.2 4.8 7.2 9" />
+                </svg>
+                <span>时间</span>
+              </li>
+              <li class="co-badge">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
+                </svg>
+                <span>快乐</span>
+              </li>
+              <li class="co-badge is-off">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 20.2S4.6 15.6 4.6 10.6A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.4 3c0 5-7.4 9.6-7.4 9.6Z" />
+                  <path d="m12 8.4-2.2 3.2h4.4L12 14.8v2" />
+                </svg>
+                <span>痛苦</span>
+              </li>
+            </ul>
+
+            <p class="co-accept-foot">每一种都会被认真受理，然后被拒绝。</p>
+          </section>
+
+          <section class="co-card co-receipt" id="receipt" aria-labelledby="receipt-h">
+            <div class="co-receipt-head">
+              <h2 id="receipt-h">订单</h2>
+              <span class="co-order-no" id="order-no">NO. —</span>
+            </div>
+
+            <ul class="co-items" id="co-items">
+              <li class="co-empty">正在清点…</li>
+            </ul>
+
+            <div class="co-sums">
+              <p class="co-sum-row"><span>小计</span><b id="sum-sub">¥0</b></p>
+              <p class="co-sum-row"><span>税（梦想 / 记忆 / 时间）</span><b>¥0</b></p>
+              <p class="co-sum-total"><span>合计</span><b id="sum-total">¥0</b></p>
+            </div>
+
+            <p class="co-receipt-note">
+              不发货，不退款。游戏价取自 Steam 国区；电影 / 动漫带「估价」的是未核实碟价。
+            </p>
+            <div class="co-barcode" aria-hidden="true"></div>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="co-foot">
+        <p>本结账台是假的。东西是真的，但这里不收。</p>
+        <a href="./index.html">← 回到书页</a>
+      </footer>
+    </main>
+
+    <!-- 支付动画：进度 → 拒付章 → 那句话 → 自动退回 -->
+    <div class="co-layer" id="layer" hidden>
+      <div class="co-scrim"></div>
+      <section
+        class="co-paybox"
+        id="paybox"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="paybox-title"
+        aria-describedby="paybox-desc"
+        tabindex="-1"
+      >
+        <p class="co-paybox-kicker" id="paybox-kicker">PAYMENT IN PROGRESS</p>
+        <h2 class="co-paybox-title" id="paybox-title">正在支付</h2>
+        <p class="co-paybox-amount" id="paybox-amount">¥0</p>
+        <p class="co-paybox-via" id="paybox-via">梦想支付</p>
+
+        <ol class="co-trace" id="trace"></ol>
+        <div class="co-bar" aria-hidden="true"><i id="bar"></i></div>
+
+        <div class="co-result" id="result" hidden aria-live="polite">
+          <div class="co-stamp" aria-hidden="true">
+            <span>拒付</span>
+            <em>DECLINED</em>
+          </div>
+          <p class="co-fail" id="paybox-desc">撒旦对你摇了摇头，<br />似乎并不希望你这样。</p>
+          <dl class="co-facts">
+            <div><dt>失败原因</dt><dd>不希望这样</dd></div>
+            <div><dt>已扣金额</dt><dd>¥0</dd></div>
+            <div><dt>订单状态</dt><dd>仍在原处</dd></div>
+          </dl>
+          <p class="co-count">没有扣走任何东西。<span id="count">6</span> 秒后回到书页。</p>
+          <button class="co-return" id="return" type="button">现在回去</button>
+        </div>
+      </section>
+    </div>
+
+    <noscript>
+      <p class="co-noscript">这个结账台需要 JavaScript 才能假装收钱。</p>
+    </noscript>
+
+    <script src="./assets/js/checkout.js?v=20261202pay7"></script>
+  </body>
+</html>

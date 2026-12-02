@@ -10,7 +10,8 @@
              同一本每次刷新都是同一个价，不会跳。
      · 电影  蓝光 / 数字版档位。
      · 动漫  按集数折成蓝光卷（约 4 话一卷，单卷 ¥398），剧场版单张 ¥498，
-             封顶 ¥2,998 —— 日本蓝光本来就是这个量级。
+             封顶 ¥2,998 —— 这是**旧的估价**，只在 prices-media.js 没有该条目的
+             蓝光实价时兜底，页面上会标「估价」。
 
    重抓游戏价：`node tools/fetch-steam-prices.js`（读 games-data.js 里的 appid，
    逐个请求 Steam 国区，约两分钟，会重写 prices-games.js）。
@@ -22,6 +23,26 @@
   var GAME_PRICES = window.GAME_PRICES || {};
   var BOOK_PRICES = window.BOOK_PRICES || {};
   var ALBUM_PRICES = window.ALBUM_PRICES || {};
+  /* 电影 / 动漫：2026-12-02 起逐部查过蓝光实价的，走 prices-media.js；
+     没查到的仍退回下面的旧档位，但会带 estimated: true（详情页标「估价」）。 */
+  var MEDIA_PRICES = window.MEDIA_PRICES || {};
+
+  function mediaPrice(type, item) {
+    var hit = MEDIA_PRICES[type + ":" + (item.no || "")];
+    if (!hit || !(hit.price > 0)) return null;
+    return {
+      price: Math.round(hit.price),
+      was: null,
+      free: false,
+      verified: true,
+      estimated: false,
+      condition: hit.condition || "new",
+      edition: hit.edition || (type === "anime" ? "蓝光套装" : "蓝光普通版"),
+      src: hit.src || "",
+      note: hit.note || "",
+      checked: hit.checked || ""
+    };
+  }
 
   /* 专辑的网易云 id：价格表和购物车主键都用它 */
   function albumId(url) {
@@ -135,11 +156,29 @@
     }
 
     if (type === "movie") {
-      return { price: pick(LADDER.movie, seed), was: null, free: false, sale: null };
+      var mv = mediaPrice("movie", item);
+      if (mv) return mv;
+      return {
+        price: pick(LADDER.movie, seed),
+        was: null,
+        free: false,
+        sale: null,
+        estimated: true,
+        edition: "蓝光普通版"
+      };
     }
 
     if (type === "anime") {
-      return { price: animePrice(item), was: null, free: false, sale: null };
+      var av = mediaPrice("anime", item);
+      if (av) return av;
+      return {
+        price: animePrice(item),
+        was: null,
+        free: false,
+        sale: null,
+        estimated: true,
+        edition: "蓝光套装"
+      };
     }
 
     if (type === "album") {

@@ -240,7 +240,20 @@
     if (pr) {
       var priceLine = el("p", "price-tag");
       priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
-      priceLine.appendChild(el("em", null, "蓝光参考价"));
+      var tag = pr.estimated
+        ? "蓝光参考价 · 估价"
+        : (pr.edition || "蓝光普通版") +
+          (/绝版|OOP/i.test(pr.note || "") && !/限量/.test(pr.edition || "") ? " · 绝版" : "") +
+          " · " +
+          (pr.condition === "used" ? "二手" : "全新");
+      var tagEl = el("em", null, tag);
+      if (pr.estimated) {
+        priceLine.classList.add("is-est");
+        tagEl.title = "没查到可靠的全新蓝光价，沿用的是旧参考价。";
+      } else if (pr.note) {
+        tagEl.title = pr.note + (pr.src ? " · " + pr.src : "");
+      }
+      priceLine.appendChild(tagEl);
       body.appendChild(priceLine);
     }
     if (m.review) {
@@ -296,6 +309,7 @@
             sub: ["电影", m.year, (m.genres || []).slice(0, 2).join(" / ")].filter(Boolean).join(" · "),
             cover: m.poster ? src(m.poster) : "",
             price: pr ? pr.price : 0,
+            est: pr ? !!pr.estimated : false,
             was: pr ? pr.was : null
           }, pimg);
           closeModal();

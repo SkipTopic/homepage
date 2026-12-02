@@ -8,7 +8,9 @@
      1. 只存在内存里，绝不落 localStorage —— 刷新页面就清空，
         消失的东西自己回到墙上。
      2. 每样一件，没有数量加减；从购物车里移除，它立刻回墙上。
-     3. 还没做购买：底部只显示件数，「去结算」是禁用的占位。
+     3. 2026-12-02 起「去结算」能用了：有东西时启用，订单压进
+        checkout.html 的网址 hash 里带过去（仍然不写任何浏览器存储），
+        支付页负责假装收款、然后一定失败。
 
    给四面墙用的接口：
      window.CART.has(key)   / add(item) / remove(key) / clear() / count()
@@ -29,12 +31,56 @@
   var sheet = null;
   var listBox = null;
   var sumBox = null;
+  var goBtn = null;
 
   function el(t, c, x) {
     var n = document.createElement(t);
     if (c) n.className = c;
     if (x != null) n.textContent = x;
     return n;
+  }
+
+  /* ---------- 去结账：订单塞进网址，不写任何浏览器存储 ----------
+     站主 2026-12-02 定的：结账页是独立页面，购物车数据放 hash 里带过去。
+     localStorage / sessionStorage 一个都不碰，刷新还是原来的规矩。
+     封面在 DOM 里可能是 http://host/book/... 的绝对地址，这里去掉 origin
+     换成站内路径，本地换端口预览时 checkout 那边的图也不会全碎。 */
+  function b64url(str) {
+    var bin = "";
+    if (window.TextEncoder) {
+      var bytes = new TextEncoder().encode(str);
+      for (var i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+    } else {
+      bin = unescape(encodeURIComponent(str));
+    }
+    return window.btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function coverPath(src) {
+    if (!src) return "";
+    try {
+      var u = new URL(src, window.location.href);
+      if (u.origin === window.location.origin) return u.pathname + u.search;
+      if (u.protocol === "file:" && window.location.protocol === "file:") return u.pathname;
+    } catch (e) {
+      /* 没有 URL 构造函数就原样带，至少不会把地址弄丢 */
+    }
+    return src;
+  }
+
+  function checkoutHref() {
+    var payload = items.map(function (it) {
+      return {
+        t: it.type || "",
+        n: it.title || "",
+        s: it.sub || "",
+        c: coverPath(it.cover),
+        p: Number(it.price) || 0,
+        w: Number(it.was) || 0,
+        e: !!it.est
+      };
+    });
+    return "./checkout.html#order=" + b64url(JSON.stringify(payload));
   }
 
   /* ---- 主键：四面墙各自拼，购物车只认字符串 ---- */
@@ -201,11 +247,17 @@
     var go = el("button", "cart-go", "去结算");
     go.type = "button";
     go.disabled = true;
-    go.title = "购买功能还没做";
+    go.title = "购物车是空的";
+    go.addEventListener("click", function () {
+      if (!items.length) return;
+      close();
+      window.location.href = checkoutHref();
+    });
+    goBtn = go;
     foot.appendChild(sumBox);
     foot.appendChild(go);
 
-    var note = el("p", "cart-note", "游戏价取自 Steam 国区，其余为参考价。");
+    var note = el("p", "cart-note", "游戏价取自 Steam 国区；电影 / 动漫实价为 2026-12-02 的挂牌价（不含运费），带「估价」的是没查到可靠碟价的旧参考价。");
 
     sheet.appendChild(head);
     sheet.appendChild(body);
@@ -244,6 +296,11 @@
     if (P && it.was && it.was > it.price) {
       price.appendChild(el("s", null, P.fmt(it.was)));
     }
+    if (it.est) {
+      var est = el("em", "cart-est", "估价");
+      est.title = "没查到可靠的全新蓝光价，沿用的是旧参考价。";
+      price.appendChild(est);
+    }
     r.appendChild(price);
 
     var del = el("button", "cart-del", "移除");
@@ -279,6 +336,11 @@
     }
     var clr = sheet.querySelector(".cart-clear");
     if (clr) clr.disabled = !items.length;
+
+    if (goBtn) {
+      goBtn.disabled = !items.length;
+      goBtn.title = items.length ? "去结账台" : "购物车是空的";
+    }
   }
 
   function paintBadge() {

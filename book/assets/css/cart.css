@@ -305,6 +305,17 @@
   color: var(--muted, #6e6657);
 }
 
+.cart-est {
+  margin-top: 1px;
+  padding: 0 3px;
+  border: 1px solid rgba(161, 22, 113, 0.32);
+  color: #a11671;
+  font-style: normal;
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+}
+
 /* 价格说明，夹在列表和底部条之间 */
 .cart-note {
   margin: 0;
@@ -443,6 +454,7 @@
 
 .price-tag {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   margin: 4px 0 8px;
@@ -467,6 +479,12 @@
   font-size: 10px;
   letter-spacing: 0.04em;
   color: rgba(20, 17, 15, 0.42);
+}
+
+/* 没查到可靠碟价、沿用旧参考价的条目：把「估价」两个字标出来 */
+.price-tag.is-est em {
+  color: #a11671;
+  border-bottom: 1px dashed rgba(161, 22, 113, 0.45);
 }
 
 /* 游戏墙顶上那句「现在打不打折」 */
