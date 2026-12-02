@@ -74,8 +74,6 @@
     ORDER = shuffle(DATA);
     var frag = document.createDocumentFragment();
     frag.appendChild(crumb(opts.onBack));
-    frag.appendChild(el("p", "afl-lede",
-      "看完还想再看一遍的 " + DATA.length + " 部。国漫、日漫、美漫混在一面墙上，点一张看简介和豆瓣条目。"));
 
     var shelf = el("div", "afl-shelf");
     var rail = el("div", "afl-rail");

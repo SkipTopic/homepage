@@ -97,11 +97,6 @@
     opts = opts || {};
     var frag = document.createDocumentFragment();
     frag.appendChild(crumb(opts.onBack));
-    frag.appendChild(el(
-      "p", "aw-lede",
-      "听过的 " + ALBUMS.length + " 张专辑。封面压到 400px 以内、每次先铺 60 张；点一张看发行信息和你收藏的那几首，" +
-      "按年代筛，搜索可以查专辑名、歌手和歌名。"
-    ));
 
     var shelf = el("div", "aw-shelf");
     var rail = el("div", "aw-rail");

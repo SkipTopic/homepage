@@ -251,33 +251,31 @@
 
   function hub() {
     var frag = document.createDocumentFragment();
-    frag.appendChild(el("p", "ial-lede", "先去哪一间？四扇门都在这层。"));
+    frag.appendChild(el("p", "ial-lede", "先去哪一间？都在这一层。"));
     var rows = el("div", "ial-rows");
     var ENTRIES = [
-      { v: "shelf", no: "01", name: "图书馆书架", note: "分三格：纯漫画、文学、小说。左边筛，右边墙。", n: totalBooks() + " 本" },
-      { v: "games", no: "02", name: "游戏", note: "别人做的游戏，玩过的都在这面墙上。", n: LIB.length + " 款" },
-      { v: "films", no: "03", name: "影像", note: "电影、动画、短片。海报已搬上墙，点一张看资料卡。", n: MOVIE.length + " 部" },
-      { v: "albums", no: "04", name: "音乐", note: "喜欢的歌按专辑归了堆。封面在墙上，点一张看是哪几首。", n: ALBUM.length + " 张" }
+      { v: "shelf", no: "01", name: "图书馆书架", n: totalBooks() + " 本" },
+      { v: "games", no: "02", name: "游戏", n: LIB.length + " 款" },
+      { v: "films", no: "03", name: "影像", n: MOVIE.length + " 部" },
+      { v: "albums", no: "04", name: "音乐", n: ALBUM.length + " 张" }
     ];
     /* 05 股票，FX，久留美和我：只有加载了 stocks.js 的页面才有（别的实验页不引，就不会多出这一行） */
     if (window.STOCKS) {
-      ENTRIES.push({ v: "stocks", no: "05", name: "股票，FX，久留美和我", note: "三类：我自己看好的 7 样（含黄金、白银）、别人看好的 13 笔、FX 战士久留美 3 对。都有折线、K 线和区间。", n: "7 + 13 + 3" });
+      ENTRIES.push({ v: "stocks", no: "05", name: "股票，FX，久留美和我", n: "7 + 13 + 3" });
     }
     /* 06 动漫 / 07 关注：同理，页面引了各自的墙才有（2026-11-30 站主加的） */
     if (window.ANIME_WALL) {
-      ENTRIES.push({ v: "anime", no: "06", name: "动漫", note: "看完还想再看一遍的动画。国漫、日漫、美漫都在墙上。", n: window.ANIME_WALL.count + " 部" });
+      ENTRIES.push({ v: "anime", no: "06", name: "动漫", n: window.ANIME_WALL.count + " 部" });
     }
     if (window.FOLLOW_WALL) {
-      ENTRIES.push({ v: "follow", no: "07", name: "关注", note: "B 站 UP 主和小红书博主。视频点一下就地播，每次进来顺序都不一样。", n: window.FOLLOW_WALL.count + " 位" });
+      ENTRIES.push({ v: "follow", no: "07", name: "关注", n: window.FOLLOW_WALL.count + " 位" });
     }
     ENTRIES.forEach(function (s) {
       var b = el("button", "ial-row");
       b.type = "button";
       b.appendChild(el("span", "ial-no", s.no));
       var m = el("span", "ial-main");
-      /* 名字长的（「股票，FX，久留美和我」）降一档字号，不然窄屏上折两行压住说明 */
-      m.appendChild(el("b", s.name.length > 9 ? "is-long" : null, s.name));
-      m.appendChild(el("span", null, s.note));
+      m.appendChild(el("b", null, s.name));
       b.appendChild(m);
       b.appendChild(el("span", "ial-go", s.n + " →"));
       b.addEventListener("click", function () { render(s.v); });
@@ -698,17 +696,6 @@ LIB.forEach(function (g) { (g.g || []).forEach(function (x) { m[x] = (m[x] || 0)
     GAME_ORDER = shuffleList(LIB);
     var frag = document.createDocumentFragment();
     frag.appendChild(crumb("游戏"));
-
-    /* 价格说明：今天在不在 Steam 四季特卖里，直接写在墙上，省得以为标错价 */
-    if (window.PRICES) {
-      var sale = window.PRICES.sale();
-      var next = window.PRICES.nextSale();
-      var tip = sale
-        ? "Steam " + sale.name + "进行中（" + sale.from + " 至 " + sale.to + "）：详情页标的是促销价，原价划一道线。"
-        : "Steam 现在不在四季特卖里，详情页一律标原价" +
-          (next ? "；下一场是" + next.name + "，从 " + next.from + " 开始。" : "。");
-      frag.appendChild(el("p", "price-sale-note", tip));
-    }
 
     var wrap = el("div", "ial-shelf");
 

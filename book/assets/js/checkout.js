@@ -213,7 +213,7 @@
       back.href = "./index.html";
       back.textContent = "回去挑点东西";
       empty.appendChild(back);
-      empty.appendChild(document.createTextNode("，或者空手也可以。"));
+      empty.appendChild(document.createTextNode("，挑好了回来，这一单随时能结。"));
       listBox.appendChild(empty);
     } else {
       items.forEach(function (it) {
@@ -243,17 +243,17 @@
     pay.classList.toggle("is-dead", pain);
 
     if (pain) {
-      payNote.textContent = "换一种方式吧，结局大概也一样。";
-      pay.setAttribute("aria-label", "支付不可用：你似乎没有痛苦的事情");
+      payNote.textContent = "换一种付法吧，这一格今天真的满了。";
+      pay.setAttribute("aria-label", "今日痛苦额度已满，换一种支付方式");
     } else if (empty) {
       payNote.textContent = "购物车是空的，先回书页挑点东西。";
       pay.setAttribute("aria-label", "没有可支付的，购物车是空的");
     } else {
-      payNote.textContent = "按下支付，账单会送到一个不太愿意收的地方。";
+      payNote.textContent = "按下支付，这一单就归你了。";
       pay.removeAttribute("aria-label");
     }
 
-    payLabel.textContent = empty ? "没有可支付的" : "支付";
+    payLabel.textContent = pain ? "今日已满额" : empty ? "没有可支付的" : "立即支付";
   }
 
   function setMethod(next) {
@@ -363,8 +363,8 @@
       "正在核对订单 " + code,
       "正在确认你还醒着",
       conf.mid,
-      "正在把账单递给撒旦",
-      "等待一个摇头"
+      "正在为你锁定这一单",
+      "马上就好"
     ];
     var lis = buildTrace(steps);
 

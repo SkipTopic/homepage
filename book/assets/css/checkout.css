@@ -23,12 +23,23 @@ html {
 }
 
 body.co-page {
+  /* 2026-12-02 晚 · 配色对齐参考图：
+     白纸底 --paper / 深蓝墨 --ink / 珊瑚红 --ink1（主按钮、强调）
+     薄荷绿 --ink2（成功色、鬼影）/ 深绿 --ink2-deep（小字强调） */
+  --ink: #1b2a37;
+  --ink1: #f46c5e;
+  --ink2: #2cab98;
+  --ink2-deep: #1e8c7c;
+  --paper: #ffffff;
+  --muted: #5a6b7b;
+  --ink1-rgb: 27, 42, 55;
+
   margin: 0;
   min-height: 100vh;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   background:
-    radial-gradient(circle, rgba(var(--ink1-rgb), 0.055) 1.1px, transparent 1.4px) 0 0 / 12px 12px,
-    linear-gradient(180deg, #fbf8f0 0%, #f5f1e5 100%);
+    radial-gradient(circle, rgba(var(--ink1-rgb), 0.04) 1.1px, transparent 1.4px) 0 0 / 12px 12px,
+    #f8f8f8;
   background-attachment: fixed;
   font-family: var(--font-ui, system-ui, sans-serif);
   font-size: 15px;
@@ -42,12 +53,12 @@ body.is-paying {
 }
 
 ::selection {
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
+  background: var(--ink, #1b2a37);
+  color: var(--paper, #ffffff);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink1, #1d3fa0);
+  outline: 2px solid var(--ink1, #f46c5e);
   outline-offset: 3px;
 }
 
@@ -69,8 +80,8 @@ textarea {
   top: -70px;
   z-index: 500;
   padding: 8px 14px;
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
+  background: var(--ink, #1b2a37);
+  color: var(--paper, #ffffff);
   font-family: var(--font-mono, monospace);
   font-size: 11px;
   text-decoration: none;
@@ -89,8 +100,8 @@ textarea {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(250, 247, 240, 0.93);
-  border-bottom: 2px solid var(--ink, #14110f);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid rgba(27, 42, 55, 0.12);
   -webkit-backdrop-filter: blur(8px) saturate(1.2);
   backdrop-filter: blur(8px) saturate(1.2);
 }
@@ -111,8 +122,8 @@ textarea {
   flex: 0 0 auto;
   width: 34px;
   height: 34px;
-  border: 1.5px solid var(--ink, #14110f);
-  color: var(--ink, #14110f);
+  border: 1.5px solid var(--ink, #1b2a37);
+  color: var(--ink, #1b2a37);
   font-size: 17px;
   line-height: 1;
   text-decoration: none;
@@ -120,8 +131,8 @@ textarea {
 }
 
 .co-back:hover {
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
+  background: var(--ink, #1b2a37);
+  color: var(--paper, #ffffff);
   transform: translate(-1px, -1px);
 }
 
@@ -139,7 +150,7 @@ textarea {
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: 0.04em;
-  color: var(--ink1, #1d3fa0);
+  color: var(--ink, #1b2a37);
 }
 
 .co-brand-en {
@@ -147,7 +158,7 @@ textarea {
   font-size: 8px;
   line-height: 1.2;
   letter-spacing: 0.22em;
-  color: var(--muted, #6e6657);
+  color: var(--muted, #5a6b7b);
   white-space: nowrap;
 }
 
@@ -169,19 +180,19 @@ textarea {
   font-size: 10.5px;
   line-height: 1.4;
   letter-spacing: 0.06em;
-  color: rgba(20, 17, 15, 0.38);
+  color: rgba(27, 42, 55, 0.38);
   white-space: nowrap;
 }
 
 .co-steps li + li {
-  border-left: 1px solid rgba(20, 17, 15, 0.18);
+  border-left: 1px solid rgba(27, 42, 55, 0.18);
 }
 
 .co-steps i {
   font-style: normal;
   font-size: 8.5px;
   letter-spacing: 0.12em;
-  color: rgba(20, 17, 15, 0.32);
+  color: rgba(27, 42, 55, 0.32);
 }
 
 .co-steps b {
@@ -189,22 +200,22 @@ textarea {
 }
 
 .co-steps .is-on {
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
 }
 
 .co-steps .is-on i {
-  color: var(--ink1, #1d3fa0);
+  color: var(--ink1, #f46c5e);
 }
 
 .co-steps .is-on b {
-  box-shadow: 0 2px 0 var(--ink1, #1d3fa0);
+  box-shadow: 0 2px 0 var(--ink1, #f46c5e);
 }
 
 .co-shop {
   flex: 0 0 auto;
   padding: 4px 9px;
-  border: 1px solid rgba(20, 17, 15, 0.28);
-  color: var(--muted, #6e6657);
+  border: 1px solid rgba(27, 42, 55, 0.28);
+  color: var(--muted, #5a6b7b);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   letter-spacing: 0.16em;
@@ -226,7 +237,7 @@ textarea {
   font-family: var(--font-mono, monospace);
   font-size: 9.5px;
   letter-spacing: 0.34em;
-  color: var(--ink2-deep, #006a70);
+  color: var(--ink2-deep, #1e8c7c);
 }
 
 .co-h1 {
@@ -238,7 +249,7 @@ textarea {
   font-weight: 600;
   line-height: 1.12;
   letter-spacing: 0.02em;
-  color: var(--ink1, #1d3fa0);
+  color: var(--ink, #1b2a37);
 }
 
 .co-h1::before {
@@ -247,16 +258,19 @@ textarea {
   left: 0.036em;
   top: 0.034em;
   z-index: -1;
-  color: var(--ink2, #00838a);
+  color: var(--ink2, #2cab98);
   opacity: 0.3;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .co-lede {
-  max-width: 640px;
+  max-width: 720px;
   margin: 0 0 clamp(22px, 3.4vw, 34px);
-  color: rgba(20, 17, 15, 0.62);
+  padding: 12px 16px;
+  border-left: 4px solid var(--ink2, #2cab98);
+  background: #e4f9f4;
+  color: #33475a;
   font-size: 13.5px;
   line-height: 1.95;
   letter-spacing: 0.02em;
@@ -271,9 +285,9 @@ textarea {
 
 .co-card {
   position: relative;
-  background: rgba(255, 253, 248, 0.92);
-  border: 2px solid var(--ink, #14110f);
-  box-shadow: 5px 5px 0 rgba(20, 17, 15, 0.13);
+  background: #ffffff;
+  border: 2px solid var(--ink, #1b2a37);
+  box-shadow: 5px 5px 0 rgba(27, 42, 55, 0.13);
 }
 
 /* ============================================================
@@ -290,7 +304,7 @@ textarea {
   flex-wrap: wrap;
   gap: 14px;
   padding-bottom: 18px;
-  border-bottom: 1.5px solid var(--ink, #14110f);
+  border-bottom: 1.5px solid var(--ink, #1b2a37);
 }
 
 .co-no {
@@ -300,12 +314,12 @@ textarea {
   width: 32px;
   height: 32px;
   margin-top: 2px;
-  background: var(--ink1, #1d3fa0);
-  color: #fbf8ee;
+  background: var(--ink1, #f46c5e);
+  color: #ffffff;
   font-family: var(--font-mono, monospace);
   font-size: 10.5px;
   letter-spacing: 0.04em;
-  box-shadow: 3px 3px 0 var(--ink2, #00838a);
+  box-shadow: 3px 3px 0 var(--ink2, #2cab98);
 }
 
 .co-no-sm {
@@ -313,7 +327,7 @@ textarea {
   height: 26px;
   margin-top: 0;
   font-size: 9px;
-  box-shadow: 2px 2px 0 var(--ink2, #00838a);
+  box-shadow: 2px 2px 0 var(--ink2, #2cab98);
 }
 
 .co-form-headtext {
@@ -326,7 +340,7 @@ textarea {
   font-family: var(--font-mono, monospace);
   font-size: 8.5px;
   letter-spacing: 0.24em;
-  color: var(--muted, #6e6657);
+  color: var(--muted, #5a6b7b);
 }
 
 .co-form-head h2 {
@@ -342,8 +356,8 @@ textarea {
   align-self: center;
   margin-left: auto;
   padding: 4px 9px;
-  border: 1px dashed rgba(20, 17, 15, 0.35);
-  color: var(--muted, #6e6657);
+  border: 1px dashed rgba(27, 42, 55, 0.35);
+  color: var(--muted, #5a6b7b);
   font-family: var(--font-mono, monospace);
   font-size: 9.5px;
   line-height: 1.6;
@@ -366,12 +380,12 @@ textarea {
   font-size: 10px;
   line-height: 1.4;
   letter-spacing: 0.16em;
-  color: var(--muted, #6e6657);
+  color: var(--muted, #5a6b7b);
 }
 
 .co-hint {
   margin: 11px 0 0;
-  color: rgba(20, 17, 15, 0.46);
+  color: rgba(27, 42, 55, 0.46);
   font-size: 11.5px;
   line-height: 1.8;
 }
@@ -385,11 +399,11 @@ textarea {
   width: 100%;
   height: 48px;
   padding: 0 44px 0 13px;
-  border: 1.5px solid var(--ink, #14110f);
+  border: 1.5px solid var(--ink, #1b2a37);
   border-radius: 0;
-  background: #fffdf8;
-  box-shadow: inset 0 -2px 0 rgba(20, 17, 15, 0.06);
-  color: var(--ink, #14110f);
+  background: #ffffff;
+  box-shadow: inset 0 -2px 0 rgba(27, 42, 55, 0.06);
+  color: var(--ink, #1b2a37);
   font-size: 14.5px;
   letter-spacing: 0.03em;
   cursor: pointer;
@@ -408,14 +422,14 @@ textarea {
   width: 14px;
   height: 14px;
   transform: translateY(-50%);
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   pointer-events: none;
 }
 
 .co-select select:focus-visible {
   outline: none;
-  border-color: var(--ink1, #1d3fa0);
-  box-shadow: 0 0 0 3px rgba(29, 63, 160, 0.15);
+  border-color: var(--ink1, #f46c5e);
+  box-shadow: 0 0 0 3px rgba(244, 108, 94, 0.15);
 }
 
 /* ---- 五种支付方式的表单面板 ---- */
@@ -424,7 +438,7 @@ textarea {
   display: none;
   margin-top: 22px;
   padding-top: 20px;
-  border-top: 1px dashed rgba(20, 17, 15, 0.34);
+  border-top: 1px dashed rgba(27, 42, 55, 0.34);
 }
 
 .co-panel.is-on {
@@ -448,7 +462,7 @@ textarea {
   font-family: var(--font-mono, monospace);
   font-size: 8.5px;
   letter-spacing: 0.22em;
-  color: var(--ink2-deep, #006a70);
+  color: var(--ink2-deep, #1e8c7c);
 }
 
 .co-panel-h {
@@ -463,7 +477,7 @@ textarea {
 .co-panel-sub {
   max-width: 560px;
   margin: 0 0 4px;
-  color: rgba(20, 17, 15, 0.55);
+  color: rgba(27, 42, 55, 0.55);
   font-size: 12px;
   line-height: 1.85;
 }
@@ -476,10 +490,10 @@ textarea {
   display: block;
   width: 100%;
   padding: 11px 12px;
-  border: 1.5px solid rgba(20, 17, 15, 0.78);
+  border: 1.5px solid rgba(27, 42, 55, 0.78);
   border-radius: 0;
-  background: #fffdf8;
-  color: var(--ink, #14110f);
+  background: #ffffff;
+  color: var(--ink, #1b2a37);
   font-family: var(--font-ui, system-ui, sans-serif);
   font-size: 13.5px;
   line-height: 1.7;
@@ -501,7 +515,7 @@ textarea {
 
 .co-field input::placeholder,
 .co-field textarea::placeholder {
-  color: rgba(20, 17, 15, 0.32);
+  color: rgba(27, 42, 55, 0.32);
 }
 
 .co-field input[type="text"]:hover,
@@ -515,8 +529,8 @@ textarea {
 .co-field input:focus-visible,
 .co-field textarea:focus-visible {
   outline: none;
-  border-color: var(--ink1, #1d3fa0);
-  box-shadow: 0 0 0 3px rgba(29, 63, 160, 0.14);
+  border-color: var(--ink1, #f46c5e);
+  box-shadow: 0 0 0 3px rgba(244, 108, 94, 0.14);
 }
 
 .co-grid2 {
@@ -527,7 +541,7 @@ textarea {
 
 .co-note {
   margin: 11px 0 0;
-  color: rgba(20, 17, 15, 0.42);
+  color: rgba(27, 42, 55, 0.42);
   font-size: 10.5px;
   line-height: 1.8;
   letter-spacing: 0.01em;
@@ -553,12 +567,12 @@ textarea {
   margin: 15px 0 2px;
   padding: 13px 16px 12px;
   overflow: hidden;
-  border: 2px solid var(--ink, #14110f);
+  border: 2px solid var(--ink, #1b2a37);
   background:
     repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.055) 0 2px, transparent 2px 9px),
-    linear-gradient(135deg, #2449b2 0%, #16317f 62%, #0e235b 100%);
-  box-shadow: 4px 4px 0 rgba(20, 17, 15, 0.22);
-  color: #f4f1e6;
+    linear-gradient(135deg, #2a4a5e 0%, #1a3242 62%, #101f2a 100%);
+  box-shadow: 4px 4px 0 rgba(27, 42, 55, 0.22);
+  color: #eef6f7;
 }
 
 .co-memcard-top,
@@ -570,7 +584,7 @@ textarea {
   font-family: var(--font-mono, monospace);
   font-size: 8px;
   letter-spacing: 0.16em;
-  color: rgba(244, 241, 230, 0.72);
+  color: rgba(238, 246, 247, 0.72);
 }
 
 .co-memcard-chip {
@@ -578,7 +592,7 @@ textarea {
   width: 25px;
   height: 18px;
   margin-top: 10px;
-  border: 1px solid rgba(244, 241, 230, 0.6);
+  border: 1px solid rgba(238, 246, 247, 0.6);
   background: linear-gradient(135deg, #e3d39b, #b7974e);
 }
 
@@ -589,7 +603,7 @@ textarea {
   line-height: 1.3;
   letter-spacing: 0.16em;
   font-variant-numeric: tabular-nums;
-  color: #f7f4e8;
+  color: #ffffff;
 }
 
 /* ---- 时间支付：五格数字 ---- */
@@ -623,7 +637,7 @@ textarea {
   font-size: 9px;
   line-height: 1.4;
   letter-spacing: 0.18em;
-  color: var(--muted, #6e6657);
+  color: var(--muted, #5a6b7b);
   text-align: center;
 }
 
@@ -634,9 +648,9 @@ textarea {
   gap: 12px;
   margin-top: 14px;
   padding: 9px 0;
-  border-top: 1px dotted rgba(20, 17, 15, 0.32);
-  border-bottom: 1px dotted rgba(20, 17, 15, 0.32);
-  color: var(--muted, #6e6657);
+  border-top: 1px dotted rgba(27, 42, 55, 0.32);
+  border-bottom: 1px dotted rgba(27, 42, 55, 0.32);
+  color: var(--muted, #5a6b7b);
   font-family: var(--font-mono, monospace);
   font-size: 9.5px;
   letter-spacing: 0.12em;
@@ -644,7 +658,7 @@ textarea {
 
 .co-readout b {
   margin-left: auto;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -653,7 +667,7 @@ textarea {
 
 .co-readout em {
   font-style: normal;
-  color: rgba(20, 17, 15, 0.35);
+  color: rgba(27, 42, 55, 0.35);
   font-size: 9px;
   letter-spacing: 0.1em;
 }
@@ -663,14 +677,14 @@ textarea {
 .co-pain {
   margin-top: 14px;
   padding: 30px 18px 28px;
-  border: 1.5px dashed rgba(20, 17, 15, 0.34);
-  background: rgba(20, 17, 15, 0.032);
+  border: 1.5px dashed rgba(27, 42, 55, 0.34);
+  background: rgba(27, 42, 55, 0.032);
   text-align: center;
 }
 
 .co-pain p {
   margin: 0;
-  color: rgba(20, 17, 15, 0.68);
+  color: rgba(27, 42, 55, 0.68);
   font-family: var(--font-cn-display, serif);
   font-size: 20px;
   font-weight: 600;
@@ -681,7 +695,7 @@ textarea {
 .co-pain small {
   display: block;
   margin-top: 12px;
-  color: rgba(20, 17, 15, 0.34);
+  color: rgba(27, 42, 55, 0.34);
   font-family: var(--font-mono, monospace);
   font-size: 8.5px;
   letter-spacing: 0.14em;
@@ -691,20 +705,20 @@ textarea {
 
 .co-check {
   margin: 22px 0 0;
-  color: rgba(20, 17, 15, 0.48);
+  color: rgba(27, 42, 55, 0.48);
   font-size: 11.5px;
   line-height: 1.8;
 }
 
 .co-check a {
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   text-decoration: none;
-  border-bottom: 1px solid rgba(20, 17, 15, 0.45);
+  border-bottom: 1px solid rgba(27, 42, 55, 0.45);
 }
 
 .co-check a:hover {
-  border-bottom-color: var(--ink1, #1d3fa0);
-  color: var(--ink1, #1d3fa0);
+  border-bottom-color: var(--ink1, #f46c5e);
+  color: var(--ink1, #f46c5e);
 }
 
 .co-pay-row {
@@ -714,13 +728,13 @@ textarea {
   gap: 18px;
   margin-top: 18px;
   padding-top: 18px;
-  border-top: 1.5px solid var(--ink, #14110f);
+  border-top: 1.5px solid var(--ink, #1b2a37);
 }
 
 .co-pay-note {
   max-width: 300px;
   margin: 0 0 3px;
-  color: rgba(20, 17, 15, 0.42);
+  color: rgba(27, 42, 55, 0.42);
   font-size: 10.5px;
   line-height: 1.75;
 }
@@ -731,11 +745,11 @@ textarea {
   gap: 10px;
   flex: 0 0 auto;
   padding: 13px 21px;
-  border: 2px solid var(--ink, #14110f);
+  border: 2px solid var(--ink, #1b2a37);
   border-radius: 0;
-  background: #5c6b1f;
-  box-shadow: 4px 4px 0 var(--ink, #14110f);
-  color: #fbf8ee;
+  background: #f46c5e;
+  box-shadow: 4px 4px 0 var(--ink, #1b2a37);
+  color: #ffffff;
   font-size: 14.5px;
   font-weight: 600;
   line-height: 1.2;
@@ -764,9 +778,9 @@ textarea {
 }
 
 .co-pay:hover:not(:disabled) {
-  background: #4d5a19;
+  background: #e4574a;
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--ink, #14110f);
+  box-shadow: 6px 6px 0 var(--ink, #1b2a37);
 }
 
 .co-pay:hover:not(:disabled) .co-pay-arrow {
@@ -775,14 +789,14 @@ textarea {
 
 .co-pay:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 var(--ink, #14110f);
+  box-shadow: 1px 1px 0 var(--ink, #1b2a37);
 }
 
 .co-pay:disabled {
-  border-color: rgba(20, 17, 15, 0.32);
-  background: #ddd6c7;
+  border-color: rgba(27, 42, 55, 0.32);
+  background: #eef1f3;
   box-shadow: none;
-  color: #8b8172;
+  color: #9aa7b2;
   cursor: not-allowed;
 }
 
@@ -817,7 +831,7 @@ textarea {
 
 .co-accept-lede {
   margin: 12px 0 0;
-  color: rgba(20, 17, 15, 0.56);
+  color: rgba(27, 42, 55, 0.56);
   font-size: 11.5px;
   line-height: 1.7;
 }
@@ -837,10 +851,10 @@ textarea {
   align-items: center;
   gap: 5px;
   padding: 9px 2px 7px;
-  border: 1.5px solid var(--ink, #14110f);
-  background: #fffdf8;
-  box-shadow: 2px 2px 0 rgba(20, 17, 15, 0.14);
-  color: var(--ink, #14110f);
+  border: 1.5px solid var(--ink, #1b2a37);
+  background: #ffffff;
+  box-shadow: 2px 2px 0 rgba(27, 42, 55, 0.14);
+  color: var(--ink, #1b2a37);
 }
 
 .co-badge svg {
@@ -864,7 +878,7 @@ textarea {
 .co-badge.is-off {
   opacity: 0.35;
   box-shadow: none;
-  background: rgba(20, 17, 15, 0.035);
+  background: rgba(27, 42, 55, 0.035);
 }
 
 .co-badge.is-off span {
@@ -873,7 +887,7 @@ textarea {
 
 .co-accept-foot {
   margin: 13px 0 0;
-  color: rgba(20, 17, 15, 0.36);
+  color: rgba(27, 42, 55, 0.36);
   font-size: 9.5px;
   line-height: 1.7;
   letter-spacing: 0.02em;
@@ -883,7 +897,7 @@ textarea {
 
 .co-receipt {
   padding: 18px 20px 16px;
-  background: #fffdf8;
+  background: #ffffff;
   scroll-margin-top: 84px;
 }
 
@@ -893,7 +907,7 @@ textarea {
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 10px;
-  border-bottom: 1.5px solid var(--ink, #14110f);
+  border-bottom: 1.5px solid var(--ink, #1b2a37);
 }
 
 .co-receipt-head h2 {
@@ -905,7 +919,7 @@ textarea {
 }
 
 .co-order-no {
-  color: rgba(20, 17, 15, 0.42);
+  color: rgba(27, 42, 55, 0.42);
   font-family: var(--font-mono, monospace);
   font-size: 8.5px;
   line-height: 1.4;
@@ -925,7 +939,7 @@ textarea {
   align-items: center;
   gap: 10px;
   padding: 10px 0;
-  border-bottom: 1px dashed rgba(20, 17, 15, 0.2);
+  border-bottom: 1px dashed rgba(27, 42, 55, 0.2);
 }
 
 .co-item:last-child {
@@ -938,9 +952,9 @@ textarea {
   width: 42px;
   height: 42px;
   overflow: hidden;
-  border: 1px solid rgba(20, 17, 15, 0.55);
+  border: 1px solid rgba(27, 42, 55, 0.55);
   background: #fff;
-  color: rgba(20, 17, 15, 0.5);
+  color: rgba(27, 42, 55, 0.5);
   font-family: var(--font-cn-display, serif);
   font-size: 16px;
 }
@@ -959,7 +973,7 @@ textarea {
 .co-info b {
   display: block;
   overflow: hidden;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.45;
@@ -971,7 +985,7 @@ textarea {
   display: block;
   overflow: hidden;
   margin-top: 2px;
-  color: rgba(20, 17, 15, 0.45);
+  color: rgba(27, 42, 55, 0.45);
   font-size: 9px;
   line-height: 1.45;
   text-overflow: ellipsis;
@@ -983,7 +997,7 @@ textarea {
   flex-direction: column;
   align-items: flex-end;
   gap: 1px;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   font-family: var(--font-mono, monospace);
   font-size: 11px;
   line-height: 1.4;
@@ -996,15 +1010,15 @@ textarea {
 }
 
 .co-price s {
-  color: rgba(20, 17, 15, 0.38);
+  color: rgba(27, 42, 55, 0.38);
   font-size: 8.5px;
 }
 
 .co-price .co-est {
   margin-top: 1px;
   padding: 0 3px;
-  border: 1px solid rgba(161, 22, 113, 0.3);
-  color: #a11671;
+  border: 1px solid rgba(30, 140, 124, 0.3);
+  color: #1e8c7c;
   font-style: normal;
   font-size: 8px;
   line-height: 1.5;
@@ -1013,14 +1027,14 @@ textarea {
 
 .co-empty {
   padding: 26px 4px;
-  color: rgba(20, 17, 15, 0.46);
+  color: rgba(27, 42, 55, 0.46);
   font-size: 11px;
   line-height: 1.9;
   text-align: center;
 }
 
 .co-empty a {
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   text-underline-offset: 3px;
 }
 
@@ -1037,13 +1051,13 @@ textarea {
   gap: 12px;
   margin: 0;
   padding: 3px 0;
-  color: rgba(20, 17, 15, 0.46);
+  color: rgba(27, 42, 55, 0.46);
   font-size: 9.5px;
   letter-spacing: 0.04em;
 }
 
 .co-sum-row b {
-  color: rgba(20, 17, 15, 0.72);
+  color: rgba(27, 42, 55, 0.72);
   font-weight: 400;
 }
 
@@ -1054,17 +1068,17 @@ textarea {
   gap: 12px;
   margin: 8px 0 0;
   padding-top: 9px;
-  border-top: 1.5px solid var(--ink, #14110f);
+  border-top: 1.5px solid var(--ink, #1b2a37);
 }
 
 .co-sum-total span {
   font-size: 9.5px;
   letter-spacing: 0.16em;
-  color: var(--muted, #6e6657);
+  color: var(--muted, #5a6b7b);
 }
 
 .co-sum-total b {
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   font-size: 19px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -1072,7 +1086,7 @@ textarea {
 
 .co-receipt-note {
   margin: 12px 0 0;
-  color: rgba(20, 17, 15, 0.36);
+  color: rgba(27, 42, 55, 0.36);
   font-size: 8.5px;
   line-height: 1.75;
 }
@@ -1082,11 +1096,11 @@ textarea {
   margin-top: 13px;
   background: repeating-linear-gradient(
     90deg,
-    var(--ink, #14110f) 0 2px,
+    var(--ink, #1b2a37) 0 2px,
     transparent 2px 5px,
-    var(--ink, #14110f) 5px 6px,
+    var(--ink, #1b2a37) 5px 6px,
     transparent 6px 10px,
-    var(--ink, #14110f) 10px 13px,
+    var(--ink, #1b2a37) 10px 13px,
     transparent 13px 16px
   );
   opacity: 0.78;
@@ -1101,8 +1115,8 @@ textarea {
   gap: 16px;
   margin-top: 34px;
   padding-top: 14px;
-  border-top: 1px solid rgba(20, 17, 15, 0.2);
-  color: rgba(20, 17, 15, 0.42);
+  border-top: 1px solid rgba(27, 42, 55, 0.2);
+  color: rgba(27, 42, 55, 0.42);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   line-height: 1.7;
@@ -1115,7 +1129,7 @@ textarea {
 
 .co-foot a {
   flex: 0 0 auto;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   text-underline-offset: 3px;
 }
 
@@ -1139,7 +1153,7 @@ textarea {
 .co-scrim {
   position: absolute;
   inset: 0;
-  background: rgba(20, 17, 15, 0.68);
+  background: rgba(27, 42, 55, 0.68);
   opacity: 0;
   transition: opacity 0.28s ease;
   -webkit-backdrop-filter: blur(3px) saturate(0.8);
@@ -1157,11 +1171,11 @@ textarea {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 24px 26px 22px;
-  border: 2px solid var(--ink, #14110f);
+  border: 2px solid var(--ink, #1b2a37);
   background:
     radial-gradient(circle, rgba(var(--ink1-rgb), 0.045) 1px, transparent 1.3px) 0 0 / 10px 10px,
-    var(--paper, #faf7f0);
-  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.42);
+    var(--paper, #ffffff);
+  box-shadow: 8px 8px 0 rgba(27, 42, 55, 0.30);
   text-align: center;
   opacity: 0;
   transform: translateY(16px) scale(0.985);
@@ -1181,7 +1195,7 @@ textarea {
 
 .co-paybox-kicker {
   margin: 0;
-  color: var(--muted, #6e6657);
+  color: var(--muted, #5a6b7b);
   font-family: var(--font-mono, monospace);
   font-size: 8px;
   line-height: 1.4;
@@ -1199,7 +1213,7 @@ textarea {
 
 .co-paybox-amount {
   margin: 6px 0 0;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   font-family: var(--font-mono, monospace);
   font-size: 33px;
   font-weight: 700;
@@ -1210,7 +1224,7 @@ textarea {
 
 .co-paybox-via {
   margin: 5px 0 0;
-  color: var(--ink2-deep, #006a70);
+  color: var(--ink2-deep, #1e8c7c);
   font-family: var(--font-mono, monospace);
   font-size: 9px;
   line-height: 1.5;
@@ -1232,7 +1246,7 @@ textarea {
   align-items: flex-start;
   gap: 9px;
   padding: 4px 0;
-  color: rgba(20, 17, 15, 0.4);
+  color: rgba(27, 42, 55, 0.4);
   font-family: var(--font-mono, monospace);
   font-size: 10px;
   line-height: 1.6;
@@ -1252,14 +1266,14 @@ textarea {
 }
 
 .co-trace li.is-on {
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   opacity: 1;
   transform: none;
 }
 
 .co-trace li.is-on::before {
-  border-color: var(--ink1, #1d3fa0);
-  background: var(--ink1, #1d3fa0);
+  border-color: var(--ink1, #f46c5e);
+  background: var(--ink1, #f46c5e);
 }
 
 .co-paybox.is-declined .co-trace {
@@ -1270,15 +1284,15 @@ textarea {
 .co-bar {
   height: 6px;
   margin-top: 14px;
-  border: 1px solid rgba(20, 17, 15, 0.5);
-  background: rgba(20, 17, 15, 0.05);
+  border: 1px solid rgba(27, 42, 55, 0.5);
+  background: rgba(27, 42, 55, 0.05);
 }
 
 .co-bar i {
   display: block;
   width: 0;
   height: 100%;
-  background-color: var(--ink1, #1d3fa0);
+  background-color: var(--ink1, #f46c5e);
   /* 2026-12-02：走条上叠一层斜纹循环，进度推进时看得出「在跑」 */
   background-image: repeating-linear-gradient(
     45deg,
@@ -1361,7 +1375,7 @@ textarea {
 .co-fail {
   max-width: 19em;
   margin: 16px auto 0;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   font-family: var(--font-cn-display, serif);
   font-size: clamp(20px, 2.8vw, 24px);
   font-weight: 600;
@@ -1387,8 +1401,8 @@ textarea {
   max-width: 292px;
   margin: 15px auto 0;
   padding: 4px 0;
-  border-top: 1px solid rgba(20, 17, 15, 0.16);
-  border-bottom: 1px solid rgba(20, 17, 15, 0.16);
+  border-top: 1px solid rgba(27, 42, 55, 0.16);
+  border-bottom: 1px solid rgba(27, 42, 55, 0.16);
   font-family: var(--font-mono, monospace);
   font-size: 10px;
   line-height: 1.5;
@@ -1403,18 +1417,18 @@ textarea {
 }
 
 .co-facts dt {
-  color: rgba(20, 17, 15, 0.42);
+  color: rgba(27, 42, 55, 0.42);
   letter-spacing: 0.08em;
 }
 
 .co-facts dd {
   margin: 0;
-  color: rgba(20, 17, 15, 0.8);
+  color: rgba(27, 42, 55, 0.8);
 }
 
 .co-count {
   margin: 13px 0 0;
-  color: rgba(20, 17, 15, 0.5);
+  color: rgba(27, 42, 55, 0.5);
   font-family: var(--font-mono, monospace);
   font-size: 10px;
   line-height: 1.7;
@@ -1424,10 +1438,10 @@ textarea {
 .co-return {
   margin-top: 13px;
   padding: 8px 18px;
-  border: 1.5px solid var(--ink, #14110f);
+  border: 1.5px solid var(--ink, #1b2a37);
   border-radius: 0;
   background: transparent;
-  color: var(--ink, #14110f);
+  color: var(--ink, #1b2a37);
   font-family: var(--font-mono, monospace);
   font-size: 9.5px;
   letter-spacing: 0.12em;
@@ -1436,8 +1450,8 @@ textarea {
 }
 
 .co-return:hover {
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
+  background: var(--ink, #1b2a37);
+  color: var(--paper, #ffffff);
 }
 
 .co-paybox.is-shaking {
@@ -1471,8 +1485,8 @@ textarea {
   margin: 0;
   padding: 10px 14px;
   transform: translateX(-50%);
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
+  background: var(--ink, #1b2a37);
+  color: var(--paper, #ffffff);
   font-size: 12px;
 }
 

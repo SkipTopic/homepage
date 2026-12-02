@@ -235,13 +235,6 @@
     var frag = document.createDocumentFragment();
     frag.appendChild(crumb(opts.onBack));
 
-    var nBili = DATA.filter(function (p) { return p.kind === "bili"; }).length;
-    var nXhs = DATA.filter(function (p) { return p.kind === "xhs"; }).length;
-
-    frag.appendChild(el("p", "fw-lede",
-      "在看的 " + DATA.length + " 个：B 站 " + nBili + " 位、小红书 " + nXhs + " 位。" +
-      "视频点哪都在新标签页打开 B 站。每次进来顺序都不一样。"));
-
     var wrap = el("div", "fw-wrap");
     var list = DATA.slice();
     if (state.kind !== "全部") {

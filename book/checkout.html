@@ -4,17 +4,17 @@
     <meta name="robots" content="noindex,nofollow" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#faf7f0" />
+    <meta name="theme-color" content="#f8f8f8" />
     <title>结账台 · 支付方式 · 跳过话题</title>
     <meta
       name="description"
-      content="跳过话题的结账台：梦想、记忆、时间、快乐都能付，但撒旦不会收。"
+      content="跳过话题的结账台：梦想、记忆、时间、快乐都能付，选一种，半分钟结账。"
     />
     <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./assets/css/tokens.css?v=20261124a" />
     <link rel="stylesheet" href="./assets/css/scheme.css?v=20261124a" />
     <link rel="stylesheet" href="./assets/css/checkout-fonts.css?v=20261202type3" />
-    <link rel="stylesheet" href="./assets/css/checkout.css?v=20261202pay9" />
+    <link rel="stylesheet" href="./assets/css/checkout.css?v=20261202pay10" />
   </head>
   <body class="co-page">
     <a class="co-skip" href="#pay-main">跳到支付表单</a>
@@ -43,7 +43,7 @@
         <p class="co-kicker">PAYMENT · 结账台</p>
         <h1 class="co-h1" data-ghost="支付方式">支付方式</h1>
         <p class="co-lede">
-          请选择一种支付方式。这里不收钱——本店只收梦想、记忆、时间与快乐。它们都不找零。
+          选一种支付方式，半分钟结账。梦想、记忆、时间、快乐，本店都收，今天不收手续费。
         </p>
       </header>
 
@@ -54,7 +54,7 @@
             <span class="co-no" aria-hidden="true">01</span>
             <div class="co-form-headtext">
               <p class="co-eyebrow">PAYMENT METHOD</p>
-              <h2 id="form-title">请选择一种支付方式。</h2>
+              <h2 id="form-title">四种都收，挑一种最顺手的。</h2>
             </div>
             <span class="co-order-mini" id="order-mini">订单 0 件 · ¥0</span>
           </div>
@@ -73,9 +73,6 @@
                 <path d="M3 5.5 7 9.5l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </div>
-            <p class="co-hint">
-              若你的账单地址不在中国（大陆），那也不影响——本店不寄任何东西。
-            </p>
           </div>
 
           <!-- 01 梦想支付 -->
@@ -83,7 +80,7 @@
             <p class="co-panel-kicker">DREAM · 01</p>
             <h3 class="co-panel-h" id="dream-h">把一件还没发生的事押在这里</h3>
             <p class="co-panel-sub">
-              它会被称重、估价，然后原样退回。写什么都行，写得越具体，越像真的。
+              它会被称重、估价，然后折进这一单。写什么都行，写得越具体，抵得越多。
             </p>
 
             <div class="co-field">
@@ -100,7 +97,7 @@
             <div class="co-readout">
               <span>梦想估值</span>
               <b id="dream-value">¥0</b>
-              <em>不找零</em>
+              <em>全额抵扣</em>
             </div>
           </section>
 
@@ -109,7 +106,7 @@
             <p class="co-panel-kicker">MEMORY · 02</p>
             <h3 class="co-panel-h" id="memory-h">选一段记忆，像刷卡一样划过去</h3>
             <p class="co-panel-sub">
-              额度由它有多清晰决定，不看你当时有多难过。时间要真，情节要细。
+              额度由它有多清晰决定：时间要真，情节要细，越清楚越值钱。
             </p>
 
             <div class="co-memcard" aria-hidden="true">
@@ -171,7 +168,7 @@
             <p class="co-panel-kicker">TIME · 03</p>
             <h3 class="co-panel-h" id="time-title">用你剩下的时间买单</h3>
             <p class="co-panel-sub">
-              按本店历法：1 年 = 365 天，1 月 = 30 天。零头不退，也不折现。
+              按本店历法：1 年 = 365 天，1 月 = 30 天。零头抹掉，算你便宜。
             </p>
 
             <div class="co-field">
@@ -190,7 +187,7 @@
               <b id="time-readout">还什么都没付</b>
             </div>
 
-            <p class="co-note">可以全填 0。撒旦也会摇头，只是摇得轻一点。</p>
+            <p class="co-note">填 0 也算一单，先把这个价占住。</p>
           </section>
 
           <!-- 04 快乐支付 -->
@@ -198,7 +195,7 @@
             <p class="co-panel-kicker">JOY · 04</p>
             <h3 class="co-panel-h" id="joy-h">拿一件高兴过的事来付</h3>
             <p class="co-panel-sub">
-              日期要真。利息按你当时笑得多响来算，不按现在还记得多少。
+              日期要真。额度按你当时笑得多响来算，笑声越大，抵得越多。
             </p>
 
             <div class="co-field">
@@ -221,22 +218,22 @@
           <!-- 05 痛苦支付 -->
           <section class="co-panel" data-panel="pain" aria-labelledby="pain-h">
             <p class="co-panel-kicker">PAIN · 05</p>
-            <h3 class="co-panel-h" id="pain-h">这一种，本店暂时不收</h3>
+            <h3 class="co-panel-h" id="pain-h">痛苦支付 · 今日额度已满</h3>
             <div class="co-pain">
-              <p>你似乎没有痛苦的事情</p>
-              <small>PAIN ACCOUNT · BALANCE ¥0 · 支付按钮已变灰</small>
+              <p>今天这一格，已经被人先拿走了</p>
+              <small>PAIN ACCOUNT · 今日 0 额度 · 明早 04:00 补货</small>
             </div>
-            <p class="co-note">这个按钮不是坏了，是被拿走了。</p>
+            <p class="co-note">明早四点补货，来早的人先挑。</p>
           </section>
 
           <p class="co-check">
-            下订单之前，您有机会检查您的订单。<a href="#receipt">看看账单</a>
+            付之前先看一眼账单，别多花一分钱。<a href="#receipt">看看账单</a>
           </p>
 
           <div class="co-pay-row">
-            <p class="co-pay-note" id="pay-note">按下支付，账单会送到一个不太愿意收的地方。</p>
+            <p class="co-pay-note" id="pay-note">按下支付，这一单就归你了。</p>
             <button class="co-pay" id="pay" type="button" disabled>
-              <span class="co-pay-label" id="pay-label">支付</span>
+              <span class="co-pay-label" id="pay-label">立即支付</span>
               <b class="co-pay-amount" id="pay-amount">¥0</b>
               <span class="co-pay-arrow" aria-hidden="true">→</span>
             </button>
@@ -289,8 +286,6 @@
                 <span>痛苦</span>
               </li>
             </ul>
-
-            <p class="co-accept-foot">每一种都会被认真受理，然后被拒绝。</p>
           </section>
 
           <section class="co-card co-receipt" id="receipt" aria-labelledby="receipt-h">
@@ -310,7 +305,7 @@
             </div>
 
             <p class="co-receipt-note">
-              不发货，不退款。游戏价取自 Steam 国区；电影 / 动漫带「估价」的是未核实碟价。
+              数字内容当场交付，售出后不支持退换。游戏价取自 Steam 国区；电影 / 动漫带「估价」的以实际碟价为准。
             </p>
             <div class="co-barcode" aria-hidden="true"></div>
           </section>
@@ -318,7 +313,7 @@
       </div>
 
       <footer class="co-foot">
-        <p>本结账台是假的。东西是真的，但这里不收。</p>
+        <p>结账台全天营业。东西是真的，喜欢也是真的。</p>
         <a href="./index.html">← 回到书页</a>
       </footer>
     </main>
@@ -361,9 +356,9 @@
     </div>
 
     <noscript>
-      <p class="co-noscript">这个结账台需要 JavaScript 才能假装收钱。</p>
+      <p class="co-noscript">这个结账台需要 JavaScript 才能结账。</p>
     </noscript>
 
-    <script src="./assets/js/checkout.js?v=20261202pay9"></script>
+    <script src="./assets/js/checkout.js?v=20261202pay10"></script>
   </body>
 </html>

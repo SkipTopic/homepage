@@ -1182,9 +1182,6 @@
     frag.appendChild(tabs);
 
     /* ---- 一、我自己看好的 ---- */
-    mine.appendChild(el("p", "ial-lede",
-      "七样东西：五只票，加黄金和白银。左折线右 K 线，四个区间随手切。" +
-      "数据来自东方财富 / 腾讯 / 新浪的公开接口，打开时现拉，不存任何东西。"));
     mine.appendChild(buildRangeBar());
 
     var list = el("div", "stk-list");

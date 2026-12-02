@@ -78,11 +78,6 @@
     opts = opts || {};
     var frag = document.createDocumentFragment();
     frag.appendChild(crumb(opts.onBack));
-    frag.appendChild(el(
-      "p", "mw-film-lede",
-      "看得见的 " + MOVIES.length + " 部。海报已压到 720p，点一张看简介、短评和 3 张剧照；" +
-      "按类型筛，搜索可以查中文名、原名、导演和演员。"
-    ));
 
     var shelf = el("div", "mw-film-shelf");
     var rail = el("div", "mw-film-rail");
