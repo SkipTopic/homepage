@@ -43,6 +43,8 @@
     <!-- 2026-12-01 · 左下角购物车（喜欢里的书 / 游戏 / 电影 / 动漫） -->
     <link rel="stylesheet" href="./assets/css/cart.css?v=20261202media5" />
     <link rel="stylesheet" href="./assets/css/reader.css?v=20261129rd1" />
+    <!-- 2026-12-03 · 劣作：作品墙 + 简谱大全 / 网页钢琴 -->
+    <link rel="stylesheet" href="./assets/css/works.css?v=20261203w5" />
   </head>
   <body>
     <div class="book">
@@ -102,7 +104,12 @@
     <script src="./assets/js/cart.js?v=20261202media5"></script>
     <script src="../assets/room/room-data.js?v=20261126room"></script>
     <script src="../assets/room/room.js?v=20261126room"></script>
-    <script src="./assets/js/layout.js?v=20261127explore"></script>
+    <!-- 2026-12-03 · 劣作：作品墙 + 简谱大全 / 网页钢琴。
+         钢琴采样（约 900KB）不在这里加载，第一次进琴时 piano.js 再注入。 -->
+    <script src="./assets/js/piano.js?v=20261203w5"></script>
+    <script src="./assets/js/score-data.js?v=20261203w6"></script>
+    <script src="./assets/js/works.js?v=20261203w6"></script>
+    <script src="./assets/js/layout.js?v=20261203works"></script>
         <script src="../assets/exp/_shared/games-data.js?v=20261124egg3"></script>
     <script src="../assets/exp/_shared/movies-data.js?v=20261124egg3"></script>
     <script src="../assets/exp/_shared/movie-wall.js?v=20261202clean1"></script>

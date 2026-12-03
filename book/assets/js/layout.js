@@ -22,12 +22,21 @@
     { no: "Ⅱ", cn: "探索", en: "EXPLORE", lede: "还没想清楚的问题，写了一半的世界，梦里排好的片，还有技术、学习与生活的零碎笔记。", groups: ["blog-dream", "blog-essay", "blog-design", "blog-fiction", "blog-book", "blog-film", "philosophy", "dreams", "creation", "notes"], cols: 2 },
     { no: "Ⅲ", cn: "喜欢", en: "FAVORITES", lede: "看过、听过、借过、玩过——都记一笔。", groups: ["media", "games"], cols: 2 },
     { no: "Ⅳ", cn: "乐趣", en: "PLAYGROUND", lede: "界面和一点风——做出来的东西装在档案袋里。", groups: ["design"], cols: 2 },
-    { no: "Ⅴ", cn: "关于", en: "ABOUT", lede: "", groups: ["about"], cols: 1 }
+    /* 2026-12-03：站主要求在「关于」上面加「劣作」。劣作是自定义页，
+       不走 data.js 的分组，由 works.js 渲染作品墙和应用入口。 */
+    { no: "Ⅴ", cn: "劣作", en: "WORKS", lede: "", custom: "works" },
+    { no: "Ⅵ", cn: "关于", en: "ABOUT", lede: "", groups: ["about"], cols: 1 }
   ];
-  var ROMAN = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ"];
+  var ROMAN = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ"];
 
   function renderBody(pg) {
     leafBody.textContent = "";
+    if (pg.custom === "works" && window.WORKS) {
+      var host = L.el("div", "wo-host");
+      leafBody.appendChild(host);
+      window.WORKS.mount(host);
+      return;
+    }
     if (pg.lede) leafBody.appendChild(L.el("p", "gc-lede drop-lede", pg.lede));
     /* 卷首的「我的房间」：每次翻回这一页都重新随机摆一遍（room.js 负责抽图） */
     if (pg.room && window.ROOM) {
@@ -48,6 +57,9 @@
   function turn(idx) {
     var pg = PAGES[idx];
     if (!pg) return;
+
+    /* 2026-12-03：翻页时把劣作里的小应用收掉，免得浮层留在新页上 */
+    if (window.WORKS && window.WORKS.closeApp) window.WORKS.closeApp();
 
     Array.prototype.forEach.call(toc.children, function (entry, i) {
       entry.classList.toggle("is-here", i === idx);
