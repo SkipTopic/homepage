@@ -233,7 +233,7 @@
 
     var body = el("div", "mw-film-body");
     if (pr) {
-      var priceLine = el("p", "price-tag");
+      var priceLine = el("p", "price-tag is-buy");
       priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
       var tag = pr.estimated
         ? "蓝光参考价 · 估价"
@@ -250,6 +250,23 @@
       }
       priceLine.appendChild(tagEl);
       body.appendChild(priceLine);
+    }
+    /* 2026-12-03 站主：购物车按钮钉在价格行最右（淘宝橙胶囊） */
+    if (window.CART && window.CART.buyButton) {
+      if (!priceLine) {
+        priceLine = el("p", "price-tag is-buy");
+        body.appendChild(priceLine);
+      }
+      priceLine.appendChild(window.CART.buyButton({
+        key: window.CART.key.movie(m),
+        type: "电影",
+        title: m.title,
+        sub: ["电影", m.year, (m.genres || []).slice(0, 2).join(" / ")].filter(Boolean).join(" · "),
+        cover: m.poster ? src(m.poster) : "",
+        price: pr ? pr.price : 0,
+        est: pr ? !!pr.estimated : false,
+        was: pr ? pr.was : null
+      }, pimg, closeModal));
     }
     if (m.review) {
       var quote = el("p", "mw-film-review");
@@ -282,35 +299,6 @@
       link.target = "_blank";
       link.rel = "noopener";
       acts.appendChild(link);
-    }
-
-    /* 2026-12-01 站主：电影详情原来没有「放回」那一排，这里补一个「加入购物车」，
-       跟书 / 游戏 / 动漫对齐。加了之后海报从墙上消失，刷新就回来。 */
-    if (window.CART) {
-      var mk = window.CART.key.movie(m);
-      if (window.CART.has(mk)) {
-        var got = el("button", "mw-film-link is-cart", "已在购物车");
-        got.type = "button";
-        got.disabled = true;
-        acts.appendChild(got);
-      } else {
-        var put = el("button", "mw-film-link is-cart", "加入购物车");
-        put.type = "button";
-        put.addEventListener("click", function () {
-          window.CART.add({
-            key: mk,
-            type: "电影",
-            title: m.title,
-            sub: ["电影", m.year, (m.genres || []).slice(0, 2).join(" / ")].filter(Boolean).join(" · "),
-            cover: m.poster ? src(m.poster) : "",
-            price: pr ? pr.price : 0,
-            est: pr ? !!pr.estimated : false,
-            was: pr ? pr.was : null
-          }, pimg);
-          closeModal();
-        });
-        acts.appendChild(put);
-      }
     }
     foot.appendChild(acts);
     body.appendChild(foot);

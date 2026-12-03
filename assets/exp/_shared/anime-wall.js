@@ -225,7 +225,7 @@
     body.appendChild(el("h3", null, m.title));
     if (window.PRICES) {
       var pr = window.PRICES.of("anime", m);
-      var priceLine = el("p", "price-tag");
+      var priceLine = el("p", "price-tag is-buy");
       priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
       var tag = pr.estimated
         ? "蓝光套装参考价 · 估价"
@@ -242,6 +242,23 @@
       }
       priceLine.appendChild(tagEl);
       body.appendChild(priceLine);
+    }
+    /* 2026-12-03 站主：购物车按钮钉在价格行最右（淘宝橙胶囊） */
+    if (window.CART && window.CART.buyButton) {
+      if (!priceLine) {
+        priceLine = el("p", "price-tag is-buy");
+        body.appendChild(priceLine);
+      }
+      priceLine.appendChild(window.CART.buyButton({
+        key: window.CART.key.anime(m),
+        type: "动漫",
+        title: m.title,
+        sub: ["动漫", m.year, m.region].filter(Boolean).join(" · "),
+        cover: m.poster ? src(m.poster) : "",
+        price: pr ? pr.price : 0,
+        est: pr ? !!pr.estimated : false,
+        was: pr ? pr.was : null
+      }, fig.querySelector("img"), close));
     }
     if (m.original && m.original !== m.title) body.appendChild(el("p", "afl-orig", m.original));
     body.appendChild(el("p", "afl-meta",
@@ -265,34 +282,8 @@
       bk.href = m.baike; bk.target = "_blank"; bk.rel = "noopener";
       actions.appendChild(bk);
     }
-    /* 2026-12-01 站主：原来的「放回墙上」改成「加入购物车」。
-       加了之后这张从墙上消失，刷新页面购物车清空、它自己回来。 */
-    if (window.CART) {
-      var ak = window.CART.key.anime(m);
-      if (window.CART.has(ak)) {
-        var got = el("button", "afl-btn", "已在购物车");
-        got.type = "button";
-        got.disabled = true;
-        actions.appendChild(got);
-      } else {
-        var put = el("button", "afl-btn is-cart", "加入购物车");
-        put.type = "button";
-        put.addEventListener("click", function () {
-          window.CART.add({
-            key: ak,
-            type: "动漫",
-            title: m.title,
-            sub: ["动漫", m.year, m.region].filter(Boolean).join(" · "),
-            cover: m.poster ? src(m.poster) : "",
-            price: pr ? pr.price : 0,
-            est: pr ? !!pr.estimated : false,
-            was: pr ? pr.was : null
-          }, fig.querySelector("img"));
-          close();
-        });
-        actions.appendChild(put);
-      }
-    } else {
+    /* 购物车按钮已经挪到上面的价格行；没装 cart.js 的实验页仍留「放回墙上」 */
+    if (!(window.CART && window.CART.buyButton)) {
       var back = el("button", "afl-btn", "放回墙上");
       back.type = "button";
       back.addEventListener("click", close);

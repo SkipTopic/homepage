@@ -545,10 +545,31 @@
       ? "收藏编号 " + (m.no || "—")
       : cat + " · " + (m.genre || "—")));
     body.appendChild(el("h3", null, m.title));
+
+    /* 2026-12-03 站主：购物车按钮钉在价格行最右（淘宝橙胶囊）。
+       原来 .ial-actions 里那颗小方钮删掉，只在没装 cart.js 的实验页留「放回书架」。 */
+    var bk = cartKeyBook(m, cat);
+    var buyLine = null;
     if (pr) {
-      var priceLine = el("p", "price-tag");
-      priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
-      body.appendChild(priceLine);
+      buyLine = el("p", "price-tag is-buy");
+      buyLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
+      body.appendChild(buyLine);
+    }
+    if (window.CART && window.CART.buyButton) {
+      if (!buyLine) {
+        buyLine = el("p", "price-tag is-buy");
+        body.appendChild(buyLine);
+      }
+      var bimg = fig.querySelector("img");
+      buyLine.appendChild(window.CART.buyButton({
+        key: bk,
+        type: "书籍",
+        title: m.title,
+        sub: [cat, m.author].filter(Boolean).join(" · "),
+        cover: bimg ? bimg.src : "",
+        price: pr ? pr.price : 0,
+        was: pr ? pr.was : null
+      }, bimg, function () { box.hidden = true; }));
     }
     body.appendChild(el("p", "ial-kv", "作者 " + (m.author || "—")));
     if (m.pub) body.appendChild(el("p", "ial-kv", "版本 " + m.pub + (m.trans ? " · " + m.trans + " 译" : "")));
@@ -562,34 +583,8 @@
     db.rel = "noopener";
     actions.appendChild(db);
 
-    /* 2026-12-01：原来的「放回书架」改成「加入购物车」。
-       没有 cart.js 的实验页还留老按钮，别把别的页搞坏。 */
-    if (window.CART) {
-      var bk = cartKeyBook(m, cat);
-      if (inCart(bk)) {
-        var got = el("button", "ial-btn", "已在购物车");
-        got.type = "button";
-        got.disabled = true;
-        actions.appendChild(got);
-      } else {
-        var put = el("button", "ial-btn is-cart", "加入购物车");
-        put.type = "button";
-        put.addEventListener("click", function () {
-          var im = fig.querySelector("img");
-          window.CART.add({
-            key: bk,
-            type: "书籍",
-            title: m.title,
-            sub: [cat, m.author].filter(Boolean).join(" · "),
-            cover: im ? im.src : "",
-            price: pr ? pr.price : 0,
-            was: pr ? pr.was : null
-          }, im);
-          box.hidden = true;
-        });
-        actions.appendChild(put);
-      }
-    } else {
+    /* 购物车按钮已经挪到上面的价格行；没装 cart.js 的实验页仍留「放回书架」 */
+    if (!(window.CART && window.CART.buyButton)) {
       var back = el("button", "ial-btn", "放回书架");
       back.type = "button";
       back.addEventListener("click", function () { box.hidden = true; });
@@ -619,13 +614,31 @@
     var body = el("div", "ial-body");
     body.appendChild(el("p", "ial-kick", "STEAM APP · " + g.id));
     body.appendChild(el("h3", null, g.zh));
+    /* 同书籍：按钮钉在价格行最右 */
+    var gk = cartKeyGame(g);
+    var buyLine = null;
     if (pr) {
-      var priceLine = el("p", "price-tag");
-      priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
-      if (pr.was && pr.was > pr.price) priceLine.appendChild(el("s", null, window.PRICES.fmt(pr.was)));
+      buyLine = el("p", "price-tag is-buy");
+      buyLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
+      if (pr.was && pr.was > pr.price) buyLine.appendChild(el("s", null, window.PRICES.fmt(pr.was)));
       /* 正好在 Steam 特卖期，把那一场标出来 */
-      if (pr.sale) priceLine.appendChild(el("em", null, pr.sale));
-      body.appendChild(priceLine);
+      if (pr.sale) buyLine.appendChild(el("em", null, pr.sale));
+      body.appendChild(buyLine);
+    }
+    if (window.CART && window.CART.buyButton) {
+      if (!buyLine) {
+        buyLine = el("p", "price-tag is-buy");
+        body.appendChild(buyLine);
+      }
+      buyLine.appendChild(window.CART.buyButton({
+        key: gk,
+        type: "游戏",
+        title: g.zh,
+        sub: ["游戏", (g.g || []).slice(0, 2).join(" / "), g.y].filter(Boolean).join(" · "),
+        cover: GAME_BASE + g.id + ".webp",
+        price: pr ? pr.price : 0,
+        was: pr ? pr.was : null
+      }, fig.querySelector("img"), function () { box.hidden = true; }));
     }
 
     var meta = el("p", "ial-meta");
@@ -645,32 +658,8 @@
     steam.rel = "noopener";
     actions.appendChild(steam);
 
-    /* 同书籍：原来的「返回游戏库」换成「加入购物车」 */
-    if (window.CART) {
-      var gk = cartKeyGame(g);
-      if (inCart(gk)) {
-        var got = el("button", "ial-btn", "已在购物车");
-        got.type = "button";
-        got.disabled = true;
-        actions.appendChild(got);
-      } else {
-        var put = el("button", "ial-btn is-cart", "加入购物车");
-        put.type = "button";
-        put.addEventListener("click", function () {
-          window.CART.add({
-            key: gk,
-            type: "游戏",
-            title: g.zh,
-            sub: ["游戏", (g.g || []).slice(0, 2).join(" / "), g.y].filter(Boolean).join(" · "),
-            cover: GAME_BASE + g.id + ".webp",
-            price: pr ? pr.price : 0,
-            was: pr ? pr.was : null
-          }, fig.querySelector("img"));
-          box.hidden = true;
-        });
-        actions.appendChild(put);
-      }
-    } else {
+    /* 购物车按钮已经挪到上面的价格行；没装 cart.js 的实验页仍留「返回游戏库」 */
+    if (!(window.CART && window.CART.buyButton)) {
       var back = el("button", "ial-btn", "返回游戏库");
       back.type = "button";
       back.addEventListener("click", function () { box.hidden = true; });

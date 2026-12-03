@@ -695,6 +695,17 @@ body.wo-app-open .ct-modal {
   letter-spacing: 0.08em;
 }
 
+/* 「跟弹」标记：只有录了跟弹数据的谱才挂 */
+.wp-song-info .wp-song-tag {
+  align-self: flex-start;
+  margin-top: 1px;
+  padding: 1px 7px 2px;
+  border: 1px solid var(--ink2);
+  color: var(--ink2);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
 .wp-empty {
   grid-column: 1 / -1;
   margin: 0;

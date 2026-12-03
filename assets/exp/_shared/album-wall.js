@@ -263,10 +263,26 @@
        价先查 iTunes 美国区（折人民币取整），查不到的按曲目数估。 */
     var pr = window.PRICES ? window.PRICES.of("album", a) : null;
     if (pr) {
-      var priceLine = el("p", "price-tag");
+      var priceLine = el("p", "price-tag is-buy");
       priceLine.appendChild(el("b", null, window.PRICES.fmt(pr.price)));
       priceLine.appendChild(el("em", null, pr.real ? "数字专辑参考价" : "参考价"));
       body.appendChild(priceLine);
+    }
+    /* 2026-12-03 站主：购物车按钮钉在价格行最右（淘宝橙胶囊） */
+    if (window.CART && window.CART.buyButton) {
+      if (!priceLine) {
+        priceLine = el("p", "price-tag is-buy");
+        body.appendChild(priceLine);
+      }
+      priceLine.appendChild(window.CART.buyButton({
+        key: window.CART.key.album(a),
+        type: "专辑",
+        title: a.title,
+        sub: ["音乐", (a.artists || []).join("、"), a.year].filter(Boolean).join(" · "),
+        cover: src(a.cover),
+        price: pr ? pr.price : 0,
+        was: null
+      }, img, closeModal));
     }
 
     if (a.likedSongs && a.likedSongs.length) {
@@ -279,32 +295,6 @@
     }
 
     var foot = el("div", "aw-foot");
-
-    if (window.CART) {
-      var ak = window.CART.key.album(a);
-      if (window.CART.has(ak)) {
-        var got = el("button", "aw-cart", "已在购物车");
-        got.type = "button";
-        got.disabled = true;
-        foot.appendChild(got);
-      } else {
-        var put = el("button", "aw-cart", "加入购物车");
-        put.type = "button";
-        put.addEventListener("click", function () {
-          window.CART.add({
-            key: ak,
-            type: "专辑",
-            title: a.title,
-            sub: ["音乐", (a.artists || []).join("、"), a.year].filter(Boolean).join(" · "),
-            cover: src(a.cover),
-            price: pr ? pr.price : 0,
-            was: null
-          }, img);
-          closeModal();
-        });
-        foot.appendChild(put);
-      }
-    }
 
     if (a.url) {
       var link = el("a", "aw-link", (a.source || "网易云") + "专辑 ↗");

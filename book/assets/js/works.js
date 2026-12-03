@@ -46,11 +46,93 @@
       credit: "简谱来源：jianpudq",
       sourceName: "简谱之家",
       sourceUrl: "https://www.jianpujia.com/jianpu/112879.html"
+    },
+    /* 2026-12-03 站主：找几首「喜欢」里的歌的简谱，照着跟弹。
+       下面两首都是简谱之家（岭南印象 制谱）的谱，跟弹只录了主歌 / 副歌。 */
+    {
+      id: "yinxing",
+      title: "隐形的翅膀",
+      artist: "张韶涵",
+      cat: "music",
+      keyName: "C",
+      tonic: 0,
+      thumb: "./assets/img/jianpu/thumb-yinxing.jpg",
+      pages: ["./assets/img/jianpu/yinxing-de-chibang.png"],
+      note: "岭南印象 制谱 · 跟弹录主歌 + 副歌",
+      credit: "简谱来源：简谱之家",
+      sourceName: "简谱之家",
+      sourceUrl: "https://www.jianpujia.com/jianpu/9572.html"
+    },
+    {
+      id: "shuishou",
+      title: "水手",
+      artist: "郑智化",
+      cat: "music",
+      keyName: "D",
+      tonic: 2,
+      thumb: "./assets/img/jianpu/thumb-shuishou.jpg",
+      pages: ["./assets/img/jianpu/shuishou.png"],
+      note: "岭南印象 制谱 · 跟弹录主歌 + 副歌",
+      credit: "简谱来源：简谱之家",
+      sourceName: "简谱之家",
+      sourceUrl: "https://www.jianpujia.com/jianpu/9623.html"
+    },
+    {
+      id: "ai",
+      title: "爱",
+      artist: "小虎队",
+      cat: "music",
+      keyName: "F",
+      tonic: 5,
+      thumb: "./assets/img/jianpu/thumb-ai.jpg",
+      pages: ["./assets/img/jianpu/ai.png"],
+      note: "酷狗繁星V 记谱 · 跟弹录主歌 + 副歌",
+      credit: "简谱来源：简谱之家",
+      sourceName: "简谱之家",
+      sourceUrl: "https://www.jianpujia.com/jianpu/236930.html"
+    },
+    {
+      id: "daojian",
+      title: "刀剑如梦",
+      artist: "周华健",
+      cat: "music",
+      keyName: "F",
+      tonic: 5,
+      thumb: "./assets/img/jianpu/thumb-daojian.jpg",
+      pages: ["./assets/img/jianpu/daojian-rumeng.png"],
+      note: "简谱大全 制谱 · 跟弹录主歌 + 副歌",
+      credit: "简谱来源：简谱之家",
+      sourceName: "简谱之家",
+      sourceUrl: "https://www.jianpujia.com/jianpu/26577.html"
+    },
+    /* 2026-12-03 手工跟弹批次 1：女儿情（1=F，4/4，♩=70）
+       谱用简谱之家 9886 页（1200px，岭南印象 制谱），比自动抓到的 650px 清楚。 */
+    {
+      id: "nverqing",
+      title: "女儿情",
+      artist: "吴静",
+      cat: "music",
+      keyName: "F",
+      tonic: 5,
+      thumb: "./assets/img/jianpu/thumb-nverqing.jpg",
+      pages: ["./assets/img/jianpu/nverqing.png"],
+      note: "岭南印象 制谱 · 跟弹录主歌 + 副歌",
+      credit: "简谱来源：简谱之家",
+      sourceName: "简谱之家",
+      sourceUrl: "https://www.jianpujia.com/jianpu/9886.html"
     }
   ];
 
+  /* 2026-12-03 站主：把「喜欢」里的歌在简谱之家能搜到的谱全部挂进来。
+     数据在 jianpu-auto.js（构建脚本生成），这里只做合并；
+     这类谱没有 1 = X 的信息，也没有跟弹，界面会少显示这两样。 */
+  if (window.JIANPU_AUTO && window.JIANPU_AUTO.length) {
+    SONGS = SONGS.concat(window.JIANPU_AUTO);
+  }
+
   var CATS = [
     { id: "all", label: "全部" },
+    { id: "follow", label: "跟弹" },
     { id: "game", label: "游戏" },
     { id: "music", label: "音乐" }
   ];
@@ -272,7 +354,7 @@
       '<div class="wp-bar">' +
       '  <button type="button" class="wp-back" data-act="close"><span class="wp-arrow">←</span>返回</button>' +
       '  <div class="wp-title"><strong>简谱大全</strong><span>JIANPU · 先看谱，再弹</span></div>' +
-      '  <div class="wp-bar-right"><span class="wp-side-note" id="wp-song-count">2 张谱</span></div>' +
+      '  <div class="wp-bar-right"><span class="wp-side-note" id="wp-song-count">—</span></div>' +
       "</div>" +
       '<div class="wp-stage">' +
       '  <header class="wp-hero">' +
@@ -280,7 +362,7 @@
       "    <div>" +
       '      <p class="wp-kicker">JIANPU · 随心所欲的弹</p>' +
       "      <h2>简谱大全，随心所欲的弹</h2>" +
-      "      <p>先挑一张谱，再把它放到琴键上。谱子会慢慢多起来。</p>" +
+      "      <p>「喜欢」里的歌，简谱之家能搜到的都收在这儿了；标了「跟弹」的才能跟着弹。</p>" +
       "    </div>" +
       "  </header>" +
       '  <div class="wp-home-grid">' +
@@ -290,7 +372,7 @@
       '        <input id="wp-q" type="search" placeholder="搜曲名 / 作者" autocomplete="off" aria-label="搜曲名或作者">' +
       "      </label>" +
       '      <div class="wp-cats" id="wp-cats" role="group" aria-label="分区"></div>' +
-      '      <p class="wp-side-note">挑一张谱 → 用钢琴弹 → 选手机或电脑。<br>分区先按「游戏 / 音乐」分，谱子只有两张，慢慢加。</p>' +
+      '      <p class="wp-side-note">挑一张谱 → 用钢琴弹 → 选手机或电脑。<br>跟弹要逐音录，标了「跟弹」的谱才有进度条和亮键。</p>' +
       "    </aside>" +
       '    <div class="wp-songs" id="wp-songs"></div>' +
       "  </div>" +
@@ -507,12 +589,18 @@
       var id = b.getAttribute("data-cat");
       b.classList.toggle("is-on", id === state.cat);
       var n = b.querySelector(".wp-cat-num");
-      var count =
-        id === "all"
-          ? SONGS.length
-          : SONGS.filter(function (s) {
-              return s.cat === id;
-            }).length;
+      var count;
+      if (id === "all") {
+        count = SONGS.length;
+      } else if (id === "follow") {
+        count = SONGS.filter(function (s) {
+          return !!(window.SCORE_DATA && window.SCORE_DATA[s.id]);
+        }).length;
+      } else {
+        count = SONGS.filter(function (s) {
+          return s.cat === id;
+        }).length;
+      }
       if (n) n.textContent = pad2(count);
     });
     var total = app.querySelector("#wp-song-count");
@@ -522,7 +610,11 @@
   function filteredSongs() {
     var q = state.q.toLowerCase();
     return SONGS.filter(function (s) {
-      if (state.cat !== "all" && s.cat !== state.cat) return false;
+      if (state.cat === "follow") {
+        if (!(window.SCORE_DATA && window.SCORE_DATA[s.id])) return false;
+      } else if (state.cat !== "all" && s.cat !== state.cat) {
+        return false;
+      }
       if (!q) return true;
       return (
         s.title.toLowerCase().indexOf(q) > -1 ||
@@ -538,7 +630,7 @@
     var list = filteredSongs();
     if (!list.length) {
       box.appendChild(
-        el("p", "wp-empty", "没搜到。谱子还只有两张，换个词试试。")
+        el("p", "wp-empty", "没搜到。换个歌名或作者试试。")
       );
       return;
     }
@@ -557,9 +649,13 @@
       var info = el("span", "wp-song-info");
       info.appendChild(el("strong", "", s.title));
       info.appendChild(el("em", "", s.artist));
-      info.appendChild(
-        el("span", "", s.pages.length + " 页 · 1 = " + s.keyName + " · 来源 " + (s.sourceName || ""))
-      );
+      var bits = [s.pages.length + " 页"];
+      if (s.keyName) bits.push("1 = " + s.keyName);
+      bits.push("来源 " + (s.sourceName || "简谱之家"));
+      info.appendChild(el("span", "", bits.join(" · ")));
+      if (window.SCORE_DATA && window.SCORE_DATA[s.id]) {
+        info.appendChild(el("span", "wp-song-tag", "跟弹"));
+      }
       b.appendChild(info);
       b.addEventListener("click", function () {
         openSheet(s.id);
@@ -577,12 +673,24 @@
     app.querySelector("#wp-sheet-sub").textContent =
       s.artist + " · " + s.pages.length + " 页";
     app.querySelector("#wp-sheet-h").textContent = s.title;
-    var meta = [s.artist, s.pages.length + " 页", "1 = " + s.keyName];
-    if (s.note) meta.push(s.note);
+    /* 2026-12-03：自动导入的谱没有 keyName，跟弹补录后「1 = X」只在 SCORE_DATA 的
+       label 里（如「主歌 + 副歌 · 1=A」），而卡片上的 note 还留着旧的「跟弹待录」。
+       两处都从跟弹数据里捞，免得同一张谱面页自己跟自己打架。 */
+    var sc = window.SCORE_DATA && window.SCORE_DATA[s.id];
+    var scKey = "";
+    if (sc && sc.label) {
+      var mk = String(sc.label).match(/1\s*=\s*([A-G][#b♯♭]?)/);
+      if (mk) scKey = mk[1];
+    }
+    var keyName = s.keyName || scKey;
+    var meta = [s.artist, s.pages.length + " 页"];
+    if (keyName) meta.push("1 = " + keyName);
+    if (s.note && !(sc && /跟弹待录/.test(s.note))) meta.push(s.note);
     if (s.credit) meta.push("谱源 " + s.credit.replace("简谱来源：", ""));
     app.querySelector("#wp-sheet-meta").textContent = meta.join(" · ");
-    app.querySelector("#wp-sheet-tip").textContent =
-      "谱面只作对照 · 进琴后按 1 = " + s.keyName + " 弹";
+    app.querySelector("#wp-sheet-tip").textContent = keyName
+      ? "谱面只作对照 · 进琴后按 1 = " + keyName + " 弹"
+      : "谱面只作对照 · 进琴后自由弹";
 
     var srcEl = app.querySelector("#wp-sheet-src");
     srcEl.textContent = "";
@@ -596,7 +704,12 @@
     } else {
       srcEl.appendChild(document.createTextNode(s.sourceName || "原站"));
     }
-    srcEl.appendChild(document.createTextNode(" · 原网页的谱，跟弹按这份录入"));
+    var hasFollow = !!sc;
+    srcEl.appendChild(
+      document.createTextNode(
+        hasFollow ? " · 原网页的谱，跟弹按这份录入" : " · 原网页的谱；这首的跟弹还没录"
+      )
+    );
 
     var pages = app.querySelector("#wp-pages");
     pages.textContent = "";
@@ -619,7 +732,9 @@
   function renderChoose() {
     var s = state.songId ? songById(state.songId) : null;
     app.querySelector("#wp-choose-sub").textContent = s
-      ? "《" + s.title + "》按 1 = " + s.keyName + " 弹。手机版 21 个白键；电脑版用键盘弹 5 个八度，含半音。"
+      ? "《" + s.title + "》" +
+        (s.keyName ? "按 1 = " + s.keyName + " 弹。" : "照着谱弹。") +
+        "手机版 21 个白键；电脑版用键盘弹 5 个八度，含半音。"
       : "手机版 21 个白键；电脑版用键盘弹 5 个八度，含半音。";
     app.querySelectorAll(".wp-choice").forEach(function (b) {
       b.classList.toggle("is-recent", b.getAttribute("data-layout") === state.layout);
@@ -629,10 +744,10 @@
       var note = b.querySelector("small");
       if (layout === "mobile") {
         note.textContent =
-          "点按琴键，上排高音。" + (s ? " 1 = " + s.keyName + "。" : "");
+          "点按琴键，上排高音。" + (s && s.keyName ? " 1 = " + s.keyName + "。" : "");
       } else {
         note.textContent =
-          "用键盘弹，R / Y / V 不响。" + (s ? " 1 = " + s.keyName + "。" : "");
+          "用键盘弹，R / Y / V 不响。" + (s && s.keyName ? " 1 = " + s.keyName + "。" : "");
       }
     });
   }
@@ -891,7 +1006,7 @@
   function startPiano(layout) {
     state.layout = layout;
     var s = state.songId ? songById(state.songId) : null;
-    var kN = s ? s.keyName : "C";
+    var kN = (s && s.keyName) || "C";
     var fd = s && window.SCORE_DATA ? window.SCORE_DATA[s.id] : null;
 
     if (state.followSong !== (s ? s.id : "free")) {

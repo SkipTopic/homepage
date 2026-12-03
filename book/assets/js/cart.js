@@ -382,8 +382,58 @@
     }, 260);
   }
 
+  /* ============================================================
+     详情页里那颗「加入购物车」（2026-12-03 站主）
+     ------------------------------------------------------------
+     五面墙（图书馆 / 电影 / 动漫 / 游戏 / 音乐）的详情页统一把它钉在
+     价格行最右边：淘宝橙、圆角胶囊、带个小购物车图标。
+     原来各面墙底部那颗小方钮全部删掉，只留这里一颗。
+     样式在 cart.css 的 .cart-buy；各面墙只负责把返回的节点塞进价格行。
+     ============================================================ */
+
+  var BUY_CART_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M2.7 3.4h2.6l.9 3.1h13.9l-2.15 8.6a2.1 2.1 0 0 1-2 1.55H8.2a2.1 2.1 0 0 1-2-1.6L4 4.6H2.7Z" ' +
+    'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="9.1" cy="20.2" r="1.55" fill="currentColor"/>' +
+    '<circle cx="17.4" cy="20.2" r="1.55" fill="currentColor"/>' +
+    "</svg>";
+
+  /* item 跟 CART.add 同一份；srcEl 是详情页封面（飞进购物车用）；
+     onDone 在加成功后跑一次（各面墙自己决定关不关详情页）。 */
+  function buyButton(item, srcEl, onDone) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cart-buy";
+
+    if (has(item.key)) {
+      btn.className = "cart-buy is-in";
+      btn.textContent = "已在购物车";
+      btn.disabled = true;
+      return btn;
+    }
+
+    var ico = document.createElement("span");
+    ico.className = "cart-buy-ico";
+    ico.innerHTML = BUY_CART_SVG;
+    btn.appendChild(ico);
+
+    var label = document.createElement("span");
+    label.className = "cart-buy-label";
+    label.textContent = "加入购物车";
+    btn.appendChild(label);
+
+    btn.addEventListener("click", function () {
+      /* add() 返回 false 说明这件已经在车里，别把详情页关了 */
+      if (!add(item, srcEl)) return;
+      if (typeof onDone === "function") onDone();
+    });
+    return btn;
+  }
+
   window.CART = {
     key: key,
+    buyButton: buyButton,
     has: has,
     add: add,
     remove: remove,

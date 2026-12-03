@@ -370,82 +370,102 @@
 }
 
 /* ============================================================
-   四处详情页里的「加入购物车」
+   详情页价格行右边的「加入购物车」（2026-12-03 站主）
    ------------------------------------------------------------
-   按钮由 ia-lite.js / anime-wall.js / movie-wall.js 生成，
-   样式统一放这里，省得三份 CSS 各写一遍。
+   站主要淘宝那种：有颜色、圆角胶囊、别死板长方形，钉在价格最右。
+   节点由 cart.js 的 window.CART.buyButton() 生成，
+   五面墙（图书馆 / 电影 / 动漫 / 游戏 / 音乐）共用这一份样式。
    ============================================================ */
 
-.ial-btn.is-cart,
-.afl-btn.is-cart {
-  color: var(--ink, #14110f);
-  border-color: var(--ink, #14110f);
-}
-
-.ial-btn.is-cart:hover,
-.afl-btn.is-cart:hover {
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
-}
-
-/* 「已在购物车」的禁用态：别让它看着还能点 */
-.ial-btn:disabled,
-.afl-btn:disabled,
-.mw-film-link:disabled {
-  opacity: 0.42;
-  cursor: default;
-  transform: none;
-  background: none;
-  color: var(--muted, #6e6657);
-}
-
-.mw-film-acts {
-  display: flex;
+/* 价格行：价格在左，按钮在右；不放按钮的行不受影响 */
+.price-tag.is-buy {
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 4px 0 12px;
+}
+
+.price-tag.is-buy .cart-buy {
+  margin-left: auto;
+}
+
+.cart-buy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 19px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8a00 0%, #ff5000 48%, #ef2b00 100%);
+  box-shadow: 0 8px 18px -6px rgba(255, 80, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-family: var(--font-cn, inherit);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cart-buy-ico {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
   flex: 0 0 auto;
 }
 
-/* .mw-film-link 本来是条下划线文字链，这里改成小方钮 */
-.mw-film-link.is-cart {
-  padding: 4px 10px;
-  border: 1.5px solid var(--ink, #14110f);
-  border-bottom: 1.5px solid var(--ink, #14110f);
+.cart-buy-ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cart-buy:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 24px -7px rgba(255, 80, 0, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  filter: saturate(1.06);
+}
+
+.cart-buy:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 4px 10px -5px rgba(255, 80, 0, 0.6);
+}
+
+.cart-buy:focus-visible {
+  outline: 2.5px solid rgba(20, 17, 15, 0.55);
+  outline-offset: 3px;
+}
+
+/* 已经在车里：灰虚线胶囊，点不动 */
+.cart-buy.is-in,
+.cart-buy:disabled {
   background: none;
-  color: var(--ink, #14110f);
-  font-family: var(--font-cn, inherit);
-  font-size: 12px;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.mw-film-link.is-cart:hover {
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
-}
-
-/* 专辑详情的「加入购物车」：跟电影那个同款小方钮 */
-.aw-cart {
-  padding: 4px 10px;
-  border: 1.5px solid var(--ink, #14110f);
-  background: none;
-  color: var(--ink, #14110f);
-  font-family: var(--font-cn, inherit);
-  font-size: 12px;
-  line-height: 1.2;
-  cursor: pointer;
-}
-
-.aw-cart:hover {
-  background: var(--ink, #14110f);
-  color: var(--paper, #faf7f0);
-}
-
-.aw-cart:disabled {
-  opacity: 0.42;
-  cursor: default;
-  background: none;
+  border: 1.5px dashed rgba(20, 17, 15, 0.34);
+  box-shadow: none;
   color: var(--muted, #6e6657);
+  font-weight: 500;
+  cursor: default;
+  transform: none;
+}
+
+/* 窄屏：价格行的字会让位给按钮 */
+@media (max-width: 560px) {
+  .price-tag.is-buy {
+    gap: 8px 10px;
+  }
+  .cart-buy {
+    padding: 8px 15px 9px;
+    font-size: 13px;
+  }
+  .cart-buy-ico {
+    width: 14px;
+    height: 14px;
+  }
 }
 
 /* ============================================================
