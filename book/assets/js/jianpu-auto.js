@@ -88,11 +88,12 @@ window.JIANPU_AUTO = [
   "cat": "music",
   "thumb": "./assets/img/jianpu/auto/thumbs/auto387066.jpg",
   "pages": [
-   "./assets/img/jianpu/auto/auto387066.png"
+   "./assets/img/jianpu/auto/auto387066.png",
+   "./assets/img/jianpu/auto/auto387066-2.png"
   ],
-  "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/387066.html",
-  "note": "简谱之家 收录 · 跟弹待录"
+  "sourceName": "曲谱查询网",
+  "sourceUrl": "https://www.qpcxw.com/ypdq/167842316457605.html",
+  "note": "曲谱查询网 收录 · 五月天原版（阿信词 / 怪兽曲）"
  },
  {
   "id": "auto285978",
@@ -143,9 +144,9 @@ window.JIANPU_AUTO = [
   "pages": [
    "./assets/img/jianpu/auto/auto381645.png"
   ],
-  "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/381645.html",
-  "note": "简谱之家 收录 · 跟弹待录"
+  "sourceName": "曲谱查询网",
+  "sourceUrl": "https://www.qpcxw.com/syp/168686000415244.html",
+  "note": "曲谱查询网 收录 · 汪峰原唱（词曲：汪峰）"
  },
  {
   "id": "auto356510",
@@ -199,19 +200,6 @@ window.JIANPU_AUTO = [
   ],
   "sourceName": "简谱之家",
   "sourceUrl": "https://www.jianpujia.com/jianpu/338052.html",
-  "note": "简谱之家 收录 · 跟弹待录"
- },
- {
-  "id": "auto154324",
-  "title": "晚安曲",
-  "artist": "毛不易",
-  "cat": "music",
-  "thumb": "./assets/img/jianpu/auto/thumbs/auto154324.jpg",
-  "pages": [
-   "./assets/img/jianpu/auto/auto154324.png"
-  ],
-  "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/154324.html",
   "note": "简谱之家 收录 · 跟弹待录"
  },
  {
@@ -334,15 +322,16 @@ window.JIANPU_AUTO = [
  {
   "id": "auto264669",
   "title": "小手拉大手",
-  "artist": "群星",
+  "artist": "梁静茹",
   "cat": "music",
   "thumb": "./assets/img/jianpu/auto/thumbs/auto264669.jpg",
   "pages": [
-   "./assets/img/jianpu/auto/auto264669.png"
+   "./assets/img/jianpu/auto/auto264669.png",
+   "./assets/img/jianpu/auto/auto264669-2.png"
   ],
-  "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/264669.html",
-  "note": "简谱之家 收录 · 跟弹待录"
+  "sourceName": "曲谱查询网",
+  "sourceUrl": "https://www.qpcxw.com/ypdq/167681580838309.html",
+  "note": "曲谱查询网 收录 · 简和谱（陈绮贞词 / 过亚弥乃曲）"
  },
  {
   "id": "auto393795",
@@ -499,11 +488,12 @@ window.JIANPU_AUTO = [
   "cat": "music",
   "thumb": "./assets/img/jianpu/auto/thumbs/auto309401.jpg",
   "pages": [
-   "./assets/img/jianpu/auto/auto309401.png"
+   "./assets/img/jianpu/auto/auto309401.png",
+   "./assets/img/jianpu/auto/auto309401-2.png"
   ],
   "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/309401.html",
-  "note": "简谱之家 收录 · 跟弹待录"
+  "sourceUrl": "https://www.jianpujia.com/jianpu/311410.html",
+  "note": "简谱之家 收录 · 苏打绿《小时代》主题曲（吴青峰词曲）"
  },
  {
   "id": "auto406639",
@@ -540,22 +530,25 @@ window.JIANPU_AUTO = [
   "pages": [
    "./assets/img/jianpu/auto/auto413333.png"
   ],
-  "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/413333.html",
-  "note": "简谱之家 收录 · 跟弹待录"
+  "sourceName": "曲谱查询网",
+  "sourceUrl": "https://www.qpcxw.com/qptg/168031303712372.html",
+  "note": "曲谱查询网 收录 · 海鸣威原唱（朱其民词 / 海鸣威曲）"
  },
  {
   "id": "auto305857",
   "title": "你曾是少年",
-  "artist": "焦迈奇",
+  "artist": "S.H.E",
   "cat": "music",
   "thumb": "./assets/img/jianpu/auto/thumbs/auto305857.jpg",
   "pages": [
-   "./assets/img/jianpu/auto/auto305857.png"
+   "./assets/img/jianpu/auto/auto305857.png",
+   "./assets/img/jianpu/auto/auto305857-2.png",
+   "./assets/img/jianpu/auto/auto305857-3.png",
+   "./assets/img/jianpu/auto/auto305857-4.png"
   ],
-  "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/305857.html",
-  "note": "简谱之家 收录 · 跟弹待录"
+  "sourceName": "曲谱查询网",
+  "sourceUrl": "https://www.qpcxw.com/xyp/168889891515117.html",
+  "note": "曲谱查询网 收录 · S.H.E 原版（焦迈奇是翻唱）"
  },
  {
   "id": "auto311108",
@@ -633,19 +626,6 @@ window.JIANPU_AUTO = [
   ],
   "sourceName": "简谱之家",
   "sourceUrl": "https://www.jianpujia.com/jianpu/385904.html",
-  "note": "简谱之家 收录 · 跟弹待录"
- },
- {
-  "id": "auto256738",
-  "title": "小精灵",
-  "artist": "卡修Rui",
-  "cat": "music",
-  "thumb": "./assets/img/jianpu/auto/thumbs/auto256738.jpg",
-  "pages": [
-   "./assets/img/jianpu/auto/auto256738.png"
-  ],
-  "sourceName": "简谱之家",
-  "sourceUrl": "https://www.jianpujia.com/jianpu/256738.html",
   "note": "简谱之家 收录 · 跟弹待录"
  },
  {
@@ -792,5 +772,1907 @@ window.JIANPU_AUTO = [
   "sourceName": "简谱之家",
   "sourceUrl": "https://www.jianpujia.com/jianpu/117345.html",
   "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp149032",
+  "title": "デート",
+  "artist": "RADWIMPS",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp149032.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp149032.png",
+   "./assets/img/jianpu/auto/jp149032-2.png",
+   "./assets/img/jianpu/auto/jp149032-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/149032.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp150225",
+  "title": "当你",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp150225.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp150225.png",
+   "./assets/img/jianpu/auto/jp150225-2.png",
+   "./assets/img/jianpu/auto/jp150225-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/150225.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15039",
+  "title": "练习",
+  "artist": "刘德华",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15039.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15039.png",
+   "./assets/img/jianpu/auto/jp15039-2.png",
+   "./assets/img/jianpu/auto/jp15039-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15039.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp155020",
+  "title": "梦中的婚礼",
+  "artist": "Richard Clayderman",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp155020.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp155020.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/155020.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp387165",
+  "title": "我不曾忘记",
+  "artist": "花玲 / 张安琪 / 沐霏",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp387165.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp387165.png",
+   "./assets/img/jianpu/auto/jp387165-2.png",
+   "./assets/img/jianpu/auto/jp387165-3.png",
+   "./assets/img/jianpu/auto/jp387165-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/387165.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp262558",
+  "title": "达尔文",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp262558.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp262558.png",
+   "./assets/img/jianpu/auto/jp262558-2.png",
+   "./assets/img/jianpu/auto/jp262558-3.png",
+   "./assets/img/jianpu/auto/jp262558-4.png",
+   "./assets/img/jianpu/auto/jp262558-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/262558.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14953",
+  "title": "带我走",
+  "artist": "杨丞琳",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14953.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14953.png",
+   "./assets/img/jianpu/auto/jp14953-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14953.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp415059",
+  "title": "Haggstrom",
+  "artist": "C418",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp415059.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp415059.png",
+   "./assets/img/jianpu/auto/jp415059-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/415059.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp247073",
+  "title": "忘记时间",
+  "artist": "麦振鸿",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp247073.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp247073.png",
+   "./assets/img/jianpu/auto/jp247073-2.png",
+   "./assets/img/jianpu/auto/jp247073-3.png",
+   "./assets/img/jianpu/auto/jp247073-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/247073.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp251326",
+  "title": "流沙",
+  "artist": "陶喆",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp251326.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp251326.png",
+   "./assets/img/jianpu/auto/jp251326-2.png",
+   "./assets/img/jianpu/auto/jp251326-3.png",
+   "./assets/img/jianpu/auto/jp251326-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/251326.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp234421",
+  "title": "异类",
+  "artist": "华晨宇",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp234421.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp234421.png",
+   "./assets/img/jianpu/auto/jp234421-2.png",
+   "./assets/img/jianpu/auto/jp234421-3.png",
+   "./assets/img/jianpu/auto/jp234421-4.png",
+   "./assets/img/jianpu/auto/jp234421-5.png",
+   "./assets/img/jianpu/auto/jp234421-6.png",
+   "./assets/img/jianpu/auto/jp234421-7.png",
+   "./assets/img/jianpu/auto/jp234421-8.png",
+   "./assets/img/jianpu/auto/jp234421-9.png",
+   "./assets/img/jianpu/auto/jp234421-10.png",
+   "./assets/img/jianpu/auto/jp234421-11.png",
+   "./assets/img/jianpu/auto/jp234421-12.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/234421.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp154210",
+  "title": "回到夏天",
+  "artist": "江偌绮（傲七爷） / 小田音乐社",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp154210.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp154210.png",
+   "./assets/img/jianpu/auto/jp154210-2.png",
+   "./assets/img/jianpu/auto/jp154210-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/154210.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15794",
+  "title": "Refrain",
+  "artist": "阿南亮子",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15794.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15794.png",
+   "./assets/img/jianpu/auto/jp15794-2.png",
+   "./assets/img/jianpu/auto/jp15794-3.png",
+   "./assets/img/jianpu/auto/jp15794-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15794.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp142776",
+  "title": "知足",
+  "artist": "五月天",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp142776.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp142776.png",
+   "./assets/img/jianpu/auto/jp142776-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/142776.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15662",
+  "title": "纸短情长",
+  "artist": "烟把儿",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15662.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15662.png",
+   "./assets/img/jianpu/auto/jp15662-2.png",
+   "./assets/img/jianpu/auto/jp15662-3.png",
+   "./assets/img/jianpu/auto/jp15662-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15662.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp139942",
+  "title": "倔强",
+  "artist": "五月天",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp139942.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp139942.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/139942.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp248325",
+  "title": "想见你想见你想见你",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp248325.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp248325.png",
+   "./assets/img/jianpu/auto/jp248325-2.png",
+   "./assets/img/jianpu/auto/jp248325-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/248325.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14723",
+  "title": "让我留在你身边",
+  "artist": "陈奕迅",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14723.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14723.png",
+   "./assets/img/jianpu/auto/jp14723-2.png",
+   "./assets/img/jianpu/auto/jp14723-3.png",
+   "./assets/img/jianpu/auto/jp14723-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14723.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp247578",
+  "title": "干杯",
+  "artist": "五月天",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp247578.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp247578.png",
+   "./assets/img/jianpu/auto/jp247578-2.png",
+   "./assets/img/jianpu/auto/jp247578-3.png",
+   "./assets/img/jianpu/auto/jp247578-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/247578.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp249678",
+  "title": "苦瓜",
+  "artist": "陈奕迅",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp249678.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp249678.png",
+   "./assets/img/jianpu/auto/jp249678-2.png",
+   "./assets/img/jianpu/auto/jp249678-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/249678.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp22343",
+  "title": "下坠Falling",
+  "artist": "Corki刘宗鑫",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp22343.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp22343.png",
+   "./assets/img/jianpu/auto/jp22343-2.png",
+   "./assets/img/jianpu/auto/jp22343-3.png",
+   "./assets/img/jianpu/auto/jp22343-4.png",
+   "./assets/img/jianpu/auto/jp22343-5.png",
+   "./assets/img/jianpu/auto/jp22343-6.png",
+   "./assets/img/jianpu/auto/jp22343-7.png",
+   "./assets/img/jianpu/auto/jp22343-8.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/22343.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15130",
+  "title": "遇见",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15130.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15130.png",
+   "./assets/img/jianpu/auto/jp15130-2.png",
+   "./assets/img/jianpu/auto/jp15130-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15130.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp156730",
+  "title": "句号",
+  "artist": "G.E.M.邓紫棋",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp156730.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp156730.png",
+   "./assets/img/jianpu/auto/jp156730-2.png",
+   "./assets/img/jianpu/auto/jp156730-3.png",
+   "./assets/img/jianpu/auto/jp156730-4.png",
+   "./assets/img/jianpu/auto/jp156730-5.png",
+   "./assets/img/jianpu/auto/jp156730-6.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/156730.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp74378",
+  "title": "时光机",
+  "artist": "五月天",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp74378.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp74378.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/74378.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp253263",
+  "title": "任性",
+  "artist": "五月天 / 李宇春 / 毛不易 / 汪苏泷 / 张碧晨 / 陈珊妮 / 白敬亭 / 章若楠 / 张淼怡 / 赵磊 / Fine乐团 / 严艺丹 / 陈昊森 / 张洢豪 / 萧秉治 / Crispy脆乐团",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp253263.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp253263.png",
+   "./assets/img/jianpu/auto/jp253263-2.png",
+   "./assets/img/jianpu/auto/jp253263-3.png",
+   "./assets/img/jianpu/auto/jp253263-4.png",
+   "./assets/img/jianpu/auto/jp253263-5.png",
+   "./assets/img/jianpu/auto/jp253263-6.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/253263.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14921",
+  "title": "我们的爱",
+  "artist": "en（王翊恩）",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14921.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14921.png",
+   "./assets/img/jianpu/auto/jp14921-2.png",
+   "./assets/img/jianpu/auto/jp14921-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14921.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp150766",
+  "title": "渡",
+  "artist": "薛之谦",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp150766.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp150766.png",
+   "./assets/img/jianpu/auto/jp150766-2.png",
+   "./assets/img/jianpu/auto/jp150766-3.png",
+   "./assets/img/jianpu/auto/jp150766-4.png",
+   "./assets/img/jianpu/auto/jp150766-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/150766.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp21999",
+  "title": "无名之辈",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp21999.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp21999.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/21999.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp152452",
+  "title": "把回忆拼好给你",
+  "artist": "王贰浪",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp152452.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp152452.png",
+   "./assets/img/jianpu/auto/jp152452-2.png",
+   "./assets/img/jianpu/auto/jp152452-3.png",
+   "./assets/img/jianpu/auto/jp152452-4.png",
+   "./assets/img/jianpu/auto/jp152452-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/152452.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp152324",
+  "title": "Lydia",
+  "artist": "F.I.R.",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp152324.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp152324.png",
+   "./assets/img/jianpu/auto/jp152324-2.png",
+   "./assets/img/jianpu/auto/jp152324-3.png",
+   "./assets/img/jianpu/auto/jp152324-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/152324.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp247469",
+  "title": "你的答案",
+  "artist": "阿冗",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp247469.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp247469.png",
+   "./assets/img/jianpu/auto/jp247469-2.png",
+   "./assets/img/jianpu/auto/jp247469-3.png",
+   "./assets/img/jianpu/auto/jp247469-4.png",
+   "./assets/img/jianpu/auto/jp247469-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/247469.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14875",
+  "title": "月牙湾",
+  "artist": "F.I.R.",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14875.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14875.png",
+   "./assets/img/jianpu/auto/jp14875-2.png",
+   "./assets/img/jianpu/auto/jp14875-3.png",
+   "./assets/img/jianpu/auto/jp14875-4.png",
+   "./assets/img/jianpu/auto/jp14875-5.png",
+   "./assets/img/jianpu/auto/jp14875-6.png",
+   "./assets/img/jianpu/auto/jp14875-7.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14875.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp73648",
+  "title": "黄昏",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp73648.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp73648.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/73648.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp74136",
+  "title": "My Love",
+  "artist": "Westlife",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp74136.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp74136.png",
+   "./assets/img/jianpu/auto/jp74136-2.png",
+   "./assets/img/jianpu/auto/jp74136-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/74136.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15278",
+  "title": "温柔",
+  "artist": "五月天",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15278.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15278.png",
+   "./assets/img/jianpu/auto/jp15278-2.png",
+   "./assets/img/jianpu/auto/jp15278-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15278.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15658",
+  "title": "宁夏",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15658.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15658.png",
+   "./assets/img/jianpu/auto/jp15658-2.png",
+   "./assets/img/jianpu/auto/jp15658-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15658.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp386320",
+  "title": "快乐星猫",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp386320.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp386320.png",
+   "./assets/img/jianpu/auto/jp386320-2.png",
+   "./assets/img/jianpu/auto/jp386320-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/386320.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp123179",
+  "title": "着魔",
+  "artist": "张杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp123179.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp123179.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/123179.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp21995",
+  "title": "活着",
+  "artist": "郝云",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp21995.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp21995.png",
+   "./assets/img/jianpu/auto/jp21995-2.png",
+   "./assets/img/jianpu/auto/jp21995-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/21995.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp9470",
+  "title": "我只在乎你",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp9470.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp9470.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/9470.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp251039",
+  "title": "Journey",
+  "artist": "Capo Productions",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp251039.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp251039.png",
+   "./assets/img/jianpu/auto/jp251039-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/251039.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp387756",
+  "title": "凄美地",
+  "artist": "郭顶",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp387756.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp387756.png",
+   "./assets/img/jianpu/auto/jp387756-2.png",
+   "./assets/img/jianpu/auto/jp387756-3.png",
+   "./assets/img/jianpu/auto/jp387756-4.png",
+   "./assets/img/jianpu/auto/jp387756-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/387756.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp149290",
+  "title": "Immortals",
+  "artist": "Henry Jackman",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp149290.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp149290.png",
+   "./assets/img/jianpu/auto/jp149290-2.png",
+   "./assets/img/jianpu/auto/jp149290-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/149290.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp252426",
+  "title": "海阔天空",
+  "artist": "Beyond",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp252426.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp252426.png",
+   "./assets/img/jianpu/auto/jp252426-2.png",
+   "./assets/img/jianpu/auto/jp252426-3.png",
+   "./assets/img/jianpu/auto/jp252426-4.png",
+   "./assets/img/jianpu/auto/jp252426-5.png",
+   "./assets/img/jianpu/auto/jp252426-6.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/252426.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp380495",
+  "title": "我的天空",
+  "artist": "胡汀洋",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp380495.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp380495.png",
+   "./assets/img/jianpu/auto/jp380495-2.png",
+   "./assets/img/jianpu/auto/jp380495-3.png",
+   "./assets/img/jianpu/auto/jp380495-4.png",
+   "./assets/img/jianpu/auto/jp380495-5.png",
+   "./assets/img/jianpu/auto/jp380495-6.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/380495.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp10912",
+  "title": "可惜没如果",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp10912.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp10912.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/10912.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp10730",
+  "title": "匆匆那年",
+  "artist": "王菲",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp10730.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp10730.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/10730.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp383628",
+  "title": "小酒窝",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp383628.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp383628.png",
+   "./assets/img/jianpu/auto/jp383628-2.png",
+   "./assets/img/jianpu/auto/jp383628-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/383628.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp10659",
+  "title": "爱丫爱丫",
+  "artist": "By2",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp10659.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp10659.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/10659.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp385669",
+  "title": "愿与愁",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp385669.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp385669.png",
+   "./assets/img/jianpu/auto/jp385669-2.png",
+   "./assets/img/jianpu/auto/jp385669-3.png",
+   "./assets/img/jianpu/auto/jp385669-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/385669.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp17967",
+  "title": "向天再借五百年",
+  "artist": "韩磊",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp17967.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp17967.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/17967.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15153",
+  "title": "当你孤单你会想起谁",
+  "artist": "张栋梁",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15153.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15153.png",
+   "./assets/img/jianpu/auto/jp15153-2.png",
+   "./assets/img/jianpu/auto/jp15153-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15153.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp145375",
+  "title": "被风吹过的夏天",
+  "artist": "金莎",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp145375.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp145375.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/145375.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp42886",
+  "title": "再见",
+  "artist": "张震岳",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp42886.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp42886.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/42886.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp379264",
+  "title": "瞬",
+  "artist": "郑润泽",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp379264.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp379264.png",
+   "./assets/img/jianpu/auto/jp379264-2.png",
+   "./assets/img/jianpu/auto/jp379264-3.png",
+   "./assets/img/jianpu/auto/jp379264-4.png",
+   "./assets/img/jianpu/auto/jp379264-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/379264.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp7790",
+  "title": "天使的翅膀",
+  "artist": "安琥",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp7790.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp7790.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/7790.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp248340",
+  "title": "像风一样自由",
+  "artist": "许巍",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp248340.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp248340.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/248340.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15559",
+  "title": "有点甜",
+  "artist": "汪苏泷",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15559.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15559.png",
+   "./assets/img/jianpu/auto/jp15559-2.png",
+   "./assets/img/jianpu/auto/jp15559-3.png",
+   "./assets/img/jianpu/auto/jp15559-4.png",
+   "./assets/img/jianpu/auto/jp15559-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15559.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp74103",
+  "title": "就是爱你",
+  "artist": "陶喆",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp74103.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp74103.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/74103.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp247572",
+  "title": "Letter",
+  "artist": "iris",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp247572.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp247572.png",
+   "./assets/img/jianpu/auto/jp247572-2.png",
+   "./assets/img/jianpu/auto/jp247572-3.png",
+   "./assets/img/jianpu/auto/jp247572-4.png",
+   "./assets/img/jianpu/auto/jp247572-5.png",
+   "./assets/img/jianpu/auto/jp247572-6.png",
+   "./assets/img/jianpu/auto/jp247572-7.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/247572.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp247458",
+  "title": "雅俗共赏",
+  "artist": "许嵩",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp247458.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp247458.png",
+   "./assets/img/jianpu/auto/jp247458-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/247458.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp245815",
+  "title": "PLANET",
+  "artist": "ラムジ",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp245815.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp245815.png",
+   "./assets/img/jianpu/auto/jp245815-2.png",
+   "./assets/img/jianpu/auto/jp245815-3.png",
+   "./assets/img/jianpu/auto/jp245815-4.png",
+   "./assets/img/jianpu/auto/jp245815-5.png",
+   "./assets/img/jianpu/auto/jp245815-6.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/245815.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp154435",
+  "title": "花に亡霊",
+  "artist": "ヨルシカ",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp154435.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp154435.png",
+   "./assets/img/jianpu/auto/jp154435-2.png",
+   "./assets/img/jianpu/auto/jp154435-3.png",
+   "./assets/img/jianpu/auto/jp154435-4.png",
+   "./assets/img/jianpu/auto/jp154435-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/154435.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp74104",
+  "title": "那些年",
+  "artist": "侯志坚",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp74104.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp74104.png",
+   "./assets/img/jianpu/auto/jp74104-2.png",
+   "./assets/img/jianpu/auto/jp74104-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/74104.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14935",
+  "title": "手放开",
+  "artist": "李圣杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14935.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14935.png",
+   "./assets/img/jianpu/auto/jp14935-2.png",
+   "./assets/img/jianpu/auto/jp14935-3.png",
+   "./assets/img/jianpu/auto/jp14935-4.png",
+   "./assets/img/jianpu/auto/jp14935-5.png",
+   "./assets/img/jianpu/auto/jp14935-6.png",
+   "./assets/img/jianpu/auto/jp14935-7.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14935.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14916",
+  "title": "爱就一个字",
+  "artist": "中国新声代",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14916.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14916.png",
+   "./assets/img/jianpu/auto/jp14916-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14916.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp253013",
+  "title": "红日",
+  "artist": "李克勤",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp253013.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp253013.png",
+   "./assets/img/jianpu/auto/jp253013-2.png",
+   "./assets/img/jianpu/auto/jp253013-3.png",
+   "./assets/img/jianpu/auto/jp253013-4.png",
+   "./assets/img/jianpu/auto/jp253013-5.png",
+   "./assets/img/jianpu/auto/jp253013-6.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/253013.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp149736",
+  "title": "Blue",
+  "artist": "Various Artists",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp149736.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp149736.png",
+   "./assets/img/jianpu/auto/jp149736-2.png",
+   "./assets/img/jianpu/auto/jp149736-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/149736.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp12521",
+  "title": "小精灵",
+  "artist": "卡修Rui",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp12521.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp12521.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/12521.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp246687",
+  "title": "Experience",
+  "artist": "Ludovico Einaudi",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp246687.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp246687.png",
+   "./assets/img/jianpu/auto/jp246687-2.png",
+   "./assets/img/jianpu/auto/jp246687-3.png",
+   "./assets/img/jianpu/auto/jp246687-4.png",
+   "./assets/img/jianpu/auto/jp246687-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/246687.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp247733",
+  "title": "nightfall",
+  "artist": "NiZi RiNGO",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp247733.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp247733.png",
+   "./assets/img/jianpu/auto/jp247733-2.png",
+   "./assets/img/jianpu/auto/jp247733-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/247733.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15135",
+  "title": "唯一",
+  "artist": "王力宏",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15135.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15135.png",
+   "./assets/img/jianpu/auto/jp15135-2.png",
+   "./assets/img/jianpu/auto/jp15135-3.png",
+   "./assets/img/jianpu/auto/jp15135-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15135.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp252529",
+  "title": "パズル",
+  "artist": "わたあめ / グリリ / ENE / のぶなが / 栗プリン",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp252529.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp252529.png",
+   "./assets/img/jianpu/auto/jp252529-2.png",
+   "./assets/img/jianpu/auto/jp252529-3.png",
+   "./assets/img/jianpu/auto/jp252529-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/252529.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp251660",
+  "title": "ツキアカリのミチシルベ",
+  "artist": "ステレオポニー",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp251660.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp251660.png",
+   "./assets/img/jianpu/auto/jp251660-2.png",
+   "./assets/img/jianpu/auto/jp251660-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/251660.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp255750",
+  "title": "Monsters",
+  "artist": "Katie Sky",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp255750.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp255750.png",
+   "./assets/img/jianpu/auto/jp255750-2.png",
+   "./assets/img/jianpu/auto/jp255750-3.png",
+   "./assets/img/jianpu/auto/jp255750-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/255750.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp7972",
+  "title": "作曲家",
+  "artist": "李荣浩",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp7972.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp7972.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/7972.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp154212",
+  "title": "坠落星空",
+  "artist": "小星星Aurora",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp154212.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp154212.png",
+   "./assets/img/jianpu/auto/jp154212-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/154212.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp149304",
+  "title": "glow",
+  "artist": "鹿乃",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp149304.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp149304.png",
+   "./assets/img/jianpu/auto/jp149304-2.png",
+   "./assets/img/jianpu/auto/jp149304-3.png",
+   "./assets/img/jianpu/auto/jp149304-4.png",
+   "./assets/img/jianpu/auto/jp149304-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/149304.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15766",
+  "title": "Lemon",
+  "artist": "米津玄師",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15766.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15766.png",
+   "./assets/img/jianpu/auto/jp15766-2.png",
+   "./assets/img/jianpu/auto/jp15766-3.png",
+   "./assets/img/jianpu/auto/jp15766-4.png",
+   "./assets/img/jianpu/auto/jp15766-5.png",
+   "./assets/img/jianpu/auto/jp15766-6.png",
+   "./assets/img/jianpu/auto/jp15766-7.png",
+   "./assets/img/jianpu/auto/jp15766-8.png",
+   "./assets/img/jianpu/auto/jp15766-9.png",
+   "./assets/img/jianpu/auto/jp15766-10.png",
+   "./assets/img/jianpu/auto/jp15766-11.png",
+   "./assets/img/jianpu/auto/jp15766-12.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15766.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15704",
+  "title": "unravel",
+  "artist": "TK from 凛として時雨",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15704.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15704.png",
+   "./assets/img/jianpu/auto/jp15704-2.png",
+   "./assets/img/jianpu/auto/jp15704-3.png",
+   "./assets/img/jianpu/auto/jp15704-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15704.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15602",
+  "title": "Faded",
+  "artist": "Alan Walker",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15602.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15602.png",
+   "./assets/img/jianpu/auto/jp15602-2.png",
+   "./assets/img/jianpu/auto/jp15602-3.png",
+   "./assets/img/jianpu/auto/jp15602-4.png",
+   "./assets/img/jianpu/auto/jp15602-5.png",
+   "./assets/img/jianpu/auto/jp15602-6.png",
+   "./assets/img/jianpu/auto/jp15602-7.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15602.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14500",
+  "title": "亲爱的那不是爱情 (Live)",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14500.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14500.png",
+   "./assets/img/jianpu/auto/jp14500-2.png",
+   "./assets/img/jianpu/auto/jp14500-3.png",
+   "./assets/img/jianpu/auto/jp14500-4.png",
+   "./assets/img/jianpu/auto/jp14500-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14500.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp379409",
+  "title": "My Heart Will Go On (Love Theme from \"Titanic\")",
+  "artist": "James Horner",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp379409.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp379409.png",
+   "./assets/img/jianpu/auto/jp379409-2.png",
+   "./assets/img/jianpu/auto/jp379409-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/379409.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15836",
+  "title": "亡灵序曲（纯钢琴）",
+  "artist": "Masque_Jupiter",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15836.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15836.png",
+   "./assets/img/jianpu/auto/jp15836-2.png",
+   "./assets/img/jianpu/auto/jp15836-3.png",
+   "./assets/img/jianpu/auto/jp15836-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15836.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp15693",
+  "title": "爱的华尔兹（钢琴版）",
+  "artist": "Cc",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp15693.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp15693.png",
+   "./assets/img/jianpu/auto/jp15693-2.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/15693.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "jp14582",
+  "title": "那是你离开了北京的生活 (live)",
+  "artist": "中国音乐公告牌",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/jp14582.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/jp14582.png",
+   "./assets/img/jianpu/auto/jp14582-2.png",
+   "./assets/img/jianpu/auto/jp14582-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/14582.html",
+  "note": "简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "g000",
+  "title": "Annie's Song（安妮之歌）",
+  "artist": "Bandari",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g000.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g000.png",
+   "./assets/img/jianpu/auto/g000-2.png",
+   "./assets/img/jianpu/auto/g000-3.png",
+   "./assets/img/jianpu/auto/g000-4.png",
+   "./assets/img/jianpu/auto/g000-5.png"
+  ],
+  "sourceName": "琴谱123",
+  "sourceUrl": "https://www.qinpu123.com/qiyue/gangqin/719938.html",
+  "note": "钢琴谱（凑合看） · 琴谱123 收录 · 跟弹待录"
+ },
+ {
+  "id": "g001",
+  "title": "下个, 路口, 见",
+  "artist": "李宇春",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g001.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g001.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/15/152138.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g002",
+  "title": "下雨天",
+  "artist": "与少年他 / 芝麻Mochi",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g002.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g002.png"
+  ],
+  "sourceName": "吉他世界",
+  "sourceUrl": "https://www.guitarworld.com.cn/pu/q44148",
+  "note": "吉他谱（凑合看） · 吉他世界 收录 · 跟弹待录"
+ },
+ {
+  "id": "g003",
+  "title": "世界赠予我的",
+  "artist": "王菲",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g003.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g003.png"
+  ],
+  "sourceName": "鲁皮皮",
+  "sourceUrl": "https://lupipi.com/s/0fe3b9",
+  "note": "简谱 · 鲁皮皮 收录 · 跟弹待录"
+ },
+ {
+  "id": "g004",
+  "title": "你在 不在",
+  "artist": "郭采洁",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g004.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g004.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/13/135167.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g006",
+  "title": "好想爱这个世界啊 (Live)",
+  "artist": "歌手2026",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g006.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g006.png",
+   "./assets/img/jianpu/auto/g006-2.png",
+   "./assets/img/jianpu/auto/g006-3.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/44/442606.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g008",
+  "title": "意外",
+  "artist": "薛之谦",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g008.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g008.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/31/316257.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g009",
+  "title": "我的名字",
+  "artist": "焦迈奇",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g009.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g009.png",
+   "./assets/img/jianpu/auto/g009-2.png",
+   "./assets/img/jianpu/auto/g009-3.png",
+   "./assets/img/jianpu/auto/g009-4.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/43/434537.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g010",
+  "title": "晚安曲",
+  "artist": "毛不易",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g010.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g010.png"
+  ],
+  "sourceName": "吉他世界",
+  "sourceUrl": "https://www.guitarworld.com.cn/pu/q111624",
+  "note": "吉他谱（凑合看） · 吉他世界 收录 · 跟弹待录"
+ },
+ {
+  "id": "g011",
+  "title": "暖阳",
+  "artist": "任然",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g011.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g011.png"
+  ],
+  "sourceName": "吉他世界",
+  "sourceUrl": "https://www.guitarworld.com.cn/pu/q86471",
+  "note": "吉他谱（凑合看） · 吉他世界 收录 · 跟弹待录"
+ },
+ {
+  "id": "g012",
+  "title": "浪漫血液",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g012.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g012.png",
+   "./assets/img/jianpu/auto/g012-2.png",
+   "./assets/img/jianpu/auto/g012-3.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/46/466349.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g013",
+  "title": "爱你",
+  "artist": "高睿",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g013.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g013.png"
+  ],
+  "sourceName": "曲谱5",
+  "sourceUrl": "https://www.qupu5.com/guitar/63083.html",
+  "note": "吉他谱（凑合看） · 曲谱5 收录 · 跟弹待录"
+ },
+ {
+  "id": "g014",
+  "title": "王妃",
+  "artist": "萧敬腾",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g014.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g014.png"
+  ],
+  "sourceName": "鲁皮皮",
+  "sourceUrl": "https://lupipi.com/s/647981",
+  "note": "简谱 · 鲁皮皮 收录 · 跟弹待录"
+ },
+ {
+  "id": "g015",
+  "title": "穿越火线",
+  "artist": "谢霆锋",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g015.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g015.png",
+   "./assets/img/jianpu/auto/g015-2.png",
+   "./assets/img/jianpu/auto/g015-3.png"
+  ],
+  "sourceName": "苍强曲谱",
+  "sourceUrl": "https://www.cangqiang.com.cn/d/48392.html",
+  "note": "简谱 · 苍强曲谱 收录 · 跟弹待录"
+ },
+ {
+  "id": "g016",
+  "title": "第一天",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g016.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g016.png"
+  ],
+  "sourceName": "鲁皮皮",
+  "sourceUrl": "https://lupipi.com/s/7b7133",
+  "note": "简谱 · 鲁皮皮 收录 · 跟弹待录"
+ },
+ {
+  "id": "g017",
+  "title": "美人鱼",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g017.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g017.png"
+  ],
+  "sourceName": "鲁皮皮",
+  "sourceUrl": "https://lupipi.com/s/0e247b",
+  "note": "简谱 · 鲁皮皮 收录 · 跟弹待录"
+ },
+ {
+  "id": "g018",
+  "title": "记得",
+  "artist": "林俊杰",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g018.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g018.png"
+  ],
+  "sourceName": "新乐谱",
+  "sourceUrl": "https://www.xinyuepu.com/jianpu/20211/51199.html",
+  "note": "吉他谱（凑合看） · 新乐谱 收录 · 跟弹待录"
+ },
+ {
+  "id": "g019",
+  "title": "讲不出再见",
+  "artist": "谭咏麟",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g019.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g019.png"
+  ],
+  "sourceName": "苍强曲谱",
+  "sourceUrl": "https://www.cangqiang.com.cn/d/40428.html",
+  "note": "粤语版简谱（原曲：赵容弼《愛のかたち》）· 苍强曲谱 收录 · 跟弹待录"
+ },
+ {
+  "id": "g020",
+  "title": "谁 (Live版)",
+  "artist": "廖俊涛",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g020.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g020.png",
+   "./assets/img/jianpu/auto/g020-2.png",
+   "./assets/img/jianpu/auto/g020-3.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/43/438119.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g021",
+  "title": "阳光照进回忆里",
+  "artist": "逃跑计划",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g021.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g021.png"
+  ],
+  "sourceName": "吉谱迷",
+  "sourceUrl": "https://www.jipumi.com/qiyue/jita/291ee042a5dc4e65c2a20fdda814c9b4.html",
+  "note": "吉他谱（凑合看） · 吉谱迷 收录 · 跟弹待录"
+ },
+ {
+  "id": "g023",
+  "title": "Brave Shine",
+  "artist": "Aimer",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g023.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g023.png",
+   "./assets/img/jianpu/auto/g023-2.png",
+   "./assets/img/jianpu/auto/g023-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/150332.html",
+  "note": "钢琴谱（凑合看） · 简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "g025",
+  "title": "Cage",
+  "artist": "SawanoHiroyuki[nZk]",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g025.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g025.png",
+   "./assets/img/jianpu/auto/g025-2.png"
+  ],
+  "sourceName": "21曲谱",
+  "sourceUrl": "https://www.21qupu.com/jianpu/10296.html",
+  "note": "简谱 · 21曲谱 收录 · 跟弹待录"
+ },
+ {
+  "id": "g026",
+  "title": "Counting Stars",
+  "artist": "OneRepublic",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g026.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g026.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/41/411156.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g027",
+  "title": "Croatian Rhapsody",
+  "artist": "Maksim Mrvica",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g027.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g027.png",
+   "./assets/img/jianpu/auto/g027-2.png",
+   "./assets/img/jianpu/auto/g027-3.png",
+   "./assets/img/jianpu/auto/g027-4.png",
+   "./assets/img/jianpu/auto/g027-5.png",
+   "./assets/img/jianpu/auto/g027-6.png",
+   "./assets/img/jianpu/auto/g027-7.png"
+  ],
+  "sourceName": "虫虫钢琴",
+  "sourceUrl": "https://www.gangqinpu.com/cchtml/939341.htm",
+  "note": "钢琴谱（凑合看） · 虫虫钢琴 收录 · 跟弹待录"
+ },
+ {
+  "id": "g028",
+  "title": "Fairy Tale",
+  "artist": "Michael Learns To Rock",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g028.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g028.png",
+   "./assets/img/jianpu/auto/g028-2.png"
+  ],
+  "sourceName": "弹琴123",
+  "sourceUrl": "https://www.tanqin123.com/shengyue/jianpu/895687.html",
+  "note": "简谱 · 弹琴123 收录 · 跟弹待录"
+ },
+ {
+  "id": "g029",
+  "title": "Glad You Came",
+  "artist": "The Wanted",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g029.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g029.png",
+   "./assets/img/jianpu/auto/g029-2.png",
+   "./assets/img/jianpu/auto/g029-3.png",
+   "./assets/img/jianpu/auto/g029-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/112791.html",
+  "note": "钢琴谱（凑合看） · 简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "g030",
+  "title": "Going home",
+  "artist": "群星",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g030.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g030.png",
+   "./assets/img/jianpu/auto/g030-2.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/15/151333.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g031",
+  "title": "Hello,shooting-star",
+  "artist": "moumoon",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g031.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g031.png",
+   "./assets/img/jianpu/auto/g031-2.png",
+   "./assets/img/jianpu/auto/g031-3.png"
+  ],
+  "sourceName": "随心谱",
+  "sourceUrl": "https://www.suixinpu.com/pu/37723.html",
+  "note": "钢琴谱（凑合看） · 随心谱 收录 · 跟弹待录"
+ },
+ {
+  "id": "g032",
+  "title": "His Theme",
+  "artist": "Toby Fox",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g032.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g032.png",
+   "./assets/img/jianpu/auto/g032-2.png",
+   "./assets/img/jianpu/auto/g032-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/154763.html",
+  "note": "钢琴谱（凑合看） · 简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "g033",
+  "title": "Letting Go",
+  "artist": "蔡健雅",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g033.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g033.png",
+   "./assets/img/jianpu/auto/g033-2.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/46/463603.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g034",
+  "title": "Mallow Flower",
+  "artist": "Otokaze",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g034.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g034.png",
+   "./assets/img/jianpu/auto/g034-2.png",
+   "./assets/img/jianpu/auto/g034-3.png",
+   "./assets/img/jianpu/auto/g034-4.png",
+   "./assets/img/jianpu/auto/g034-5.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/379203.html",
+  "note": "钢琴谱（凑合看） · 简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "g036",
+  "title": "Proud Of You",
+  "artist": "冯曦妤",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g036.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g036.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/45/459596.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g037",
+  "title": "Right Here Waiting",
+  "artist": "Richard Marx",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g037.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g037.png",
+   "./assets/img/jianpu/auto/g037-2.png",
+   "./assets/img/jianpu/auto/g037-3.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/26/266604.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "g200",
+  "title": "サヨナラは言わないでさ (feat. 可不)",
+  "artist": "MIMI",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/g200.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/g200.png",
+   "./assets/img/jianpu/auto/g200-2.png",
+   "./assets/img/jianpu/auto/g200-3.png",
+   "./assets/img/jianpu/auto/g200-4.png"
+  ],
+  "sourceName": "琴谱123",
+  "sourceUrl": "https://www.qinpu123.com/qiyue/jita/448.html",
+  "note": "吉他谱（凑合看，原曲 MIMI / 编配 MINEZREO）· 琴谱123 收录 · 跟弹待录"
+ },
+ {
+  "id": "h000",
+  "title": "The Promise",
+  "artist": "Secret Garden",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/h000.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/h000.png",
+   "./assets/img/jianpu/auto/h000-2.png",
+   "./assets/img/jianpu/auto/h000-3.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/13743.html",
+  "note": "简谱 · 简谱之家 收录 · 跟弹待录"
+ },
+ {
+  "id": "h004",
+  "title": "There For You",
+  "artist": "Martin Garrix / Troye Sivan",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/h004.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/h004.png",
+   "./assets/img/jianpu/auto/h004-2.png",
+   "./assets/img/jianpu/auto/h004-3.png"
+  ],
+  "sourceName": "随心谱",
+  "sourceUrl": "https://www.suixinpu.com/pu/36165.html",
+  "note": "钢琴谱（凑合看） · 随心谱 收录 · 跟弹待录"
+ },
+ {
+  "id": "h005",
+  "title": "See You Again",
+  "artist": "Various Artists",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/h005.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/h005.png",
+   "./assets/img/jianpu/auto/h005-2.png",
+   "./assets/img/jianpu/auto/h005-3.png"
+  ],
+  "sourceName": "歌谱简谱网",
+  "sourceUrl": "http://www.jianpu.cn/pu/29/290636.htm",
+  "note": "简谱 · 歌谱简谱网 收录 · 跟弹待录"
+ },
+ {
+  "id": "h010",
+  "title": "The truth that you leave",
+  "artist": "Pianoboy高至豪",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/h010.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/h010.png",
+   "./assets/img/jianpu/auto/h010-2.png",
+   "./assets/img/jianpu/auto/h010-3.png",
+   "./assets/img/jianpu/auto/h010-4.png",
+   "./assets/img/jianpu/auto/h010-5.png"
+  ],
+  "sourceName": "苍强曲谱",
+  "sourceUrl": "https://www.cangqiang.com.cn/d/15087.html",
+  "note": "简谱 · 苍强曲谱 收录 · 跟弹待录"
+ },
+ {
+  "id": "h013",
+  "title": "Take me hand",
+  "artist": "伊月半梓",
+  "cat": "music",
+  "thumb": "./assets/img/jianpu/auto/thumbs/h013.jpg",
+  "pages": [
+   "./assets/img/jianpu/auto/h013.png",
+   "./assets/img/jianpu/auto/h013-2.png",
+   "./assets/img/jianpu/auto/h013-3.png",
+   "./assets/img/jianpu/auto/h013-4.png"
+  ],
+  "sourceName": "简谱之家",
+  "sourceUrl": "https://www.jianpujia.com/jianpu/116088.html",
+  "note": "钢琴谱（凑合看） · 简谱之家 收录 · 跟弹待录"
  }
 ];

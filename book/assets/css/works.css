@@ -192,7 +192,7 @@
   letter-spacing: 0.08em;
 }
 
-/* 译 / 梦 · 空白海报 */
+/* 译 · 空白海报（梦 换成了真海报，见下） */
 
 .wo-poster {
   position: relative;
@@ -284,6 +284,124 @@
 
   .wo-poster {
     aspect-ratio: 16 / 10;
+  }
+}
+
+/* ------------------------------------------------------------
+   梦 · 真海报（2026-12-04）
+   站主给了《下一层梦境》的地址：把原来的空白占位换成一张内联 SVG，
+   整块海报就是入口。纸上印刷的那套语言别丢：直角、蓝墨、粉套印。
+   ------------------------------------------------------------ */
+
+.wo-poster--dream {
+  display: block;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  background: var(--paper);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 空白海报的巨字鬼影在这里不要 */
+.wo-poster--dream::before {
+  content: none;
+}
+
+/* 悬停/触屏时给一个明确的入口标：整张图都可点，但得让人知道 */
+.wo-poster--dream::after {
+  content: "PLAY ↗";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 4px 7px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+  pointer-events: none;
+}
+
+.wo-poster--dream:hover::after,
+.wo-poster--dream:focus-visible::after,
+.is-touch .wo-poster--dream::after {
+  opacity: 1;
+  transform: none;
+}
+
+.wo-poster--dream svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wo-poster--dream:focus-visible {
+  outline: 3px solid #ff48b0;
+  outline-offset: 3px;
+}
+
+/* 书页这一刊的第二版是靛青；海报自带一版荧光粉，悬停时用海报自己的第二版 */
+.wo-poster--dream:hover,
+.wo-poster--dream:focus-visible {
+  box-shadow: 4px 4px 0 #ff48b0;
+}
+
+.wo-poster--dream .dp-title {
+  font-family: var(--font-cn-display);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+.wo-poster--dream .dp-cn {
+  font-family: var(--font-cn-display);
+}
+
+.wo-poster--dream .dp-mono {
+  font-family: var(--font-mono);
+}
+
+.wo-poster--dream .dp-cta-bg,
+.wo-poster--dream .dp-cta-text {
+  transition: fill var(--dur-fast) var(--ease);
+}
+
+.wo-poster--dream:hover .dp-cta-bg,
+.wo-poster--dream:focus-visible .dp-cta-bg {
+  fill: var(--ink);
+}
+
+.wo-poster--dream:hover .dp-cta-text,
+.wo-poster--dream:focus-visible .dp-cta-text {
+  fill: var(--paper);
+}
+
+/* 粉线在 hover 时往下流：一点点活气，不抢戏 */
+.wo-poster--dream:hover .dp-thread,
+.wo-poster--dream:focus-visible .dp-thread {
+  animation: dp-thread-fall 1.4s linear infinite;
+}
+
+@keyframes dp-thread-fall {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wo-poster--dream:hover .dp-thread,
+  .wo-poster--dream:focus-visible .dp-thread {
+    animation: none;
   }
 }
 

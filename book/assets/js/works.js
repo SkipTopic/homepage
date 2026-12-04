@@ -2,7 +2,7 @@
  * works.js — 「劣作」章 + 简谱大全 / 钢琴小应用的外壳（2026-12-03）
  * ------------------------------------------------------------
  * 书页里的三块作品墙：弹 / 译 / 梦。弹里的「简谱」「雨后的钢琴」能进应用，
- * 译 / 梦 是空白海报，点了只提示。
+ * 译 还是空白海报；梦 换成了真海报（2026-12-04），点了去游戏。
  *
  * 应用是一层全屏纸：简谱大全 → 谱面 → 选手机/电脑 → 钢琴 → 设置。
  * 琴键和声音在 piano.js；这里只负责页面、数据和导航。
@@ -185,7 +185,7 @@
       el(
         "p",
         "wo-lede",
-        "自己做的游戏和琴。钢琴能弹，其余先空着——位置先占住，比硬填满诚实。"
+        "自己做的游戏和琴。钢琴能弹，梦能进去，译还空着——位置先占住，比硬填满诚实。"
       )
     );
     page.appendChild(head);
@@ -241,18 +241,22 @@
       )
     );
 
-    /* 梦 */
-    grid.appendChild(
-      makePosterWork(
-        "梦",
-        "我不想醒来",
-        "DREAM",
-        "梦",
-        "下一层梦境的海报",
-        "先空白",
-        "《梦》下一层还没画。"
-      )
-    );
+    /* 梦 · 2026-12-04：海报画好了，整张就是去游戏的入口 */
+    if (window.DREAM_POSTER) {
+      grid.appendChild(makeDreamPoster());
+    } else {
+      grid.appendChild(
+        makePosterWork(
+          "梦",
+          "我不想醒来",
+          "DREAM",
+          "梦",
+          "下一层梦境的海报",
+          "先空白",
+          "《梦》下一层还没画。"
+        )
+      );
+    }
 
     page.appendChild(grid);
     host.appendChild(page);
@@ -295,6 +299,22 @@
       toast(msg);
     });
     work.appendChild(btn);
+    return work;
+  }
+
+  /* 梦 · 内联 SVG 海报，整块可点；新标签页打开游戏，站不丢 */
+  function makeDreamPoster() {
+    var work = el("section", "wo-work");
+    work.appendChild(makeWorkHead("梦", "我不想醒来", "DREAM"));
+    var link = document.createElement("a");
+    link.className = "wo-poster wo-poster--dream";
+    link.href = window.DREAM_POSTER.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = "打开《下一层梦境》— 四层梦境探索原型";
+    link.setAttribute("aria-label", "打开《下一层梦境》游戏，在新标签页里玩");
+    link.innerHTML = window.DREAM_POSTER.svg;
+    work.appendChild(link);
     return work;
   }
 
