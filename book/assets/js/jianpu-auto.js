@@ -2595,7 +2595,7 @@ window.JIANPU_AUTO = [
   ],
   "sourceName": "琴谱123",
   "sourceUrl": "https://www.qinpu123.com/qiyue/jita/448.html",
-  "note": "吉他谱（凑合看，原曲 MIMI / 编配 MINEZREO）· 琴谱123 收录 · 跟弹待录"
+  "note": "吉他谱（凑合看，原曲 MIMI / 编配 MINEZREO）· 琴谱123 收录 · 跟弹按虫虫 B 调钢琴简谱右手录入"
  },
  {
   "id": "h000",
