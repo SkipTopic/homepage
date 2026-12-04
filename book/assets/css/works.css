@@ -1845,3 +1845,74 @@ body.wo-app-open .ct-modal {
     height: clamp(200px, 60vh, 360px);
   }
 }
+
+/* ---------- 2026-12-04 钢琴 v2：跟弹演示开关 + 电脑版二级选择 ---------- */
+
+.wp-settings .wp-set-toggle {
+  grid-template-columns: 120px minmax(0, 1fr) 74px;
+}
+
+.wp-switch {
+  position: relative;
+  justify-self: start;
+  width: 62px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid var(--ink2-deep);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.wp-switch-dot {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--ink2-deep);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.wp-switch.is-on {
+  background: var(--ink2-deep);
+}
+
+.wp-switch.is-on .wp-switch-dot {
+  transform: translateX(30px);
+  background: #fff;
+}
+
+.wp-set-hint {
+  margin: -8px 0 20px;
+  color: var(--ink2-deep);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.wp-choices-sub {
+  margin-top: 6px;
+}
+
+.wp-choose-back {
+  align-self: flex-start;
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink2-deep);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* hidden 的二级选择要真的藏起来（.wp-choices 是 flex，会盖掉 hidden） */
+.wp-choices[hidden],
+.wp-choose-back[hidden] {
+  display: none !important;
+}

@@ -313,6 +313,8 @@
     followSong: null,
     followOn: false,
     followSpeed: readFollowSpeed(),
+    kbLayout: readKbLayout(),
+    demoOn: readDemoOn(),
     from: null
   };
   var lastFocus = null;
@@ -330,6 +332,35 @@
   function saveFollowSpeed(v) {
     try {
       window.localStorage.setItem("skip.piano.followSpeed", String(v));
+    } catch (e) {}
+  }
+
+  function readKbLayout() {
+    var v = "vrchat";
+    try {
+      var raw = window.localStorage.getItem("skip.piano.kbLayout");
+      if (raw === "piano" || raw === "vrchat") v = raw;
+    } catch (e) {}
+    return v;
+  }
+
+  function saveKbLayout(v) {
+    try {
+      window.localStorage.setItem("skip.piano.kbLayout", v);
+    } catch (e) {}
+  }
+
+  function readDemoOn() {
+    try {
+      return window.localStorage.getItem("skip.piano.demo") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function saveDemoOn(v) {
+    try {
+      window.localStorage.setItem("skip.piano.demo", v ? "1" : "0");
     } catch (e) {}
   }
 
@@ -408,7 +439,7 @@
       '    <p class="wp-kicker">LAYOUT</p>' +
       "    <h2>手机版，还是电脑版？</h2>" +
       '    <p id="wp-choose-sub">手机版 21 个白键；电脑版用键盘弹 5 个八度，含半音。</p>' +
-      '    <div class="wp-choices">' +
+      '    <div class="wp-choices" id="wp-choice-main">' +
       '      <button type="button" class="wp-choice" data-layout="mobile">' +
       '        <span class="wp-mini wp-mini-mobile" aria-hidden="true"></span>' +
       "        <strong>手机版</strong>" +
@@ -419,9 +450,24 @@
       '        <span class="wp-mini wp-mini-desktop" aria-hidden="true"></span>' +
       "        <strong>电脑版</strong>" +
       "        <em>5 个八度 · 含半音</em>" +
-      "        <small>用键盘弹，R / Y / V 不响。</small>" +
+      "        <small>选一种键盘布局 →</small>" +
       "      </button>" +
       "    </div>" +
+      '    <div class="wp-choices wp-choices-sub" id="wp-choice-desk" hidden>' +
+      '      <button type="button" class="wp-choice" data-layout="desktop" data-kb="vrchat">' +
+      '        <span class="wp-mini wp-mini-desktop" aria-hidden="true"></span>' +
+      "        <strong>VRChat 键盘布局</strong>" +
+      "        <em>默认 · 和以前一样</em>" +
+      "        <small>每排 1–7 加 #1 #2 #4，R / Y / V 不响。</small>" +
+      "      </button>" +
+      '      <button type="button" class="wp-choice" data-layout="desktop" data-kb="piano">' +
+      '        <span class="wp-mini wp-mini-desktop" aria-hidden="true"></span>' +
+      "        <strong>钢琴键盘布局</strong>" +
+      "        <em>每排 10 个音连续</em>" +
+      "        <small>Q=1 … P=#4、Z=1 … /=#4，R / Y / V 也发声。</small>" +
+      "      </button>" +
+      "    </div>" +
+      '    <button type="button" class="wp-choose-back" id="wp-choice-back" hidden>← 换个版本</button>' +
       "  </div>" +
       "</div>";
     shell.appendChild(choose);
@@ -477,6 +523,12 @@
       '      <button type="button" data-speed="1">1×</button>' +
       '      <button type="button" data-speed="2">2×</button>' +
       "    </div>" +
+      '    <div class="wp-set-row wp-set-toggle">' +
+      '      <span class="wp-set-label" id="wp-demo-label">跟弹演示</span>' +
+      '      <button type="button" class="wp-switch" id="wp-demo" role="switch" aria-checked="false" aria-labelledby="wp-demo-label"><span class="wp-switch-dot"></span></button>' +
+      '      <output class="wp-set-val" id="wp-demo-val">关</output>' +
+      "    </div>" +
+      '    <p class="wp-set-hint">打开后按跟弹 ▶ 会自动弹奏（有声音、亮键），不用自己按；默认关。</p>' +
       '    <p class="wp-set-version"><b>版本 v0.1</b><span>· 还在调</span></p>' +
       '    <p class="wp-credit">音色：Salamander Grand Piano · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a><br>谱面只作对照；琴键按谱首的 1 = 调弹。</p>' +
       "  </div>" +
@@ -525,9 +577,21 @@
     /* 选版本 */
     app.querySelectorAll(".wp-choice").forEach(function (b) {
       b.addEventListener("click", function () {
-        startPiano(this.getAttribute("data-layout"));
+        var layout = this.getAttribute("data-layout");
+        var kb = this.getAttribute("data-kb");
+        if (layout === "desktop" && !kb) {
+          showDeskChoices(true);
+          return;
+        }
+        startPiano(layout, kb || state.kbLayout);
       });
     });
+    var chooseBack = app.querySelector("#wp-choice-back");
+    if (chooseBack) {
+      chooseBack.addEventListener("click", function () {
+        showDeskChoices(false);
+      });
+    }
 
     /* 设置滑杆 */
     var delay = app.querySelector("#wp-delay");
@@ -579,6 +643,27 @@
       syncSpeedPresets();
     });
     syncSpeedPresets();
+
+    /* 跟弹演示：默认关，存本地 */
+    var demoBtn = app.querySelector("#wp-demo");
+    var demoVal = app.querySelector("#wp-demo-val");
+    function syncDemo() {
+      if (!demoBtn) return;
+      demoBtn.setAttribute("aria-checked", state.demoOn ? "true" : "false");
+      demoBtn.classList.toggle("is-on", !!state.demoOn);
+      if (demoVal) demoVal.textContent = state.demoOn ? "开" : "关";
+    }
+    if (demoBtn) {
+      demoBtn.addEventListener("click", function () {
+        state.demoOn = !state.demoOn;
+        saveDemoOn(state.demoOn);
+        syncDemo();
+        if (!state.demoOn && window.PIANO && window.PIANO.allNotesOff) {
+          window.PIANO.allNotesOff();
+        }
+      });
+    }
+    syncDemo();
   }
 
   /* ---- 首页列表 ---- */
@@ -729,7 +814,31 @@
 
   /* ---- 选版本 ---- */
 
+  function showDeskChoices(on) {
+    if (!app) return;
+    var main = app.querySelector("#wp-choice-main");
+    var desk = app.querySelector("#wp-choice-desk");
+    var back = app.querySelector("#wp-choice-back");
+    var sub = app.querySelector("#wp-choose-sub");
+    if (main) main.hidden = !!on;
+    if (desk) desk.hidden = !on;
+    if (back) back.hidden = !on;
+    if (sub && on) {
+      sub.textContent =
+        "电脑版有两种键盘布局：VRChat 键盘（默认）或钢琴键盘。选好直接进琴，设置里能看按键说明。";
+    }
+    if (!on) renderChoose();
+  }
+
   function renderChoose() {
+    if (app) {
+      var desk = app.querySelector("#wp-choice-desk");
+      var back = app.querySelector("#wp-choice-back");
+      var main = app.querySelector("#wp-choice-main");
+      if (desk) desk.hidden = true;
+      if (back) back.hidden = true;
+      if (main) main.hidden = false;
+    }
     var s = state.songId ? songById(state.songId) : null;
     app.querySelector("#wp-choose-sub").textContent = s
       ? "《" + s.title + "》" +
@@ -737,17 +846,24 @@
         "手机版 21 个白键；电脑版用键盘弹 5 个八度，含半音。"
       : "手机版 21 个白键；电脑版用键盘弹 5 个八度，含半音。";
     app.querySelectorAll(".wp-choice").forEach(function (b) {
-      b.classList.toggle("is-recent", b.getAttribute("data-layout") === state.layout);
+      var layout = b.getAttribute("data-layout");
+      var kb = b.getAttribute("data-kb");
+      var recent = kb ? state.kbLayout === kb : layout === state.layout;
+      b.classList.toggle("is-recent", recent);
     });
     app.querySelectorAll(".wp-choice").forEach(function (b) {
       var layout = b.getAttribute("data-layout");
+      var kb = b.getAttribute("data-kb");
       var note = b.querySelector("small");
+      var tail = s && s.keyName ? " 1 = " + s.keyName + "。" : "";
       if (layout === "mobile") {
-        note.textContent =
-          "点按琴键，上排高音。" + (s && s.keyName ? " 1 = " + s.keyName + "。" : "");
+        note.textContent = "点按琴键，上排高音。" + tail;
+      } else if (kb === "piano") {
+        note.textContent = "每排 10 个音连续，R / Y / V 也发声。" + tail;
+      } else if (kb === "vrchat") {
+        note.textContent = "用键盘弹，R / Y / V 不响。" + tail;
       } else {
-        note.textContent =
-          "用键盘弹，R / Y / V 不响。" + (s && s.keyName ? " 1 = " + s.keyName + "。" : "");
+        note.textContent = "选一种键盘布局 →" + tail;
       }
     });
   }
@@ -842,6 +958,17 @@
     };
   }
 
+  /* 跟弹演示：把当前这一拍的音真的弹出来（st.dur 是谱面时长，实际按速度换算） */
+  function followDemoStep(i) {
+    if (!state.demoOn || !window.PIANO || !window.PIANO.hit) return;
+    var st = follow.steps[i];
+    if (!st || st.skip || !st.notes || !st.notes.length) return;
+    var sec = Math.min(1.6, st.dur / (follow.speed || 1));
+    st.notes.forEach(function (n) {
+      window.PIANO.hit(n.o, n.d, sec);
+    });
+  }
+
   function followSetStep(i) {
     var st = follow.steps[i];
     if (!st || !window.PIANO) return;
@@ -865,7 +992,8 @@
         (follow.speed && Math.abs(follow.speed - 1) > 0.001
           ? fmtSpeed(follow.speed) + " "
           : "") +
-        fmtTime(follow.elapsed) + " / " + fmtTime(follow.total),
+        fmtTime(follow.elapsed) + " / " + fmtTime(follow.total) +
+        (state.demoOn ? " · 演示" : ""),
       playing: follow.playing,
       note: follow.note
     });
@@ -889,6 +1017,7 @@
     ) {
       follow.idx += 1;
       followSetStep(follow.idx);
+      followDemoStep(follow.idx);
     }
     followPaint();
     follow.raf = requestAnimationFrame(followTick);
@@ -901,6 +1030,7 @@
     follow.startAt =
       performance.now() - (follow.elapsed / (follow.speed || 1)) * 1000;
     follow.raf = requestAnimationFrame(followTick);
+    followDemoStep(follow.idx);
     followPaint();
   }
 
@@ -912,6 +1042,7 @@
     );
     follow.playing = false;
     cancelAnimationFrame(follow.raf);
+    if (window.PIANO && window.PIANO.allNotesOff) window.PIANO.allNotesOff();
     followPaint();
   }
 
@@ -930,6 +1061,7 @@
       i += 1;
     }
     follow.idx = i;
+    if (window.PIANO && window.PIANO.allNotesOff) window.PIANO.allNotesOff();
     if (follow.steps.length) followSetStep(i);
     followPaint();
     if (resume) followPlay();
@@ -951,6 +1083,7 @@
     if (!follow.on) {
       followPause();
       if (window.PIANO) {
+        if (window.PIANO.allNotesOff) window.PIANO.allNotesOff();
         window.PIANO.clearTargets();
         window.PIANO.updateFollowUI(null);
       }
@@ -1003,8 +1136,18 @@
     }
   }
 
-  function startPiano(layout) {
+  function startPiano(layout, kbLayout) {
     state.layout = layout;
+    if (layout !== "mobile") {
+      state.kbLayout = kbLayout === "piano" ? "piano" : "vrchat";
+      saveKbLayout(state.kbLayout);
+    }
+    var layoutLabel =
+      layout === "mobile"
+        ? "手机版"
+        : state.kbLayout === "piano"
+        ? "电脑版 · 钢琴键盘"
+        : "电脑版 · VRChat 键盘";
     var s = state.songId ? songById(state.songId) : null;
     var kN = (s && s.keyName) || "C";
     var fd = s && window.SCORE_DATA ? window.SCORE_DATA[s.id] : null;
@@ -1016,8 +1159,7 @@
 
     if (app) {
       app.querySelector("#wp-piano-title").textContent = s ? s.title : FREE_TITLE;
-      app.querySelector("#wp-piano-sub").textContent =
-        "1 = " + kN + " · " + (layout === "mobile" ? "手机版" : "电脑版");
+      app.querySelector("#wp-piano-sub").textContent = "1 = " + kN + " · " + layoutLabel;
       var tune = app.querySelector("#wp-tune");
       tune.textContent = "调音中";
       tune.classList.remove("is-ready");
@@ -1056,6 +1198,7 @@
     if (window.PIANO) {
       window.PIANO.mount(host, {
         layout: layout,
+        layoutMode: layout === "mobile" ? "vrchat" : state.kbLayout,
         tonic: s ? s.tonic : 0,
         keyName: kN,
         title: s ? s.title : FREE_TITLE,
@@ -1076,8 +1219,7 @@
         onTonic: function (t, k) {
           var sub = app.querySelector("#wp-piano-sub");
           if (sub) {
-            sub.textContent =
-              "1 = " + k + " · " + (layout === "mobile" ? "手机版" : "电脑版");
+            sub.textContent = "1 = " + k + " · " + layoutLabel;
           }
         }
       });
@@ -1112,6 +1254,7 @@
     follow.on = false;
     cancelAnimationFrame(follow.raf);
     if (window.PIANO) {
+      if (window.PIANO.allNotesOff) window.PIANO.allNotesOff();
       window.PIANO.clearTargets();
       window.PIANO.unmount();
     }

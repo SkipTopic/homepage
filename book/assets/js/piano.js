@@ -119,6 +119,47 @@
     ]
   ];
 
+  /* 钢琴键盘布局（站主 2026-12-04 指定，对照「键盘分布图2」）：
+     每一排 10 个键连续排 1 2 3 4 5 6 7 #1 #2 #4，R / Y / V 不再是空键：
+       Q=1 W=2 E=3 R=4 T=5 Y=6 U=7 I=#1 O=#2 P=#4（[ ] 是结构键）
+       Z=1 X=2 C=3 V=4 B=5 N=6 M=7 ,=#1 .=#2 /=#4（右 Shift 是结构键）
+     数字行、F1–F10、A 排、小键盘两套布局一样。 */
+  var KB_MAIN_PIANO = [
+    KB_MAIN[0],
+    [
+      { t: "s", legend: "Tab", w: 1.5 },
+      { t: "n", code: "KeyQ", o: 4, d: "1", legend: "Q" },
+      { t: "n", code: "KeyW", o: 4, d: "2", legend: "W" },
+      { t: "n", code: "KeyE", o: 4, d: "3", legend: "E" },
+      { t: "n", code: "KeyR", o: 4, d: "4", legend: "R" },
+      { t: "n", code: "KeyT", o: 4, d: "5", legend: "T" },
+      { t: "n", code: "KeyY", o: 4, d: "6", legend: "Y" },
+      { t: "n", code: "KeyU", o: 4, d: "7", legend: "U" },
+      { t: "n", code: "KeyI", o: 4, d: "#1", legend: "I" },
+      { t: "n", code: "KeyO", o: 4, d: "#2", legend: "O" },
+      { t: "n", code: "KeyP", o: 4, d: "#4", legend: "P" },
+      { t: "s", legend: "[", w: 1 },
+      { t: "s", legend: "]", w: 1 },
+      { t: "s", legend: "\\", w: 1.5 }
+    ],
+    KB_MAIN[2],
+    [
+      { t: "s", legend: "Shift", w: 2.25 },
+      { t: "n", code: "KeyZ", o: 2, d: "1", legend: "Z" },
+      { t: "n", code: "KeyX", o: 2, d: "2", legend: "X" },
+      { t: "n", code: "KeyC", o: 2, d: "3", legend: "C" },
+      { t: "n", code: "KeyV", o: 2, d: "4", legend: "V" },
+      { t: "n", code: "KeyB", o: 2, d: "5", legend: "B" },
+      { t: "n", code: "KeyN", o: 2, d: "6", legend: "N" },
+      { t: "n", code: "KeyM", o: 2, d: "7", legend: "M" },
+      { t: "n", code: "Comma", o: 2, d: "#1", legend: "," },
+      { t: "n", code: "Period", o: 2, d: "#2", legend: "." },
+      { t: "n", code: "Slash", o: 2, d: "#4", legend: "/" },
+      { t: "s", legend: "Shift", w: 2.75 }
+    ],
+    KB_MAIN[4]
+  ];
+
   /* 小键盘：4 列 × 5 行；#5 / #6 挂在 7/8、4/5、1/2、0/.、+/⏎ 上 */
   var KB_PAD = [
     [
@@ -167,6 +208,7 @@
 
   var mounted = false;
   var layout = "desktop";
+  var layoutMode = "vrchat";
   var tonic = 0;
   var keyName = "C";
   var statusCb = null;
@@ -432,6 +474,30 @@
     if (!silent && a.el) a.el.classList.remove("is-down");
   }
 
+  /* 跟弹演示：按谱自动发声。给一个音、一个时长（秒），键盘上同时亮起。 */
+  var demoTimers = {};
+
+  function hit(o, d, dur) {
+    if (!ready || !ctx) return;
+    var el = keyById[keyId(o, d)] || null;
+    var midi = midiFor(o, d);
+    noteOn(midi, el);
+    var ms = Math.max(120, Math.min(4000, (Number(dur) || 0.6) * 1000));
+    if (demoTimers[midi]) window.clearTimeout(demoTimers[midi]);
+    demoTimers[midi] = window.setTimeout(function () {
+      delete demoTimers[midi];
+      stopNote(midi, false);
+    }, ms);
+  }
+
+  function allNotesOff() {
+    Object.keys(demoTimers).forEach(function (m) {
+      window.clearTimeout(demoTimers[m]);
+      delete demoTimers[m];
+    });
+    releaseAll();
+  }
+
   function releaseAll() {
     Object.keys(active).forEach(function (m) { stopNote(Number(m), true); });
     Object.keys(pointerKey).forEach(function (p) {
@@ -562,12 +628,15 @@
     return makeStruct(spec.legend, spec.w);
   }
 
-  function buildDesktop(host) {
+  function buildDesktop(host, mode) {
     host.classList.remove("is-mobile");
+    var piano = mode === "piano";
     var deck = el("div", "kb-deck");
     var head = el("div", "kb-deck-head");
-    head.appendChild(el("span", "", "电脑键盘 · 5 个八度"));
-    head.appendChild(el("span", "", "带数字的键才发声 · R / Y / V 不响"));
+    head.appendChild(el("span", "", piano ? "钢琴键盘 · 5 个八度" : "电脑键盘 · 5 个八度"));
+    head.appendChild(
+      el("span", "", piano ? "每排 10 个音连续排 1 2 3 4 5 6 7 #1 #2 #4" : "带数字的键才发声 · R / Y / V 不响")
+    );
     deck.appendChild(head);
 
     var wrap = el("div", "kb-wrap");
@@ -582,7 +651,7 @@
 
     /* 主键盘 */
     var main = el("div", "kb-main");
-    KB_MAIN.forEach(function (row) {
+    (piano ? KB_MAIN_PIANO : KB_MAIN).forEach(function (row) {
       var line = el("div", "kb-row");
       row.forEach(function (spec) { line.appendChild(makeSpec(spec)); });
       main.appendChild(line);
@@ -609,9 +678,11 @@
     host.appendChild(deck);
 
     var hint = el("p", "kb-hint");
-    hint.innerHTML =
-      "<b>键盘</b> 网页就是按你的电脑键盘排的：Tab / Caps / Shift 的错位、空格、小键盘都在。" +
-      "带数字的键才发声，<b>R / Y / V 不响</b>。F1–F12 可能被浏览器抢，优先用下面四行。";
+    hint.innerHTML = piano
+      ? "<b>钢琴键盘</b> 每一排 10 个音连续排：1 2 3 4 5 6 7 #1 #2 #4，五排 = 五个八度。" +
+        "R / Y / V 也发声，空白键和小键盘照旧。F1–F12 可能被浏览器抢，优先用下面四行。"
+      : "<b>键盘</b> 网页就是按你的电脑键盘排的：Tab / Caps / Shift 的错位、空格、小键盘都在。" +
+        "带数字的键才发声，<b>R / Y / V 不响</b>。F1–F12 可能被浏览器抢，优先用下面四行。";
     host.appendChild(hint);
   }
 
@@ -765,6 +836,7 @@
     opts = opts || {};
     mountOpts = opts;
     layout = opts.layout === "mobile" ? "mobile" : "desktop";
+    layoutMode = opts.layoutMode === "piano" ? "piano" : "vrchat";
     tonic = Number(opts.tonic) || 0;
     keyName = opts.keyName || "C";
     statusCb = typeof opts.onStatus === "function" ? opts.onStatus : null;
@@ -775,7 +847,7 @@
     followEls = null;
 
     if (layout === "mobile") buildMobile(host);
-    else buildDesktop(host);
+    else buildDesktop(host, layoutMode);
 
     if (typeof opts.onFollowReady === "function") {
       opts.onFollowReady({
@@ -848,6 +920,8 @@
     updateFollowUI: updateFollowUI,
     bindFollowButtons: bindFollowButtons,
     bindFollowSeek: bindFollowSeek,
+    hit: hit,
+    allNotesOff: allNotesOff,
     keyElement: function (o, d) { return keyById[keyId(o, d)] || null; },
     debug: function () {
       return {
@@ -857,7 +931,8 @@
         active: Object.keys(active).length,
         tonic: tonic,
         targets: targets.length,
-        layout: layout
+        layout: layout,
+        layoutMode: layoutMode
       };
     }
   };

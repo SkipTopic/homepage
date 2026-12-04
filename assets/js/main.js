@@ -25,6 +25,10 @@
   var pulseTimer = null;
   var wheelAcc = 0;
   var doorLaunchLock = false;
+  /* 2026-12-04 站主：电脑上必须把鼠标放在门上滚，才进内页；门外滚只翻到下一屏。
+     手不上的设备（触屏/手机）保持原来的「上滑进门」。 */
+  var desktopQuery = window.matchMedia("(hover: hover) and (pointer: fine)");
+  var pointerOnDoor = false;
   /* 2026-11-26 彩蛋：连点门 10 次以上，把手弹出去、掉地上，滚轮跟着失效 */
   var doorClicks = 0;
   var handleGone = false;
@@ -235,6 +239,31 @@
     setActive(0, true);
   }
 
+  /* 鼠标在不在门上：只在电脑上算 */
+  function trackDoorHover() {
+    if (!doorEl) return;
+    document.addEventListener(
+      "mousemove",
+      function (e) {
+        if (!desktopQuery.matches) {
+          pointerOnDoor = false;
+          return;
+        }
+        var r = doorEl.getBoundingClientRect();
+        pointerOnDoor =
+          e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      },
+      { passive: true }
+    );
+    document.addEventListener(
+      "mouseleave",
+      function () {
+        pointerOnDoor = false;
+      },
+      { passive: true }
+    );
+  }
+
   /* 滚轮：一滚一页（触屏走原生 snap） */
   function setupWheel() {
     if (!snap) return;
@@ -254,6 +283,11 @@
         var dir = wheelAcc > 0 ? 1 : -1;
         wheelAcc = 0;
         if (activeIndex === 0 && dir > 0) {
+          /* 电脑：鼠标不在门上就只是往下翻一屏；手机照旧进门 */
+          if (desktopQuery.matches && !pointerOnDoor) {
+            goTo(1);
+            return;
+          }
           launchBook();
           return;
         }
@@ -282,7 +316,12 @@
 
       if (next === null) return;
       e.preventDefault();
-      if (activeIndex === 0 && next === 1 && (e.key === "ArrowDown" || e.key === "PageDown")) {
+      if (
+        activeIndex === 0 &&
+        next === 1 &&
+        (e.key === "ArrowDown" || e.key === "PageDown") &&
+        !desktopQuery.matches
+      ) {
         launchBook();
         return;
       }
@@ -552,6 +591,7 @@
     renderIndicator();
     setupObserver();
     setupWheel();
+  trackDoorHover();
     setupKeyboardNav();
     setupTouchLaunch();
     setYear();
