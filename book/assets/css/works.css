@@ -1165,6 +1165,9 @@ body.wo-app-open .ct-modal {
 .kb-key {
   position: relative;
   box-sizing: border-box;
+  /* 2026-12-06：跟弹提示 = 绿；玩家实际按下 = 黄（两者同时成立时以玩家为准） */
+  --kb-follow: #12a05c;
+  --kb-press: #f0b41c;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1222,27 +1225,32 @@ body.wo-app-open .ct-modal {
   white-space: nowrap;
 }
 
-.kb-key.is-down {
-  background: var(--ink2);
-  color: var(--ink);
-  transform: translateY(2px);
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-
-.kb-key.is-black.is-down {
-  background: var(--ink2);
-  color: var(--ink);
-}
-
+/* 跟弹想要按的键：绿色 */
 .kb-key.is-target {
-  background: var(--ink2);
-  color: var(--ink);
-  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink2);
+  background: var(--kb-follow);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--kb-follow);
   animation: kb-pulse 0.8s steps(2, jump-none) infinite alternate;
 }
 
 .kb-key.is-target.is-black {
-  background: var(--ink2);
+  background: var(--kb-follow);
+  color: #fff;
+}
+
+/* 玩家真的按下：黄色（写在 is-target 之后，同时成立时压过绿色） */
+.kb-key.is-down,
+.kb-key.is-target.is-down {
+  background: var(--kb-press);
+  color: var(--ink);
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  animation: none;
+}
+
+.kb-key.is-black.is-down,
+.kb-key.is-target.is-black.is-down {
+  background: var(--kb-press);
   color: var(--ink);
 }
 
