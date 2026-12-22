@@ -1,0 +1,436 @@
+/* ============================================================
+   股票墙 · 样式
+   ------------------------------------------------------------
+   走势图用 SVG 拉伸填满卡片宽度（preserveAspectRatio: none），
+   所以描边要 vector-effect: non-scaling-stroke，不然线会被拉粗。
+   ============================================================ */
+
+.stk-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 18px;
+}
+
+.stk-range {
+  height: 28px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(20, 17, 15, 0.4);
+  background: transparent;
+  color: rgba(20, 17, 15, 0.62);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+
+.stk-range:hover {
+  border-color: var(--ink, #14110f);
+  color: var(--ink, #14110f);
+}
+
+.stk-range.is-on {
+  border-color: var(--ink, #14110f);
+  background: var(--ink, #14110f);
+  color: var(--gray-150, #faf7f0);
+}
+
+.stk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stk-card {
+  padding: 14px 16px 12px;
+  border: 1.5px solid var(--ink, #14110f);
+  background: rgba(255, 255, 255, 0.42);
+  box-shadow: 3px 3px 0 rgba(20, 17, 15, 0.14);
+}
+
+.stk-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.stk-id {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stk-name {
+  font-family: var(--font-cn-display, serif);
+  font-size: clamp(16px, 1.7vw, 19px);
+  line-height: 1.2;
+  color: var(--ink, #14110f);
+}
+
+.stk-code {
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--muted, #6e6657);
+}
+
+.stk-cat {
+  flex: 0 0 auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  color: var(--muted, #6e6657);
+}
+
+.stk-price {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.stk-now {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(22px, 2.4vw, 27px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink, #14110f);
+  font-variant-numeric: tabular-nums;
+}
+
+.stk-chg {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #6e6657);
+}
+
+/* 涨红跌绿（国内习惯） */
+.stk-chg.is-up,
+.stk-foot.is-up {
+  color: #c8102e;
+}
+
+.stk-chg.is-down,
+.stk-foot.is-down {
+  color: #1a7f4b;
+}
+
+/* 左折线右蜡烛，并排两个。
+   宽高比锁死 1.95:1 —— 之前用 preserveAspectRatio="none" 硬拉，
+   380px 宽塞 300 单位的内容，每根蜡烛都被横向抻宽，看着像拍瘪的苹果。 */
+.stk-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 8px 0 6px;
+}
+
+.stk-chart {
+  position: relative;
+  height: auto;
+  aspect-ratio: 1.95 / 1;
+  min-width: 0;
+  overflow: hidden;
+  /* 2026-12-01 站主：图的底不要跟页面一个颜色，要一块干净的纯白；
+     系统是深色时就反过来用纯黑。 */
+  background: #fff;
+  border: 1px solid rgba(20, 17, 15, 0.16);
+}
+
+
+/* 图左上角的小标签，浮在图上，不占高度 */
+.stk-chart::before {
+  content: attr(data-label);
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 1;
+  padding: 0 3px;
+  background: rgba(255, 255, 255, 0.86);
+  font-family: var(--font-mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: var(--muted, #6e6657);
+  pointer-events: none;
+}
+
+.stk-spark {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  .stk-chart {
+    background: #000;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .stk-chart::before {
+    background: rgba(0, 0, 0, 0.72);
+    color: rgba(255, 255, 255, 0.6);
+  }
+}
+
+/* 只有收盘价的兜底源：不摆空蜡烛格，折线通栏（2026-12-01） */
+.stk-charts.is-single {
+  grid-template-columns: 1fr;
+}
+
+.stk-charts.is-single .stk-chart-candle {
+  display: none;
+}
+
+.stk-charts.is-single .stk-chart-line {
+  aspect-ratio: 3.6 / 1;
+}
+
+@media (max-width: 560px) {
+  .stk-charts.is-single .stk-chart-line {
+    aspect-ratio: 2.2 / 1;
+  }
+}
+
+.stk-foot {
+  margin: 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--muted, #6e6657);
+}
+
+.stk-empty {
+  margin: 0;
+  line-height: 72px;
+  text-align: center;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  color: var(--muted, #6e6657);
+}
+
+@media (max-width: 560px) {
+  .stk-card {
+    padding: 12px 12px 10px;
+  }
+  /* 手机上一行放不下两个图，改上下排 */
+  .stk-charts {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .stk-chart {
+    aspect-ratio: 2.2 / 1;
+  }
+}
+
+
+/* ============================================================
+   二级分类：我自己看好的 / 别人看好的
+   ============================================================ */
+
+.stk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+
+.stk-tab {
+  height: 30px;
+  padding: 0 15px;
+  border: 1.5px solid rgba(20, 17, 15, 0.4);
+  background: transparent;
+  color: rgba(20, 17, 15, 0.62);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 12.5px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+}
+
+.stk-tab:hover {
+  border-color: var(--ink, #14110f);
+  color: var(--ink, #14110f);
+}
+
+.stk-tab.is-on {
+  border-color: var(--ink, #14110f);
+  background: var(--ink, #14110f);
+  color: var(--gray-150, #faf7f0);
+}
+
+/* ---- 别人看好的：一条一条记 ---- */
+.stk-own-note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: rgba(20, 17, 15, 0.74);
+}
+
+.stk-own-src {
+  margin: 5px 0 0;
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: rgba(20, 17, 15, 0.42);
+}
+
+/* ---- 别人那类：记录写在图上面 ---- */
+.stk-card.is-own .stk-own-note {
+  margin: 7px 0 2px;
+  padding-left: 1px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: rgba(20, 17, 15, 0.74);
+}
+
+.stk-card.is-own .stk-own-src {
+  margin: 7px 0 0;
+}
+
+/* 用板块指数 / ETF 代替时，明确说一句，别让人以为是某只个股 */
+.stk-proxy {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(20, 17, 15, 0.46);
+}
+
+/* ---- 性质标签 ---- */
+.stk-tag {
+  margin-left: auto;
+  align-self: center;
+  padding: 2px 7px;
+  border: 1.5px solid rgba(20, 17, 15, 0.3);
+  font-family: var(--font-mono, monospace);
+  font-size: 9.5px;
+  font-style: normal;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.stk-tag.is-heavy {
+  border-color: #c8102e;
+  background: rgba(200, 16, 46, 0.07);
+  color: #c8102e;
+}
+
+.stk-tag.is-all {
+  border-color: #b26a00;
+  background: rgba(178, 106, 0, 0.08);
+  color: #a06000;
+}
+
+.stk-tag.is-short {
+  border-color: rgba(20, 17, 15, 0.5);
+  color: #4a443c;
+}
+
+.stk-tag.is-mention {
+  border-color: rgba(20, 17, 15, 0.26);
+  color: rgba(20, 17, 15, 0.52);
+}
+
+.stk-tag.is-compare {
+  border-style: dashed;
+  border-color: rgba(20, 17, 15, 0.3);
+  color: rgba(20, 17, 15, 0.52);
+}
+
+.stk-tag.is-avoid {
+  border-color: #1a7f4b;
+  background: rgba(26, 127, 75, 0.07);
+  color: #1a7f4b;
+}
+
+.stk-tag.is-sigh {
+  border-color: rgba(20, 17, 15, 0.18);
+  color: rgba(20, 17, 15, 0.4);
+}
+
+/* ---- 图例 ---- */
+.stk-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 18px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid rgba(20, 17, 15, 0.16);
+}
+
+.stk-legend-item {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.stk-legend-item .stk-tag {
+  margin-left: 0;
+  flex: 0 0 auto;
+  min-width: 58px;
+  text-align: center;
+}
+
+.stk-legend-item em {
+  font-style: normal;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(20, 17, 15, 0.5);
+}
+
+@media (max-width: 560px) {
+  .stk-own-name {
+    font-size: 15px;
+  }
+  .stk-legend-item .stk-tag {
+    min-width: 52px;
+  }
+}
+
+/* ============================================================
+   03 FX战士久留美
+   ============================================================ */
+
+/* 角色标签：久留美 / 萌智子 / 芽吹 */
+.stk-tag.is-who {
+  border-color: #1a5c8f;
+  background: rgba(26, 92, 143, 0.07);
+  color: #1a5c8f;
+}
+
+.stk-card.is-fx {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* 卡片底下那句剧情，比记录字小一点 */
+.stk-fx-note {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(20, 17, 15, 0.58);
+}
+
+/* 分类末尾的提醒 */
+.stk-fx-warn {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 17, 15, 0.16);
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: rgba(20, 17, 15, 0.46);
+}
+
+@media (max-width: 560px) {
+  /* 三个标签在手机上得挤得下 */
+  .stk-tab {
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+}

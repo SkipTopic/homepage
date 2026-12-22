@@ -1,0 +1,133 @@
+@media (max-width: 1280px) {
+  .hero-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  :root {
+    --door-height: clamp(320px, 46vh, 460px);
+    --door-title-size: clamp(38px, 7.8vw, 78px);
+  }
+
+  .quote-col {
+    width: min(24vw, 220px);
+  }
+
+  .quote-col:nth-child(1) { left: 3%; }
+  .quote-col:nth-child(2) { right: 7%; }
+
+  .cols-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sec-no {
+    font-size: clamp(44px, 7vw, 72px);
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --door-height: clamp(300px, 42vh, 420px);
+    --door-title-size: clamp(30px, 8.4vw, 52px);
+    --fs-display: clamp(34px, 9vw, 44px);
+  }
+
+  /* 手机上滚到底再snap，避免内容超过一屏被夹住 */
+  .snap {
+    scroll-snap-type: y proximity;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 14px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .nav {
+    gap: 14px;
+  }
+
+  .nav-link {
+    font-size: var(--fs-md);
+  }
+
+  .sec {
+    padding-right: 16px;
+    padding-left: 16px;
+    justify-content: flex-start;
+    padding-top: clamp(64px, 9vh, 88px);
+  }
+
+  /* 2026-11-25 站主：手机上门厅（封面）要垂直居中——门和上下的字都往下落到正中间。
+     其余分区继续保持顶部对齐（内容可能超过一屏，居中会切头）。
+     权重 .sec.sec-hall 压过上面的 .sec。 */
+  .sec.sec-hall {
+    justify-content: center;
+  }
+
+  .cols-3,
+  .cols-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .page-indicator {
+    display: none;
+  }
+
+  .statusline {
+    left: 14px;
+    bottom: 14px;
+  }
+
+  .scroll-hint {
+    bottom: 12px;
+    letter-spacing: 0.1em;
+  }
+
+  .end-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --door-height: clamp(280px, 40vh, 380px);
+    --door-title-size: clamp(28px, 9.4vw, 44px);
+    --frame-border: 2px;
+    --door-border: 2px;
+    --page-pad: 8px;
+  }
+
+  .door-wrap::before {
+    inset: -9px -7px -7px;
+  }
+
+  .quote-layer {
+    opacity: 0.65;
+  }
+
+  .quote-col:nth-child(1) { left: 1%; width: 30vw; }
+  .quote-col:nth-child(2) { right: 8%; width: 30vw; }
+
+  .sec-lede {
+    font-size: var(--fs-md);
+  }
+
+  .item-link::before {
+    display: none;
+  }
+
+  .scroll-hint {
+    white-space: nowrap;
+  }
+}
+
+/* 2026-11-30 站主：忽略系统「减少动态效果」。他手机开了「关闭动画」、
+   电脑开了「减少动画」，整站因此一片死寂。原来的
+   @media (prefers-reduced-motion: reduce) 块全部删除，动画一律照播。 */

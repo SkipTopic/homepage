@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta name="robots" content="noindex,nofollow" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>跳过话题 · 对页书</title>
+    <script>
+      // 触屏/手机检测（UA + pointer + 短边）：命中就给 <html> 加 is-touch，
+      // CSS 据此给触屏方案（hover 依赖降级、常显标签等）。桌面访客不受影响。
+      (function () {
+        var ua = navigator.userAgent || "";
+        var mobileUA = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(ua);
+        var coarse = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        var smallSide = Math.min(window.screen.width || 0, window.screen.height || 0);
+        if (mobileUA || (coarse && smallSide < 500)) {
+          document.documentElement.classList.add("is-touch");
+        }
+      })();
+    </script>
+    <meta name="description" content="布局方案 09：摊开的一本书，左页目录右页正文，翻页是真的翻过去。" />
+    <meta name="theme-color" content="#faf7f0" />
+    <link rel="icon" href="./assets/img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./assets/css/fonts.css?v=20261124font" />
+    <link rel="stylesheet" href="./assets/css/tokens.css?v=20261124a" />
+    <link rel="stylesheet" href="./assets/css/scheme.css?v=20261124a" />
+    <link rel="stylesheet" href="./assets/css/content.css?v=20261125rocket" />
+    <link rel="stylesheet" href="./assets/css/layout.css?v=20261125home" />
+    <link rel="stylesheet" href="./assets/css/wall-theme.css?v=20261124a" />
+      <link rel="stylesheet" href="./assets/css/played.css?v=20261124b" />
+      <link rel="stylesheet" href="../assets/exp/_shared/ia-lite.css?v=20261201hue5" />
+    <link rel="stylesheet" href="../assets/exp/_shared/movie-wall.css?v=20261201hue2" />
+    <link rel="stylesheet" href="../assets/exp/_shared/album-wall.css?v=20261201color1" />
+      <link rel="stylesheet" href="../assets/exp/_shared/project-cube.css?v=20261123i" />
+    <!-- 2026-11-30 · 喜欢里多出来的两间：06 动漫 / 07 关注 -->
+    <link rel="stylesheet" href="../assets/exp/_shared/anime-wall.css?v=20261201anime4" />
+    <link rel="stylesheet" href="../assets/exp/_shared/follow-wall.css?v=20261130follow5" />
+    <link rel="stylesheet" href="../assets/room/room.css?v=20261126room" />
+    <link rel="stylesheet" href="./assets/css/cube.css" />
+    <!-- 2026-11-29 · 背景音乐播放器（推门进来就随机播一首） -->
+    <link rel="stylesheet" href="./assets/css/bgm.css?v=20261130dd1" />
+    <link rel="stylesheet" href="./assets/css/stocks.css?v=20261201fx2" />
+    <!-- 2026-12-01 · 左下角购物车（喜欢里的书 / 游戏 / 电影 / 动漫） -->
+    <link rel="stylesheet" href="./assets/css/cart.css?v=20261203buy1" />
+    <link rel="stylesheet" href="./assets/css/reader.css?v=20261129rd1" />
+    <!-- 2026-12-03 · 劣作：作品墙 + 简谱大全 / 网页钢琴 -->
+    <link rel="stylesheet" href="./assets/css/works.css?v=20261206keys1" />
+  </head>
+  <body>
+    <div class="book">
+      <!-- 左页：目录 -->
+      <aside class="page page-left">
+        <p class="toc-kick">CONTENTS · 目次</p>
+        <!-- 2026-11-25：左上标题＝回封面（站点首页）的入口，站主要求点这里能回门厅 -->
+        <h1 class="book-title" data-misreg="跳过话题"><a class="book-home" href="../index.html" title="回到封面">跳过话题</a></h1>
+        <p class="book-sub">个人小站 · 摊开就能读</p>
+        <nav class="toc" id="toc" aria-label="书页目录"></nav>
+        <div class="page-left-foot">
+          <p class="ticker" id="ticker"></p>
+        </div>
+      </aside>
+
+      <!-- 书脊 -->
+      <div class="book-spine" aria-hidden="true"></div>
+
+      <!-- 右页：正文 -->
+      <main class="page page-right" id="page-right">
+        <div class="leaf" id="leaf">
+          <header class="running-head">
+            <span class="rh-no" id="rh-no">Ⅰ</span>
+            <h2 class="rh-title" id="rh-title">卷首</h2>
+            <span class="rh-en" id="rh-en">PROLOGUE</span>
+          </header>
+          <div class="leaf-body" id="leaf-body"></div>
+          <footer class="leaf-foot">
+            <span class="folio" id="folio-no">— 1 —</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <!-- 2026-11-25 站主要求：原来这个圆标是「52」（漫画墙备用入口），改成小火箭，点了回到页面最顶端 -->
+    <button type="button" class="mw-fab" id="to-top" aria-label="回到顶端" title="回到顶端">
+      <span class="mw-fab-rocket" aria-hidden="true">🚀</span>
+    </button>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+
+    <noscript>
+      <p class="noscript">这个页面需要 JavaScript 才能翻页。</p>
+    </noscript>
+
+    <!-- 脚本必须在挂件之后：manga-data.js/content.js 解析时就要抓到 #toast -->
+    <script src="./assets/js/data.js?v=20261127explore2"></script>
+    <script src="./assets/js/manga-data.js?v=20261124egg3"></script>
+    <script src="./assets/js/content.js?v=20261124egg3"></script>
+    <!-- 购物车要在四面墙之前：墙的详情页里要用 window.CART -->
+    <script src="./assets/js/prices-games.js?v=20261201price2"></script>
+    <script src="./assets/js/prices-books.js?v=20261201price2"></script>
+    <script src="./assets/js/prices-albums.js?v=20261201price3"></script>
+    <script src="./assets/js/prices-media.js?v=20261202media5"></script>
+    <script src="./assets/js/prices.js?v=20261202media5"></script>
+    <script src="./assets/js/cart.js?v=20261203buy1"></script>
+    <script src="../assets/room/room-data.js?v=20261126room"></script>
+    <script src="../assets/room/room.js?v=20261126room"></script>
+    <!-- 2026-12-03 · 劣作：作品墙 + 简谱大全 / 网页钢琴。
+         钢琴采样（约 900KB）不在这里加载，第一次进琴时 piano.js 再注入。 -->
+    <script src="./assets/js/piano.js?v=20261204v2"></script>
+    <script src="./assets/js/score-data.js?v=20261206follow1"></script>
+    <!-- 2026-12-03 · 简谱之家批量导入的谱（构建脚本生成，别手改） -->
+    <script src="./assets/js/jianpu-auto.js?v=20261204webp2"></script>
+    <!-- 2026-12-04 · 梦的海报（内联 SVG 的源）；works.js 取它来替换空白占位 -->
+    <script src="./assets/js/dream-poster.js?v=20261204dream1"></script>
+    <script src="./assets/js/works.js?v=20261204webp1"></script>
+    <script src="./assets/js/layout.js?v=20261203works"></script>
+        <script src="../assets/exp/_shared/games-data.js?v=20261124egg3"></script>
+    <script src="../assets/exp/_shared/movies-data.js?v=20261124egg3"></script>
+    <script src="../assets/exp/_shared/movie-wall.js?v=20261203buy1"></script>
+    <script src="../assets/exp/_shared/albums-data.js?v=20261126jay"></script>
+    <script src="../assets/exp/_shared/album-wall.js?v=20261203buy1"></script>
+      <!-- 股票墙：得在 ia-lite 之前，它的 hub 会检测 window.STOCKS -->
+    <script src="./assets/js/stocks.js?v=20261202clean1"></script>
+      <!-- 06 动漫 / 07 关注：同样是 hub 检测，必须在 ia-lite 前面 -->
+    <script src="../assets/exp/_shared/anime-data.js?v=20261130anime3"></script>
+    <script src="../assets/exp/_shared/anime-wall.js?v=20261203buy1"></script>
+    <script src="../assets/exp/_shared/follow-data.js?v=20261201weibo1"></script>
+    <script src="../assets/exp/_shared/follow-wall.js?v=20261202clean1"></script>
+      <script src="../assets/exp/_shared/ia-lite.js?v=20261203buy1"></script>
+      <script src="../assets/exp/_shared/ia-auto.js"></script>
+      <script src="../assets/exp/_shared/project-cube.js?v=20261123i"></script>
+    <!-- 2026-11-29 · 背景音乐：曲库用 script 引入（file:// 下 fetch 会被拦），播放器独立挂载 -->
+    <script src="./assets/bgm/songs.js?v=20261129scroll3"></script>
+    <script src="./assets/js/bgm.js?v=20261130dd1"></script>
+    <script src="./assets/js/reader.js?v=20261129rd1"></script>
+    <!-- 小火箭：回到最顶端。桌面时书页是「左右页各自滚动」，手机是整页滚动，
+         所以两类容器都收进来，谁的 scrollTop > 0 就归零谁。 -->
+    <script>
+      (function () {
+        var btn = document.getElementById("to-top");
+        if (!btn) return;
+        var BOXES = ".leaf-body, .page-right, .page-left, .book, .ial-wall, .aw-grid, .mw-film-grid";
+
+        btn.addEventListener("click", function () {
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var behavior = reduce ? "auto" : "smooth";
+
+          window.scrollTo({ top: 0, left: 0, behavior: behavior });
+
+          var boxes = document.querySelectorAll(BOXES);
+          for (var i = 0; i < boxes.length; i += 1) {
+            if (boxes[i].scrollTop > 0) {
+              boxes[i].scrollTo({ top: 0, left: 0, behavior: behavior });
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

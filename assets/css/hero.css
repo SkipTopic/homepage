@@ -1,0 +1,715 @@
+/* ============ 01 · 门厅 ============ */
+
+.sec-hall {
+  display: grid;
+  place-items: center;
+  padding: clamp(56px, 9vh, 88px) clamp(18px, 4vw, 60px) clamp(48px, 8vh, 76px);
+}
+
+/* ---- 门后的滚动名言 ---- */
+
+.quote-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.85;
+  transition: opacity 0.6s var(--ease);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10%, #000 90%, transparent 100%);
+  animation: fade-soft 0.9s ease 0.45s both;
+}
+
+.quote-layer.is-paused .quote-track,
+.quote-layer.is-idle .quote-track {
+  animation-play-state: paused;
+}
+
+.quote-col {
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  width: clamp(150px, 18vw, 260px);
+  overflow: hidden;
+}
+
+.quote-col:nth-child(1) { left: 4%; }
+.quote-col:nth-child(2) { right: 6%; }
+
+.quote-track {
+  display: flex;
+  flex-direction: column;
+  animation: quote-up var(--duration, 60s) linear infinite;
+  will-change: transform;
+}
+
+.quote-col.is-down .quote-track {
+  animation-name: quote-down;
+}
+
+.quote-group {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding-bottom: 26px;
+}
+
+.quote-item {
+  margin: 0;
+  color: var(--quote);
+  font-family: var(--font-quote);
+  font-style: italic;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.quote-item.is-major {
+  font-size: var(--fs-xl);
+  color: var(--quote-soft);
+  line-height: 1.42;
+}
+
+.quote-item blockquote { margin: 0; }
+
+.quote-item .quote-author {
+  display: block;
+  margin-top: 5px;
+  color: var(--quote-author);
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.quote-item .quote-author::before {
+  content: "— ";
+}
+
+@keyframes quote-up {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+
+@keyframes quote-down {
+  from { transform: translate3d(0, -50%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* ---- 门后的暖光（预柔化渐变，无 blur） ---- */
+
+.door-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(56vw, 720px);
+  height: min(66vh, 620px);
+  pointer-events: none;
+  opacity: 0.8;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(var(--glow-rgb), 0.34),
+    rgba(var(--warm-rgb), 0.14) 40%,
+    transparent 72%
+  );
+  transform: translate(-50%, -50%) scale(1);
+  animation: glow-in 0.9s ease 0.1s both, glow-breathe 13s ease-in-out 1s infinite alternate;
+}
+
+.door-surge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(56vw, 720px);
+  height: min(66vh, 620px);
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(var(--light-rgb), 0.4),
+    rgba(var(--glow-rgb), 0.16) 42%,
+    transparent 72%
+  );
+  transform: translate(-50%, -50%);
+}
+
+.sec-hall.is-pulse .door-surge {
+  animation: surge 1.6s var(--ease);
+}
+
+@keyframes glow-in {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+  to { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes glow-breathe {
+  from { opacity: 0.62; transform: translate(-50%, -50%) scale(0.97); }
+  to { opacity: 0.92; transform: translate(-50%, -50%) scale(1.04); }
+}
+
+@keyframes surge {
+  0% { opacity: 0; }
+  30% { opacity: 0.6; }
+  100% { opacity: 0; }
+}
+
+/* ---- 门台 ---- */
+
+.door-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 900px);
+}
+
+.door-stage::before {
+  content: "";
+  position: absolute;
+  inset: -8% -6%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(255, 255, 255, 0.97) 0 30%,
+    rgba(255, 255, 255, 0.62) 50%,
+    rgba(255, 255, 255, 0) 70%
+  );
+  animation: fade-in 1s ease 0.3s both;
+}
+
+.door-caption {
+  margin: 0 0 clamp(12px, 2vh, 22px);
+  color: var(--ink);
+  font-family: var(--font-quote);
+  font-size: var(--fs-lg);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0.78;
+  animation: fade-soft 0.8s ease 0.55s both;
+}
+
+.door-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  isolation: isolate;
+  animation: door-land 0.7s var(--ease) 0.2s both;
+}
+
+@keyframes door-land {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 门套 */
+.door-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -13px -11px -11px;
+  z-index: 0;
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #fdfbf6, #efe9dc);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6), 0 2px 0 rgba(20, 17, 15, 0.06);
+}
+
+/* 门底漏光落在纸面 */
+.door-wrap::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: -30px;
+  height: 30px;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 0%, rgba(var(--light-rgb), 0.4), rgba(var(--light-rgb), 0) 70%);
+  opacity: 0.6;
+  animation: pool-breathe 9s ease-in-out infinite alternate;
+}
+
+@keyframes pool-breathe {
+  from { opacity: 0.4; }
+  to { opacity: 0.78; }
+}
+
+/* ---- 门本体 ---- */
+
+.door {
+  position: relative;
+  z-index: 1;
+  display: block;
+  appearance: none;
+  -webkit-appearance: none;
+  width: auto;
+  height: var(--door-height);
+  aspect-ratio: var(--door-ratio);
+  padding: 0;
+  overflow: hidden;
+  border: var(--door-border) solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.09) 1.4px, transparent 1.7px) 0 0 / 9px 9px,
+    linear-gradient(100deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 34%),
+    linear-gradient(115deg, var(--door-light), var(--door) 44%, var(--door-deep));
+  box-shadow:
+    7px 7px 0 var(--ink2),
+    10px 10px 0 rgba(20, 17, 15, 0.12),
+    inset -3px 0 6px rgba(0, 0, 0, 0.35),
+    inset 3px 0 6px rgba(255, 255, 255, 0.16),
+    inset 0 -4px 10px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  user-select: none;
+}
+
+.door-panel {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  z-index: 1;
+  border: 1px solid rgba(20, 17, 15, 0.45);
+  background: rgba(20, 17, 15, 0.08);
+  box-shadow: var(--shadow-inset-dent);
+  pointer-events: none;
+}
+
+.door-panel-a { top: 9%; height: 36%; }
+.door-panel-b { top: 53%; height: 30%; }
+
+.door-lightline {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 0;
+  z-index: 2;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--light-rgb), 0),
+    rgba(var(--light-rgb), 0.9) 30% 70%,
+    rgba(var(--light-rgb), 0)
+  );
+  opacity: 0.55;
+  animation: light-breathe 7s ease-in-out infinite alternate;
+}
+
+@keyframes light-breathe {
+  from { opacity: 0.35; }
+  to { opacity: 0.8; }
+}
+
+.door-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--ink2-rgb), 0.42), rgba(var(--ink2-rgb), 0.22));
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.door:hover .door-veil,
+.door:focus-visible .door-veil {
+  opacity: 0.12;
+}
+
+.sec-hall.is-pulse .door-veil {
+  opacity: 0.22;
+}
+
+.door-handle {
+  position: absolute;
+  top: 52%;
+  right: var(--door-handle-right);
+  z-index: 4;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.3s var(--ease);
+}
+
+.door:hover .door-handle,
+.door:focus-visible .door-handle {
+  transform: translateY(2px);
+}
+
+.door-keyhole {
+  position: absolute;
+  top: calc(52% + 18px);
+  right: calc(var(--door-handle-right) + 3px);
+  z-index: 4;
+  width: 5px;
+  height: 9px;
+  clip-path: polygon(50% 0, 100% 40%, 72% 100%, 28% 100%, 0 40%);
+  background: linear-gradient(to bottom, #14110f 45%, rgba(var(--ink2-rgb), 0.9) 100%);
+  box-shadow: 0 0 5px rgba(var(--ink2-rgb), 0.4);
+  opacity: 0.9;
+  transition: box-shadow 0.5s var(--ease);
+}
+
+.sec-hall.is-pulse .door-keyhole {
+  box-shadow: 0 0 10px rgba(var(--ink2-rgb), 0.65);
+}
+
+/* ---- 彩蛋：连点 10 下以上，把手弹飞（2026-11-26 站主脚本） ---- */
+
+.door.is-handle-gone { cursor: default; }
+.door.is-handle-gone .door-handle {
+  opacity: 0;
+  transform: scale(0.4) rotate(18deg);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+/* 点多了门会抖，越点越心虚 */
+.door.is-rattled {
+  animation: door-rattle 0.28s var(--ease);
+}
+@keyframes door-rattle {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  22% { transform: translate(-2px, 1px) rotate(-0.25deg); }
+  48% { transform: translate(2px, 0) rotate(0.3deg); }
+  74% { transform: translate(-1px, -1px) rotate(-0.15deg); }
+}
+
+/* 掉下来的那颗把手：克隆到 body 上，位置全由 JS 给（left/top），
+   transform 留给落地压扁，互不打架 */
+.door-handle.is-loose {
+  position: fixed;
+  top: auto;
+  right: auto;
+  z-index: 90;
+  margin: 0;
+  pointer-events: none;
+  will-change: left, top;
+  box-shadow:
+    0 2px 4px rgba(20, 17, 15, 0.3),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.25);
+}
+.door-handle.is-loose.is-hit {
+  animation: handle-hit 0.16s ease;
+}
+@keyframes handle-hit {
+  0% { transform: scale(1, 1); }
+  35% { transform: scale(1.3, 0.7); }
+  100% { transform: scale(1, 1); }
+}
+
+/* 把手在地上的影子：跟着 x 走，越高越淡越小 */
+.door-handle-shadow {
+  position: fixed;
+  z-index: 89;
+  width: 22px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(20, 17, 15, 0.3);
+  filter: blur(1.5px);
+  opacity: 0;
+  pointer-events: none;
+  will-change: left, opacity, transform;
+}
+
+/* 把手没了：底部提示跟着改成「坏了」 */
+.sec-hall.is-broken .scroll-hint {
+  color: rgba(20, 17, 15, 0.34);
+  animation: none;
+}
+.sec-hall.is-broken .scroll-hint-line {
+  background: linear-gradient(180deg, rgba(20, 17, 15, 0.26), transparent);
+}
+
+/* ---- 门上的字：why 藏在门后，整句压过门面 ---- */
+
+.door-quote {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  margin: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.dq-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dq-line {
+  position: absolute;
+  left: 50%;
+  width: max-content;
+  color: var(--ink);
+  font-family: "DM Serif Display", "Playfair Display", Georgia, "Noto Serif SC", serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: fade-in 0.9s ease both;
+}
+
+.dq-l1 {
+  top: 9%;
+  font-size: clamp(52px, 6.6vw, 126px);
+  transform: translate(-52%, -50%);
+  animation-delay: 0.7s;
+}
+
+.dq-l2 {
+  top: 67%;
+  font-family: var(--font-quote);
+  font-size: clamp(54px, 6.9vw, 132px);
+  font-style: italic;
+  letter-spacing: -0.008em;
+  transform: translate(-56%, -50%);
+  animation-delay: 0.8s;
+}
+
+/* 末句一行收在门脚，让门中段完全留给 why */
+.dq-l3 {
+  top: 90%;
+  font-size: clamp(26px, 2.9vw, 56px);
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  transform: translate(-52%, -50%);
+  animation-delay: 0.9s;
+}
+
+.dq-dot {
+  margin-left: -0.16em;
+}
+
+.dq-strong {
+  font-weight: 700;
+  text-shadow: 0.045em 0.038em 0 var(--ink2);
+}
+
+.dq-how {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-shadow: 0.032em 0.026em 0 var(--ink2);
+}
+
+.dq-br {
+  font-family: var(--font-cn-display);
+  font-weight: 500;
+  font-size: 0.94em;
+}
+
+/* why：门后的图层，超大轮廓字 */
+.dq-why {
+  position: absolute;
+  left: 50%;
+  top: 31%;
+  z-index: -1;
+  transform: translate(-50%, -50%) scaleX(1.06);
+  color: transparent;
+  font-family: var(--font-cn-display);
+  font-weight: 500;
+  font-size: clamp(130px, 16.5vw, 300px);
+  letter-spacing: -0.075em;
+  line-height: 0.7;
+  /* 2026-11-25：纸面这层用粉描边，露在门外的部分靠它 */
+  -webkit-text-stroke: clamp(1.6px, 0.13vw, 3.2px) var(--ink2);
+  pointer-events: none;
+  user-select: none;
+  animation: why-rise 1.2s ease 0.35s both;
+}
+
+/* 门内那层：跟外面同字号同位置，被 .door 的 overflow 裁切，只压在门上，换成米白 */
+.dq-why-in {
+  z-index: 6;
+  -webkit-text-stroke-color: var(--paper);
+  mix-blend-mode: normal;
+}
+
+@keyframes why-rise {
+  from { opacity: 0; transform: translate(-50%, -50%) scaleX(1.03) scale(0.97); }
+  to { opacity: 0.9; transform: translate(-50%, -50%) scaleX(1.06) scale(1); }
+}
+
+/* 1440 级：页码栏左收、why 稍收，别压到两侧引文 */
+@media (max-width: 1500px) {
+  .page-indicator { left: 6px; }
+  .dq-why { font-size: clamp(130px, 16.5vw, 300px); }
+}
+
+/* 1280 及以下：左栏更窄，页码栏直接收起，别压住第一行引文 */
+@media (max-width: 1400px) {
+  .page-indicator { display: none; }
+}
+
+/* 窄屏：门变矮，字随门收，不撑破门厅 */
+@media (max-width: 980px) {
+  .dq-l1 { font-size: clamp(38px, 6.4vw, 74px); }
+  .dq-l2 { font-size: clamp(40px, 6.7vw, 78px); }
+  .dq-l3 { font-size: clamp(19px, 2.6vw, 34px); }
+  .dq-why { font-size: clamp(120px, 19vw, 260px); }
+  .quote-layer { display: none; }
+}
+
+@media (max-width: 720px) {
+  .dq-l1 { font-size: clamp(28px, 6.4vw, 38px); }
+  .dq-l2 { font-size: clamp(30px, 6.8vw, 40px); }
+  .dq-l3 { font-size: clamp(13px, 2.6vw, 19px); }
+  .dq-why { font-size: clamp(90px, 20vw, 140px); }
+}
+
+@keyframes fade-soft {
+  from { opacity: 0; }
+  to { opacity: 0.85; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ---- 手绘箭头 ---- */
+
+.hero-arrow {
+  position: absolute;
+  top: calc(50% + 8px);
+  left: calc(50% + clamp(170px, 18.5vw, 266px));
+  display: none;
+  width: clamp(62px, 7vw, 104px);
+  height: auto;
+  color: var(--ink);
+  opacity: 0.88;
+  pointer-events: none;
+  transition: transform 0.3s var(--ease);
+}
+
+.hero-arrow path {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: arrow-draw 0.7s var(--ease) forwards;
+}
+
+.hero-arrow path:nth-child(1) { animation-delay: 0.95s; }
+.hero-arrow path:nth-child(2) { animation-delay: 1.4s; }
+.hero-arrow path:nth-child(3) { animation-delay: 1.45s; }
+.hero-arrow path:nth-child(4) { animation-delay: 1.55s; }
+
+@keyframes arrow-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+.door-stage:hover .hero-arrow {
+  transform: translateX(5px);
+}
+
+/* ---- 往下滚的暗示 ---- */
+
+.scroll-hint {
+  position: absolute;
+  bottom: clamp(12px, 2.2vh, 22px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--gray-600);
+  font-family: var(--font-cn-display);
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.2em;
+  animation: fade-in 0.9s ease 1.5s both, hint-float 3.2s ease-in-out 2.4s infinite alternate;
+}
+
+.scroll-hint-line {
+  width: 1.5px;
+  height: 34px;
+  background: linear-gradient(180deg, var(--gray-600), transparent);
+  align-self: flex-start;
+}
+
+@keyframes hint-float {
+  from { transform: translate(-50%, 0); }
+  to { transform: translate(-50%, 5px); }
+}
+
+/* ---- 门厅 → 对页书：滚到底就一刀切过去 ---- */
+
+.sec-hall.is-launching .door-stage {
+  animation: door-punch 0.24s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.sec-hall.is-launching .door-glow {
+  animation: door-glow-cut 0.24s steps(4, end) forwards;
+}
+
+.sec-hall.is-launching .quote-layer,
+.sec-hall.is-launching .scroll-hint,
+.sec-hall.is-launching .door-quote,
+.sec-hall.is-launching .dq-why,
+.sec-hall.is-launching .hero-arrow {
+  animation: door-hush 0.16s ease forwards;
+}
+
+@keyframes door-punch {
+  to { transform: scale(1.055); filter: brightness(1.08); }
+}
+
+@keyframes door-hush {
+  to { opacity: 0; }
+}
+
+@keyframes door-glow-cut {
+  0% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(1.9); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(3.6); }
+}
+
+/* 全屏色幕：在 240ms 内推到满色，然后直接换页 */
+.door-burst {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.door-burst.is-on {
+  animation: door-burst 0.24s steps(3, end) forwards;
+}
+
+@keyframes door-burst {
+  0% { opacity: 0; }
+  35% { opacity: 0.35; }
+  70% { opacity: 0.92; }
+  100% { opacity: 1; }
+}
+
+/* 2026-11-25：sections.css 给每页加了 34px 左让位（给左侧页码栏），
+   但页码栏 1400px 以下就隐藏了，残留的内边距会让门厅整块偏右 17px。
+   这里把门厅改回左右对称。 */
+.sec.sec-hall {
+  padding-inline: clamp(18px, 4vw, 60px);
+}
+
+@media (max-width: 720px) {
+  .sec.sec-hall { padding-inline: 16px; }
+}
